@@ -145,3 +145,18 @@ test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e
     assert.match(veja, /href="\/salario-liquido\/"/);
   }
 });
+
+test('tabelas 2026: cada exemplo do IR bate com a conta de js/impostos.js', async () => {
+  const { inssEmpregado, irrfMensal } = await import('../js/impostos.js');
+  const html = ler('tabelas-2026/index.html');
+  const linhas = [...html.matchAll(/#salario=(\d+)">[^<]+<\/a><\/td>((?:<td[^>]*>[^<]*<\/td>){5})/g)];
+  assert.equal(linhas.length, 5);
+  for (const [, bruto, celulas] of linhas) {
+    const s = Number(bruto);
+    const inss = inssEmpregado(s).valor;
+    const ir = irrfMensal({ rendimento: s, inss });
+    const esperado = [inss, ir.impostoTabela, ir.reducao, ir.imposto, s - inss - ir.imposto].map((v) => formatarReal(v));
+    const achado = [...celulas.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+    assert.deepEqual(achado, esperado, `exemplo de ${s}`);
+  }
+});
