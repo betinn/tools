@@ -453,3 +453,53 @@
 /* No computador largo, a página usa a largura toda, sem sobra à direita do cabeçalho e do conteúdo. */
 .ferramenta-clt-x-pj { --largura-max: 1680px; }
 .topo-link { white-space: nowrap; }
+
+/* O trilho isola as camadas das barras: o z-index delas não pode passar por cima da barra presa. */
+.barra-trilho { isolation: isolate; }
+
+/* "O que é?" que se abre, para os termos técnicos. */
+.oque { font-size: var(--texto-p); color: var(--texto-2); }
+.oque summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--cor);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.oque summary::-webkit-details-marker { display: none; }
+.oque summary::before {
+  content: "?";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: var(--e-2);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 0.75rem;
+}
+.oque p { margin-top: var(--e-1); max-width: 62ch; }
+.oque-regime { margin-bottom: var(--e-3); }
+
+.alternativa {
+  display: grid;
+  gap: var(--e-3);
+  justify-items: start;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio-m);
+  background: rgb(140 200 255 / 0.08);
+  box-shadow: inset 3px 0 0 var(--cor);
+}
+.alternativa[hidden],
+.sugestoes[hidden] { display: none; }
+.sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.botao-pequeno { min-height: 44px; padding: var(--e-2) var(--e-4); }
+
+/* Detalhes no computador: cada campo começa no topo da linha, alinhado com o vizinho. */
+.grupo > .campo { align-content: start; }
+@media (min-width: 620px) {
+  .opcao { grid-template-rows: auto 1fr; align-content: start; }
+  .opcao-nome { min-height: 2.6em; }
+}

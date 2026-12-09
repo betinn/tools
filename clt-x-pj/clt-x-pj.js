@@ -148,7 +148,8 @@ function desenharBarras(r) {
     );
   }
   $('#total-clt').textContent = `${real(totais.clt)} pagos pela empresa no ano`;
-  $('#total-pj').textContent = `${real(totais.pj)} faturados no ano`;
+  const meses = r.pj.meses.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  $('#total-pj').textContent = r.pj.dias > 0 ? `${real(totais.pj)} faturados no ano (${meses} meses: ${r.pj.dias} dias parado)` : `${real(totais.pj)} faturados no ano`;
 }
 
 const TEXTO_AVISO = {
@@ -252,6 +253,49 @@ function desenharAjudas(e) {
 }
 
 let ultimo = null;
+let aceitarBaixo = false;
+
+// Valor abaixo de um salário mínimo (quem escreve "3" querendo dizer "3 mil"): não mostra a resposta
+// como se fosse séria; oferece o valor em milhares e a opção de seguir com o número digitado.
+function desenharSugestoes(e) {
+  const caixa = $('#sugestoes');
+  caixa.replaceChildren();
+  caixa.hidden = !e;
+  if (!e) return;
+  for (const id of ['clt', 'pj']) {
+    const v = e[id];
+    if (v >= SALARIO_MINIMO || !(v > 0) || v * 1000 > 1e6) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'botao botao-pequeno';
+    b.textContent = `Quis dizer ${real(v * 1000)}?`;
+    b.addEventListener('click', () => {
+      dinheiro[id].definir(v * 1000);
+      atualizar();
+    });
+    caixa.append(b);
+  }
+  const seguir = document.createElement('button');
+  seguir.type = 'button';
+  seguir.className = 'botao botao-secundario botao-pequeno';
+  seguir.textContent = 'O valor é esse mesmo';
+  seguir.addEventListener('click', () => {
+    aceitarBaixo = true;
+    atualizar();
+  });
+  caixa.append(seguir);
+}
+
+// A proposta cabe no MEI e a pessoa não escolheu MEI: a conta como MEI aparece ao lado, com um botão.
+function desenharAlternativa(r) {
+  const caixa = $('#alternativa');
+  const m = r.comoMei;
+  caixa.hidden = !m;
+  if (!m) return;
+  const lado = m.vencedor === 'pj' ? `o PJ renderia ${real(m.diferenca)} a mais por ano` : m.vencedor === 'clt' ? `a CLT ainda renderia ${real(-m.diferenca)} a mais por ano` : 'daria praticamente o mesmo';
+  const virou = m.vencedor !== r.vencedor && m.vencedor !== 'empate' ? ' A resposta muda.' : '';
+  $('#alternativa-texto').textContent = `A conta acima é no Simples, com contador. Esta proposta cabe no MEI: se a sua atividade puder ser MEI, ${lado}.${virou}`;
+}
 
 function lerEntradas() {
   return {
@@ -309,12 +353,15 @@ function atualizar({ soNegociar = false } = {}) {
   resumoAjustes(e);
   const r = compararCltPj(e);
 
-  if (!r || !r.pj) {
+  const baixo = Boolean(r && r.pj && !aceitarBaixo && (e.clt < SALARIO_MINIMO || e.pj < SALARIO_MINIMO));
+  desenharSugestoes(baixo ? e : null);
+  if (!r || !r.pj || baixo) {
     ultimo = null;
     raizResultado.removeAttribute('data-vencedor');
     rotulo.textContent = 'Quem rende mais no ano';
-    const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
+    const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : baixo ? `Confira os valores: ${e.clt < SALARIO_MINIMO ? `salário de ${realC(e.clt)}` : `proposta de ${realC(e.pj)}`} é menos que um salário mínimo (${real(SALARIO_MINIMO)}).` : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
     $('#dica-beneficios').hidden = true;
+    $('#alternativa').hidden = true;
     resultado.limpar(falta);
     barraAcao.hidden = true;
     return;
@@ -353,6 +400,7 @@ function atualizar({ soNegociar = false } = {}) {
     $('#mes-pj').textContent = real(r.pj.bolso / 12);
     desenharAvisos(r);
     $('#dica-beneficios').hidden = r.clt.beneficios > 0;
+    desenharAlternativa(r);
     $('#barra-resumo').textContent = r.vencedor === 'empate' ? 'Empate no ano' : `${r.vencedor === 'pj' ? 'PJ' : 'CLT'} rende ${quanto} a mais por ano`;
     desenharBarras(r);
     barraAcao.hidden = false;
@@ -400,6 +448,13 @@ $('#copiar-texto').addEventListener('click', async () => {
     avisar(ok ? 'Texto copiado. É só colar na conversa.' : 'Selecionei o texto: copie e cole na conversa.');
   }
 });
+
+$('#usar-mei').addEventListener('click', () => {
+  $('input[name="regime"][value="mei"]').checked = true;
+  atualizar();
+  avisar('Conta refeita como MEI. Dá para voltar em Ajustar detalhes.');
+});
+for (const id of ['clt', 'pj']) $(`#${id}`).addEventListener('input', () => { aceitarBaixo = false; }, true);
 
 $('#abrir-beneficios').addEventListener('click', (ev) => {
   ev.preventDefault();
