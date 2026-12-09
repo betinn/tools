@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Ponha o salário bruto e veja o líquido do mês, com o INSS e o IR de 2026.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-salario-liquido.png">
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/veja-tambem.css">
   <link rel="stylesheet" href="/salario-liquido/salario-liquido.css">
   <script type="module" src="/js/rodape.js"></script>
   <script type="module" src="/salario-liquido/salario-liquido.js"></script>
@@ -337,14 +338,6 @@
         </details>
       </section>
 
-      <nav class="veja" aria-labelledby="veja-titulo">
-        <h2 class="secao-titulo" id="veja-titulo">Veja também</h2>
-        <ul class="veja-lista">
-          <li class="ferramenta-clt-x-pj"><a href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong> <span>Compare o salário com uma proposta PJ no ano inteiro.</span></a></li>
-          <li class="ferramenta-preco-de-freela"><a href="/preco-de-freela/"><strong>Quanto cobrar pelo meu freela?</strong> <span>O preço da sua hora, contando imposto e férias.</span></a></li>
-          <li class="ferramenta-mei"><a href="/mei/"><strong>Quanto custa ser MEI?</strong> <span>O boleto do mês e o limite do ano.</span></a></li>
-        </ul>
-      </nav>
     </div>
 
     <div class="barra-acao acoes-barra" id="barra-acao" hidden>
@@ -353,6 +346,18 @@
       <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
     </div>
   </main>
+
+  <!-- veja-tambem -->
+  <aside class="moldura veja" aria-labelledby="veja-titulo">
+    <h2 class="veja-titulo" id="veja-titulo">Veja também</h2>
+    <ul class="veja-lista">
+      <li class="ferramenta-clt-x-pj"><a class="veja-cartao" href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong> <span>Compare o salário com uma proposta PJ no ano inteiro.</span></a></li>
+      <li class="ferramenta-preco-de-freela"><a class="veja-cartao" href="/preco-de-freela/"><strong>Quanto cobrar pelo meu freela?</strong> <span>O preço da hora e do projeto, com imposto e férias.</span></a></li>
+      <li><a class="veja-cartao" href="/tabelas-2026/"><strong>Tabelas 2026</strong> <span>INSS, imposto de renda, salário mínimo, MEI e FGTS, com a fonte.</span></a></li>
+      <li><a class="veja-cartao" href="/"><strong>Todas as calculadoras</strong> <span>Comece pelo seu salário e veja a resposta de cada uma.</span></a></li>
+    </ul>
+  </aside>
+  <!-- /veja-tambem -->
 
   <footer class="moldura rodape">
     <p data-conferido>Valores de 2026, conferidos em 08/12/2026, em fontes oficiais (Receita Federal, INSS, Planalto).</p>

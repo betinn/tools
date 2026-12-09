@@ -1,0 +1,74 @@
+/*
+ * veja-tambem.css: o bloco "Veja também" no fim de cada ferramenta, entre o </main> e o rodapé.
+ *
+ *   <aside class="moldura veja" aria-labelledby="veja-titulo">
+ *     <h2 class="veja-titulo" id="veja-titulo">Veja também</h2>
+ *     <ul class="veja-lista">
+ *       <li class="ferramenta-mei"><a class="veja-cartao" href="/mei/"><strong>Quanto custa ser MEI?</strong>
+ *         <span>O DAS de 2026 e o limite do ano.</span></a></li>
+ *     </ul>
+ *   </aside>
+ *
+ * Celular: um embaixo do outro. Computador: lado a lado, quantos couberem.
+ */
+.veja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-4);
+  margin-top: var(--e-8);
+}
+.veja-titulo {
+  font-size: var(--titulo-m);
+  letter-spacing: -0.02em;
+}
+.veja-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .veja-lista {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+}
+.veja-lista > li {
+  min-width: 0;
+}
+/* Tabelas e "Todas as calculadoras" não são de uma ferramenta: cor neutra, não a da página. */
+.veja-lista > li:not([class*="ferramenta-"]) {
+  --cor: var(--texto-3);
+}
+.veja-cartao {
+  display: grid;
+  gap: var(--e-1);
+  align-content: start;
+  height: 100%;
+  min-height: var(--toque);
+  padding: var(--e-4) var(--e-5);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+  box-shadow: var(--sombra-1), inset 4px 0 0 var(--cor);
+  text-decoration: none;
+  transition: transform var(--dur-media) var(--curva-encaixe), background-color var(--dur-rapida) ease;
+}
+.veja-cartao:hover {
+  background: var(--fundo-3);
+  text-decoration: none;
+}
+.veja-cartao:active {
+  transform: scale(0.985);
+}
+.veja-cartao strong {
+  font-size: var(--texto-g);
+  line-height: 1.25;
+}
+.veja-cartao strong::after {
+  content: " →";
+  color: var(--cor);
+}
+.veja-cartao span {
+  color: var(--texto-2);
+}

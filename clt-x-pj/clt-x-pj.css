@@ -510,3 +510,16 @@
 
 /* Campo que falta, quando o link já trouxe a proposta (no celular, em vez do foco automático). */
 .campos .campo-chamando .campo-caixa { box-shadow: inset 0 0 0 2px var(--cor); }
+
+/* Rótulo e frase apagados enquanto o número rola; voltam juntos quando ele para. */
+.resultado .resultado-rotulo,
+.resultado .resultado-frase { transition: opacity 150ms ease-out; }
+.resultado.assentando .resultado-rotulo,
+.resultado.assentando .resultado-frase { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .resultado .resultado-rotulo,
+  .resultado .resultado-frase { transition: none; }
+}
+/* A barra mais curta termina onde acaba: sem trilho cinza nem fio no fim, que pareciam uma fatia vazia. */
+.barra-trilho { background: transparent; }
+.barra-parte.barra-fim { border-right-color: transparent; }

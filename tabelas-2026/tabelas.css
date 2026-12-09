@@ -1,0 +1,213 @@
+/*
+ * tabelas.css: só da página /tabelas-2026/. Usa as peças de base.css e de inicio.css (.numeros,
+ * .perguntas, .inicio-titulo).
+ * Celular: uma coluna. Computador: os blocos em duas colunas, o resumo em três.
+ * Letra grande ou zoom (≤ 19em): cada linha da tabela vira um cartão, com o nome da coluna antes do
+ * valor (data-rotulo), para nada ficar mais largo que a tela.
+ */
+
+.tabelas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-6);
+  padding-block: var(--e-5) 0;
+}
+.tabelas > * {
+  min-width: 0;
+}
+
+.trilha ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+.trilha li + li::before {
+  content: "/";
+  margin-right: var(--e-2);
+}
+.trilha a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  color: var(--texto-2);
+}
+.trilha span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+}
+
+.tabelas-topo {
+  display: grid;
+  gap: var(--e-4);
+}
+.tabelas-topo .inicio-sub {
+  max-width: 60ch;
+}
+.tabelas-resumo dt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  margin-block: calc(var(--e-2) * -1);
+  color: var(--texto-2);
+}
+
+.tabelas-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .tabelas-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tabela-bloco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-4);
+  justify-items: start;
+  padding: clamp(var(--e-4), 5vw, var(--e-6));
+  border-radius: var(--raio-g);
+  background: var(--fundo-2);
+  box-shadow: var(--sombra-1), inset 0 3px 0 var(--cor);
+  scroll-margin-top: var(--e-4);
+  animation: entrar var(--dur-lenta) var(--curva-saida) both;
+}
+.tabela-bloco > * {
+  max-width: 100%;
+}
+.tabela-bloco h2 {
+  font-size: var(--titulo-p);
+}
+.tabela-bloco h3 {
+  font-size: var(--texto-g);
+  margin-top: var(--e-2);
+}
+.tabela-bloco p,
+.tabela-notas {
+  color: var(--texto-2);
+  max-width: 68ch;
+}
+.tabela-notas {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+  padding-left: 1.2em;
+}
+.tabela-notas strong {
+  color: var(--texto-1);
+}
+.tabela-fonte {
+  font-size: var(--texto-p);
+}
+.tabela-bloco .tabela-fonte {
+  color: var(--texto-3);
+}
+.tabela-destaque {
+  font-family: var(--fonte-numero);
+  font-size: var(--titulo-m);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tabela-bloco .tabela-destaque {
+  color: var(--cor);
+}
+.tabela-destaque span {
+  font-family: var(--fonte);
+  font-size: var(--texto-g);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--texto-2);
+}
+
+/* Tabela larga (os exemplos do IR, seis colunas) rola de lado dentro da caixa, nunca a página. */
+.tabela-caixa {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--raio-m);
+  box-shadow: inset 0 0 0 1px var(--fio);
+}
+.tabela-caixa:focus-visible {
+  outline-offset: 2px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  padding: var(--e-3) var(--e-4) 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--texto-1);
+}
+th,
+td {
+  padding: var(--e-3) var(--e-4);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+  font-weight: 600;
+}
+tbody tr {
+  border-top: 1px solid var(--fio);
+}
+td {
+  font-family: var(--fonte-numero);
+}
+td:first-child {
+  color: var(--texto-2);
+}
+/* Valor em real numa linha só ("R$ 3.000,00" não quebra no meio); a frase da faixa pode quebrar. */
+td:not(:first-child),
+.tabela-exemplos td {
+  white-space: nowrap;
+}
+
+/* Letra grande ou zoom de 150% a 200%: cada linha vira um cartão com o nome da coluna. */
+@media (max-width: 19em) {
+  .tabela-caixa {
+    overflow-x: visible;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+  tbody tr {
+    padding-block: var(--e-2);
+  }
+  td,
+  .tabela-exemplos td {
+    padding-block: var(--e-1);
+    white-space: normal;
+  }
+  td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    color: var(--texto-3);
+    font-family: var(--fonte);
+    font-size: var(--texto-p);
+  }
+}

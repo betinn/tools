@@ -70,6 +70,8 @@ mei/
 preco-de-freela/
 css/base.css        tokens (cores, espaço, tipografia, raios, sombras, movimento) e peças visuais comuns
 css/inicio.css      só da inicial, das páginas provisórias e da 404
+css/veja-tambem.css o bloco "Veja também" no fim de cada ferramenta
+tabelas-2026/       página de referência com as tabelas oficiais de 2026 (INSS, IR, MEI, FGTS, Simples)
 js/                 peças comuns (módulos ES), cada uma documentada no topo do arquivo
 js/inicio.js        só da página central; js/busca.js (a busca) e js/previas/ (as prévias dos cartões)
 img/                favicon, ícone e imagem de prévia (og.png, 1200x630)
@@ -210,6 +212,13 @@ sitemap.xml, robots.txt, favicon.ico
    ```
 
    As perguntas do `FAQPage` precisam aparecer, com a mesma resposta, no texto visível da página.
+   Acrescente também um `BreadcrumbList` (Calculadoras → a ferramenta) e, na imagem de prévia, use uma
+   própria em `img/og-<nome>.png` (1200x630, no estilo das que já existem).
+
+   **Veja também.** Entre o `</main>` e o rodapé, o bloco `<!-- veja-tambem -->` liga a ferramenta às
+   outras e às tabelas de 2026 (estilo em `css/veja-tambem.css`, com o exemplo no topo do arquivo).
+   Quando uma ferramenta nova for ao ar, ela ganha o próprio bloco; acrescentar o link dela nos blocos
+   das outras fica para um PR à parte, para os merges não brigarem.
 8. **Rodapé.** Toda página tem o rodapé com a data da conferência dos valores, igual ao da inicial:
    `<p data-conferido>Valores de 2026, conferidos em 08/12/2026, …</p>` e
    `<script type="module" src="/js/rodape.js"></script>`, mais o aviso de que a conta é uma estimativa e
