@@ -6,8 +6,8 @@
  * textos à esquerda, a resposta fixa à direita.
  */
 
-/* A cor da ferramenta (lilás) e a tinta sobre ela: 9,9:1 sobre o fundo; tinta 9,4:1 sobre a cor. */
-.ferramenta-rescisao { --cor: #c4b0ff; --cor-tinta: #160b36; --cor-suave: rgb(196 176 255 / 0.08); --verde: #7ee0a8; --ambar: #f5c26b; }
+/* Cor da ferramenta: --cor-rescisao (lilás) em base.css, 9,9:1 sobre o fundo; tinta 9,4:1 sobre ela. */
+.ferramenta-rescisao { --cor-suave: rgb(196 176 255 / 0.08); --verde: #7ee0a8; --ambar: #f5c26b; }
 
 /* ---- Grade ------------------------------------------------------------------------------------- */
 .grade { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "campos" "saida" "detalhes" "comparar" "extra" "barra"; gap: var(--e-5); padding-block: var(--e-5) 0; }
