@@ -14,28 +14,25 @@ São arquivos estáticos, sem build e sem dependências.
 <!-- Tabela em HTML para cada ferramenta ter o próprio bloco, separado por linhas que não mudam. -->
 <table>
 <thead>
-<tr><th>Caminho</th><th>Pergunta</th><th>Situação</th></tr>
+<tr><th>Caminho</th><th>Nome (menu)</th><th>Linha de apoio</th><th>Situação</th></tr>
 </thead>
 <tbody>
 
+<!-- ferramenta: salario-liquido -->
+<tr><td><code>/salario-liquido</code></td><td>Salário líquido</td><td>Quanto sobra do salário CLT depois do INSS e do IR</td><td>no ar</td></tr>
+<!-- /ferramenta: salario-liquido -->
+
+<!-- ferramenta: rescisao -->
+<tr><td><code>/rescisao</code></td><td>Rescisão e 13º</td><td>Quanto você recebe ao sair do emprego e no 13º</td><td>no ar</td></tr>
+<!-- /ferramenta: rescisao -->
+
 <!-- ferramenta: clt-x-pj -->
-<tr><td><code>/clt-x-pj</code></td><td>Vale mais CLT ou PJ?</td><td>no ar</td></tr>
+<tr><td><code>/clt-x-pj</code></td><td>CLT x PJ</td><td>Qual paga mais: carteira assinada ou PJ</td><td>no ar</td></tr>
 <!-- /ferramenta: clt-x-pj -->
 
 <!-- ferramenta: mei -->
-<tr><td><code>/mei</code></td><td>Quanto custa ser MEI?</td><td>no ar</td></tr>
+<tr><td><code>/mei</code></td><td>MEI: DAS e limite</td><td>Valor do boleto do mês e quanto falta para o limite</td><td>no ar</td></tr>
 <!-- /ferramenta: mei -->
-
-<!-- ferramenta: preco-de-freela -->
-<tr><td><code>/preco-de-freela</code></td><td>Quanto cobrar pelo meu freela?</td><td>no ar</td></tr>
-<!-- /ferramenta: preco-de-freela -->
-
-<!-- ferramenta: rescisao -->
-<tr><td><code>/rescisao</code></td><td>Quanto vou receber se sair do emprego? E o 13º?</td><td>no ar</td></tr>
-<!-- /ferramenta: rescisao -->
-<!-- ferramenta: salario-liquido -->
-<tr><td><code>/salario-liquido</code></td><td>Quanto cai na minha conta?</td><td>no ar</td></tr>
-<!-- /ferramenta: salario-liquido -->
 
 </tbody>
 </table>
@@ -66,18 +63,18 @@ para o servidor.
 ## Estrutura
 
 ```
-index.html          página central: situações, busca, "comece pelo seu salário" e os cartões
-404.html            página de "não encontrada" (leva /MEI e /Clt-X-Pj para o endereço certo)
+index.html          página central: o menu de ferramentas (um bloco por calculadora e as Tabelas 2026)
+404.html            página de "não encontrada", com o mesmo menu (leva /MEI e /Clt-X-Pj para o endereço certo)
 clt-x-pj/           uma pasta por ferramenta, com index.html (e o CSS e JS só dela)
 mei/
-preco-de-freela/
+salario-liquido/
 rescisao/
 css/base.css        tokens (cores, espaço, tipografia, raios, sombras, movimento) e peças visuais comuns
-css/inicio.css      só da inicial, das páginas provisórias e da 404
+css/menu.css        o menu da inicial e da 404
+css/inicio.css      peças de texto da página /tabelas-2026/ (título, números, perguntas)
 css/veja-tambem.css o bloco "Veja também" no fim de cada ferramenta
 tabelas-2026/       página de referência com as tabelas oficiais de 2026 (INSS, IR, MEI, FGTS, Simples)
 js/                 peças comuns (módulos ES), cada uma documentada no topo do arquivo
-js/inicio.js        só da página central; js/busca.js (a busca) e js/previas/ (as prévias dos cartões)
 img/                favicon, ícone e imagem de prévia (og.png, 1200x630)
 tests/              testes (node --test)
 sitemap.xml, robots.txt, favicon.ico
@@ -85,8 +82,8 @@ sitemap.xml, robots.txt, favicon.ico
 
 ## Para quem vai criar uma ferramenta
 
-1. **A pasta é sua.** Substitua a pasta da ferramenta inteira (`clt-x-pj/`, `mei/` ou
-   `preco-de-freela/`). Hoje ela tem uma página provisória de "em breve". CSS e JS só da ferramenta ficam
+1. **A pasta é sua.** Cada ferramenta tem a pasta dela (`clt-x-pj/`, `mei/`, `rescisao/`,
+   `salario-liquido/`). CSS e JS só da ferramenta ficam
    dentro da pasta (`clt-x-pj/clt-x-pj.css`, `clt-x-pj/clt-x-pj.js`).
 2. **CSP restrita.** O servidor manda `script-src 'self'; style-src 'self'`: nada de `<script>` com código
    no HTML, nada de `style=""`, nada de CDN ou fonte externa. Todo JS e CSS em arquivo. Mexer no estilo
@@ -152,33 +149,40 @@ sitemap.xml, robots.txt, favicon.ico
    Cada arquivo tem no topo um exemplo de uso.
 5. **Testes.** Toda conta nova ganha um teste em `tests/<ferramenta>.test.mjs` com um exemplo feito à mão,
    os números no comentário.
-6. **Pôr a ferramenta na inicial.** A inicial (`index.html`) e a 404 (`404.html`) já têm um cartão para
-   cada ferramenta, entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`. O cartão de
-   quem ainda não está no ar tem o atributo `hidden` no `<li>` e não aparece. Quando a ferramenta for ao
-   ar, troque **só o seu bloco**, nos dois arquivos:
-   - tire o `hidden` do `<li>` (e ajuste o texto, se quiser);
-   - na tabela deste README, "em breve" vira "no ar";
+6. **Pôr a ferramenta no menu.** A inicial (`index.html`) e a 404 (`404.html`) são um menu: um bloco
+   tocável por calculadora, entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`, e as
+   Tabelas 2026 num bloco à parte, depois da grade. Quando a ferramenta for ao ar, nos dois arquivos:
+   - copie um bloco e troque o nome, o `href`, o ícone e os textos:
+     ```html
+     <!-- ferramenta: <nome> -->
+     <li class="ferramenta-<nome>">
+       <a class="menu-item" href="/<nome>/">
+         <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">…</svg>
+         <span class="menu-nome">Nome: o que a ferramenta é</span>
+         <span class="menu-frase">Linha de apoio: o que ela responde</span>
+         <svg class="menu-seta" …><path d="M9 6l6 6-6 6"/></svg>
+       </a>
+     </li>
+     <!-- /ferramenta: <nome> -->
+     ```
+     O ícone é SVG no próprio HTML, de 24 × 24, só com traço (`stroke="currentColor"`) e atributos de
+     apresentação: a CSP barra `style=` e `<style>`. A cor vem de `--cor-<nome>` em `css/base.css`
+     (acrescente lá as duas variáveis e a classe `.ferramenta-<nome>`, como as outras).
+   - o nome diz o que a ferramenta é, nunca uma pergunta ("Salário líquido", e não "Quanto cai na
+     minha conta?"). A linha de apoio, curta, diz o que ela responde. Use o mesmo nome e a mesma linha
+     em todo lugar: menu, 404, `ItemList`, "Veja também" das outras páginas e a tabela deste README.
+     A grade se arruma sozinha para qualquer quantidade (2 colunas no celular e no tablet, uma linha
+     no computador).
+   - acrescente a linha da ferramenta na tabela deste README;
    - acrescente a linha da ferramenta no `sitemap.xml`, com o `lastmod` do dia
      (`<url><loc>https://tools.rascunhos.app/<nome>/</loc><lastmod>AAAA-MM-DD</lastmod></url>`);
-   - no JSON-LD do `<head>` da inicial, acrescente um `ListItem` no `ItemList` (próxima `position`).
-     O teste `tests/inicio.test.mjs` confere que o cartão visível, o sitemap e o `ItemList` batem.
+   - no JSON-LD do `<head>` da inicial, acrescente um `ListItem` no `ItemList`, na mesma posição do menu
+     (as Tabelas 2026 ficam por último).
+   - em `tests/inicio.test.mjs`, ponha a página em `ORDEM` e o nome e a linha em `NOMES`. O teste
+     confere que o menu (inicial e 404), o sitemap e o `ItemList` têm as mesmas páginas, na mesma
+     ordem, nos dois sentidos, e que o "Veja também" de cada página usa os mesmos nomes.
 
-   Não mexa nos blocos das outras ferramentas nem nas linhas entre eles; assim os merges não brigam.
-
-   Atributos do `<li>` na inicial (o `js/inicio.js` lê; sem JS, o cartão continua sendo só um link):
-   - `data-situacoes="Vou sair do emprego|Chegou o 13º"`: as situações que aparecem em "Qual é a sua
-     situação?" e levam direto à ferramenta. Separe com `|`. Frase da pessoa, não nome de ferramenta.
-   - `data-busca="rescisao demissao aviso previo …"`: sinônimos para a busca, sem acento. A busca já olha a
-     pergunta, o texto e as situações; ponha aqui as palavras que a pessoa digitaria e não estão lá.
-   - `data-previa="<nome>"` (opcional): a prévia viva do "Comece pelo seu salário". A inicial carrega
-     `js/previas/<nome>.js`, que exporta por padrão `previa(valor)` e devolve
-     `{ antes, valor, depois, href, formato?: 'real' | 'porcentagem', centavos?: true }` ou `null`.
-     `valor` é o número grande (rola com animação), `antes` e `depois` são o texto curto em volta, e
-     `href` é o link com o `#` já preenchido (`/rescisao/#salario=5000`). O valor digitado é "por mês":
-     salário, faturamento ou o que a pessoa quer ganhar; comece `antes` dizendo como a ferramenta usou
-     o número ("Se for salário de carteira, …"). Use imports relativos (`../../<nome>/conta.js`) para o
-     teste rodar no Node, e ponha um teste em `tests/inicio.test.mjs` ou no da ferramenta.
-   - A cor do cartão vem de `--cor-<nome>` em `css/base.css` (sem ela, o cartão fica na cor neutra).
+   Ferramenta que ainda não está no ar não entra no menu (nem com `hidden`).
 
 7. **SEO de cada ferramenta.** `<title>` e `meta description` próprios, `<link rel="canonical">` com a
    barra no fim (`https://tools.rascunhos.app/mei/`), Open Graph e Twitter card (pode usar

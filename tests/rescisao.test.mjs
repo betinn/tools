@@ -270,15 +270,6 @@ test('erros de entrada e comparação de saídas', () => {
   assert.ok(c[2].novo > c[1].novo && c[1].novo > c[0].novo);
 });
 
-test('prévia da inicial: o 13º líquido do salário digitado', async () => {
-  const { default: previa } = await import('../js/previas/rescisao.js');
-  // R$ 3.000: 13º de 3.000 − INSS 248,60 − IR 0 = 2.751,40 (o mesmo do teste do 13º acima).
-  const p = previa(3000);
-  assert.equal(p.valor, 2751.4);
-  assert.equal(p.href, '/rescisao/#sal=3000&s13=3000');
-  assert.equal(previa(0), null);
-});
-
 test('IR do 13º em 2026 (irrf13): simplificado quando dá menos imposto e a redução da Lei 15.270/2025', async () => {
   const { irrf13, inssEmpregado } = await import('../js/impostos.js');
   // 13º de R$ 5.000: INSS 121,575 + 115,3656 + 174,1716 + 645,73 × 14% = 90,4022 → 501,51.
