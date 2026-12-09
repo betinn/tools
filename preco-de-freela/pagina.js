@@ -41,6 +41,8 @@ function formatarMoeda(valor, moeda, centavos = true) {
 const real = (v) => formatarReal(v, { centavos: false });
 const realC = (v) => formatarReal(v);
 const horasTxt = (h) => `${Math.round(h).toLocaleString('pt-BR')} h`;
+// No passo a passo, as horas vão com as casas que tiverem (1.170,75 h), para a divisão fechar com a hora.
+const horasConta = (h) => `${arredondar(h).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} h`;
 const num = (v) => (Number.isInteger(v) ? String(v) : String(v).replace('.', ','));
 
 /* ---- Estado --------------------------------------------------------------------------------- */
@@ -152,9 +154,14 @@ function ligarNumero(id, campo, { porcento = false } = {}) {
       if (el.value.trim() !== '') avisarErro('Use só números, com vírgula para a parte quebrada (como 7,5).');
       return false;
     }
-    const limitado = Math.min(max, Math.max(min, n));
-    avisarErro(limitado !== n ? `Use de ${num(min)} a ${num(max)}. A conta está usando ${num(limitado)}.` : '');
-    estado[campo] = porcento ? limitado / 100 : limitado;
+    if (n < min || n > max) {
+      // Fora da faixa não entra na conta: o preço fica com o último valor válido até a pessoa corrigir.
+      const atual = porcento ? arredondar(estado[campo] * 100, 1) : estado[campo];
+      avisarErro(`Use de ${num(min)} a ${num(max)}. A conta continua com ${num(atual)} até você corrigir.`);
+      return false;
+    }
+    avisarErro('');
+    estado[campo] = porcento ? n / 100 : n;
     return true;
   };
   el.addEventListener('input', () => {
@@ -437,7 +444,9 @@ function desenharJaConta() {
     const d = $('#ajuste-tempo');
     d.open = true;
     d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    $('#ferias').focus({ preventScroll: true });
+    const ferias = $('#ferias');
+    ferias.focus({ preventScroll: true });
+    ferias.select(); // digitar troca o número inteiro, em vez de juntar com o que já estava
   });
   el.append(b);
 }
@@ -468,18 +477,18 @@ function montarPassos(r) {
   }
   passos.push(
     { texto: 'É o que você precisa faturar por mês', valor: `= ${realC(r.faturamentoMes)}` },
-    { texto: 'No ano (× 12, porque as contas chegam até nas férias)', valor: `= ${real(r.faturamentoAno)}` },
+    { texto: 'No ano (× 12, porque as contas chegam até nas férias)', valor: `= ${realC(r.faturamentoAno)}` },
     {
       texto: `Horas do ano: ${SEMANAS_NO_ANO} semanas × ${num(estado.diasSemana)} dias × ${num(estado.horasDia)} h`,
-      valor: horasTxt(h.total),
+      valor: horasConta(h.total),
     },
-    { texto: `Menos férias, feriados e doença (${h.diasFolga} dias)`, valor: `− ${horasTxt(h.folga)}` },
+    { texto: `Menos férias, feriados e doença (${h.diasFolga} dias)`, valor: `− ${horasConta(h.folga)}` },
     {
       texto: `Menos o tempo que ninguém paga (${formatarPorcentagem(estado.naoFaturavel)} do que sobra)`,
-      valor: `− ${horasTxt(h.naoFaturaveis)}`,
+      valor: `− ${horasConta(h.naoFaturaveis)}`,
     },
-    { texto: 'São as horas que você cobra no ano', valor: `= ${horasTxt(h.faturaveis)}` },
-    { texto: `Valor da hora: ${real(r.faturamentoAno)} ÷ ${horasTxt(h.faturaveis)}`, valor: `= ${realC(r.horaExata)}` },
+    { texto: 'São as horas que você cobra no ano', valor: `= ${horasConta(h.faturaveis)}` },
+    { texto: `Valor da hora: ${realC(r.faturamentoAno)} ÷ ${horasConta(h.faturaveis)}`, valor: `= ${realC(r.horaExata)}` },
   );
   return passos;
 }
