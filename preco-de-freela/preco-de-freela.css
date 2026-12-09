@@ -10,6 +10,11 @@
   display: none !important;
 }
 
+/* Folga da barra de baixo (ver css/base.css): a barra desta página tem cerca de 80px. */
+html {
+  --folga-barra: 104px;
+}
+
 .freela {
   display: grid;
   /* minmax(0, 1fr): sem isso, a coluna cresce até o tamanho mínimo dos campos e passa da tela. */
@@ -651,7 +656,7 @@ input[type="range"] {
 }
 .barra-sub {
   color: var(--texto-2);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 .freela-barra .botao {
   flex: none;

@@ -15,6 +15,7 @@ import {
   cltEquivalente,
   anoClt,
   arredondarPreco,
+  lerNumero,
   PADRAO,
 } from '../preco-de-freela/conta.js';
 import { MEI } from '../js/fiscal-2026.js';
@@ -162,4 +163,16 @@ test('FAQ: o JSON-LD tem as mesmas perguntas e respostas do texto da página', (
   });
   // O limite do MEI citado na FAQ é o de fiscal-2026.js.
   assert.ok(html.includes(`R$ ${MEI.limiteAnual / 1000} mil por ano em 2026`));
+});
+
+test('números digitados com vírgula ou ponto', () => {
+  assert.equal(lerNumero('7,5'), 7.5);
+  assert.equal(lerNumero('7.5'), 7.5);
+  assert.equal(lerNumero(' 12,5 '), 12.5);
+  assert.equal(lerNumero('2,5'), 2.5);
+  assert.equal(lerNumero('8'), 8);
+  assert.equal(lerNumero('8,'), 8);
+  assert.equal(lerNumero(''), null);
+  assert.equal(lerNumero('abc'), null);
+  assert.equal(lerNumero('1,2,3'), null);
 });
