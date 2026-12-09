@@ -257,3 +257,81 @@ export const MEI_PRAZOS = Object.freeze({
  * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm (consultado em 08/12/2026)
  */
 export const MEI_LIMITE_FUTURO = Object.freeze({ 2027: 110000.0, 2028: 140000.0 });
+
+/*
+ * Seguro-desemprego em 2026 (acrescentado pela calculadora de rescisão, /rescisao).
+ * Valor da parcela pela média dos salários dos 3 últimos meses (Lei 7.998/1990, art. 5º; fórmula da
+ * Resolução CODEFAT nº 957/2022), com as faixas reajustadas pelo INPC de 2025 (3,90%), vigentes desde
+ * 11/01/2026. Nenhuma parcela é menor que o salário mínimo.
+ * Fonte: Ministério do Trabalho e Emprego, "MTE reajusta valores do benefício Seguro-Desemprego"
+ * (12/01/2026), https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/janeiro/mte-reajusta-valores-do-beneficio-seguro-desemprego
+ * e https://agenciagov.ebc.com.br/noticias/202601/mte-reajusta-valores-do-beneficio-seguro-desemprego
+ * (consultados em 09/12/2026).
+ * - média até R$ 2.222,17: média × 0,8;
+ * - de R$ 2.222,18 a R$ 3.703,99: R$ 1.777,74 + 0,5 × (média − R$ 2.222,17);
+ * - acima de R$ 3.703,99: R$ 2.518,65 (teto).
+ *
+ * Número de parcelas (Lei 7.998/1990, art. 3º, I, e art. 4º, §2º, redação da Lei 13.134/2015), pelos
+ * meses trabalhados com carteira nos 36 meses antes da dispensa:
+ * https://www.planalto.gov.br/ccivil_03/leis/l7998.htm (consultado em 09/12/2026)
+ * - 1ª vez: precisa de 12 meses nos últimos 18; 12 a 23 meses: 4 parcelas; 24 ou mais: 5;
+ * - 2ª vez: precisa de 9 meses nos últimos 12; 9 a 11 meses: 3; 12 a 23: 4; 24 ou mais: 5;
+ * - 3ª vez em diante: precisa ter trabalhado nos 6 meses antes da dispensa; 6 a 11: 3; 12 a 23: 4; 24+: 5.
+ * Prazo para pedir: do 7º ao 120º dia depois da dispensa (Resolução CODEFAT nº 467/2005, art. 14).
+ */
+export const SEGURO_DESEMPREGO = Object.freeze({
+  faixa1Ate: 2222.17,
+  faixa1Fator: 0.8,
+  faixa2Ate: 3703.99,
+  faixa2Base: 1777.74,
+  faixa2Fator: 0.5,
+  teto: 2518.65,
+  piso: SALARIO_MINIMO,
+  // [mínimo de meses para ter direito, faixas de parcelas: { de, parcelas }], por vez que pede (1, 2, 3+).
+  parcelas: Object.freeze({
+    1: Object.freeze({ minimo: 12, faixas: [{ de: 12, parcelas: 4 }, { de: 24, parcelas: 5 }] }),
+    2: Object.freeze({ minimo: 9, faixas: [{ de: 9, parcelas: 3 }, { de: 12, parcelas: 4 }, { de: 24, parcelas: 5 }] }),
+    3: Object.freeze({ minimo: 6, faixas: [{ de: 6, parcelas: 3 }, { de: 12, parcelas: 4 }, { de: 24, parcelas: 5 }] }),
+  }),
+  pedirDoDia: 7,
+  pedirAteDia: 120,
+});
+
+/*
+ * Rescisão do contrato de trabalho (acrescentado pela calculadora de rescisão, /rescisao).
+ * CLT (Decreto-Lei 5.452/1943), https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm, e Lei
+ * 12.506/2011, https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm (consultados em
+ * 09/12/2026):
+ * - prazo para pagar: 10 dias contados do término do contrato (CLT, art. 477, §6º); atrasou, multa de
+ *   um salário (§8º);
+ * - aviso prévio: 30 dias, mais 3 por ano completo na empresa, até 60 a mais (90 no total)
+ *   (Lei 12.506/2011, art. 1º); o tempo do aviso indenizado conta como tempo de serviço (CLT, art.
+ *   487, §1º); quem pede demissão e não cumpre pode ter descontado o salário do prazo (art. 487, §2º);
+ * - acordo (art. 484-A): metade do aviso indenizado e da multa do FGTS (20%), saque de até 80% do
+ *   FGTS, sem seguro-desemprego;
+ * - contrato com prazo (experiência) encerrado antes pela empresa: metade do que receberia até o fim
+ *   (art. 479); pelo empregado: indeniza o prejuízo da empresa, até esse mesmo valor (art. 480);
+ * - 13º: mês com 15 dias ou mais de trabalho conta inteiro (Lei 4.090/1962, art. 1º, §2º); 1ª parcela
+ *   até 30/11 e 2ª até 20/12 (Lei 4.749/1965, arts. 1º e 2º);
+ *   https://www.planalto.gov.br/ccivil_03/leis/l4090.htm e https://www.planalto.gov.br/ccivil_03/leis/l4749.htm
+ * - férias: proporcionais contam o mês com mais de 14 dias (CLT, art. 146, parágrafo único); fora do
+ *   prazo de concessão, pagas em dobro (art. 137); +1/3 (Constituição, art. 7º, XVII);
+ * - FGTS: multa de 40% na dispensa sem justa causa (Lei 8.036/1990, art. 18, §1º); 8% também sobre o
+ *   aviso prévio indenizado (TST, Súmula 305); quem aderiu ao saque-aniversário saca só a multa
+ *   (Lei 8.036/1990, art. 20-D, redação da Lei 13.932/2019).
+ */
+export const RESCISAO = Object.freeze({
+  prazoPagamentoDias: 10,
+  avisoBaseDias: 30,
+  avisoPorAno: 3,
+  avisoMaximoDias: 90,
+  multaFgts: 0.4,
+  multaFgtsAcordo: 0.2,
+  saqueFgtsAcordo: 0.8,
+  diasMesComercial: 30,
+  minimoDiasMes13: 15,
+  minimoDiasMesFerias: 15,
+  // 13º: 1ª parcela até 30/11; 2ª até 20/12.
+  primeiraParcela13: Object.freeze({ dia: 30, mes: 11 }),
+  segundaParcela13: Object.freeze({ dia: 20, mes: 12 }),
+});
