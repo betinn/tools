@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Página provisória. A frente que fizer esta ferramenta troca a pasta /preco-de-freela/ inteira. -->
-  <title>Quanto cobrar pelo meu freela? (em breve) | Ferramentas do rascunhos</title>
-  <meta name="description" content="Calculadora de preço de freela: descubra quanto cobrar por hora e por projeto, contando impostos, férias e as horas que ninguém paga. Grátis.">
+  <title>Quanto cobrar pelo meu freela? Calculadora de valor da hora | rascunhos</title>
+  <meta name="description" content="Calculadora de preço de freela: diga quanto quer que sobre no mês e veja quanto cobrar por hora, por dia e por projeto, com imposto (MEI ou Simples), férias e as horas que ninguém paga. Também em dólar e euro. Grátis, sem cadastro.">
   <link rel="canonical" href="https://tools.rascunhos.app/preco-de-freela/">
   <meta name="theme-color" content="#0c0e11">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -15,7 +14,7 @@
   <meta property="og:site_name" content="rascunhos">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Quanto cobrar pelo meu freela?">
-  <meta property="og:description" content="O preço da sua hora e do projeto, contando impostos, férias e as horas que ninguém paga.">
+  <meta property="og:description" content="Diga quanto quer que sobre no mês e veja o preço da sua hora e do projeto, contando imposto, férias e as horas que ninguém paga.">
   <meta property="og:url" content="https://tools.rascunhos.app/preco-de-freela/">
   <meta property="og:image" content="https://tools.rascunhos.app/img/og.png">
   <meta property="og:image:width" content="1200">
@@ -23,63 +22,348 @@
   <meta property="og:image:alt" content="Ferramentas do rascunhos: contas de trabalho e dinheiro, no seu celular.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Quanto cobrar pelo meu freela?">
-  <meta name="twitter:description" content="O preço da sua hora e do projeto, contando impostos, férias e as horas que ninguém paga.">
+  <meta name="twitter:description" content="O preço da sua hora e do projeto, contando imposto, férias e as horas que ninguém paga.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og.png">
   <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/inicio.css">
+  <link rel="stylesheet" href="/preco-de-freela/preco-de-freela.css">
   <script type="module" src="/js/rodape.js"></script>
+  <script type="module" src="/preco-de-freela/pagina.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Calculadora de preço de freela",
+        "url": "https://tools.rascunhos.app/preco-de-freela/",
+        "description": "Quanto cobrar por hora, por dia e por projeto como freelancer, a partir de quanto você quer que sobre no mês, com imposto (MEI ou Simples Nacional), custos, férias e horas não faturáveis.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Qualquer navegador",
+        "inLanguage": "pt-BR",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+        "isPartOf": { "@type": "WebSite", "name": "Ferramentas do rascunhos", "url": "https://tools.rascunhos.app/" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Quanto cobrar por hora como iniciante?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Comece pela mesma conta de quem tem experiência: o quanto você precisa que sobre no mês, mais imposto, custos e as horas que ninguém paga. Esse é o seu piso. Com pouca experiência, você talvez cobre perto do piso e trabalhe mais horas faturáveis; o que não vale é cobrar abaixo dele, porque aí você paga para trabalhar. Suba o preço a cada cliente novo, conforme o portfólio cresce." }
+          },
+          {
+            "@type": "Question",
+            "name": "Preciso ser MEI para emitir nota fiscal?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Para emitir nota fiscal de serviço você precisa de um CNPJ, e o MEI é o jeito mais simples e barato de ter um. Mas o MEI tem limite de faturamento (R$ 81 mil por ano em 2026) e nem toda profissão pode ser MEI. Fora disso, o caminho comum é abrir uma microempresa (ME) no Simples Nacional, com contador. Confira se a sua atividade pode ser MEI na lista de ocupações do Portal do Empreendedor." }
+          },
+          {
+            "@type": "Question",
+            "name": "Cobro por hora ou por projeto?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Por projeto quando o escopo é claro: o cliente sabe quanto vai pagar e, se você trabalhar rápido, ganha mais por hora. Por hora quando o escopo é aberto ou muda muito, como manutenção e consultoria. Mesmo cobrando por projeto, faça a conta pelas horas: horas estimadas vezes o valor da sua hora, mais uma margem para imprevistos." }
+          },
+          {
+            "@type": "Question",
+            "name": "Por que a hora do freela sai mais cara que a do CLT?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Porque o freela paga sozinho o que a empresa paga para quem tem carteira: férias, 13º, FGTS, previdência, computador e internet. E boa parte do tempo vai em procurar cliente, fazer proposta e cuidar de papelada, horas que ninguém paga. Por isso o valor da hora não é o salário dividido por 160." }
+          },
+          {
+            "@type": "Question",
+            "name": "Que margem de risco colocar no orçamento de um projeto?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Projetos quase sempre levam mais tempo do que o previsto: uma rodada de ajuste a mais, reuniões, uma parte que deu trabalho. A margem cobre isso. Esta calculadora começa com 20%; use menos com cliente conhecido e escopo fechado, e mais com cliente novo, escopo vago ou algo que você nunca fez." }
+          },
+          {
+            "@type": "Question",
+            "name": "Como cobrar de um cliente de fora em dólar ou euro?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Combine o valor na moeda do cliente e receba por uma conta internacional ou serviço de remessa. Use a cotação do dia e desconte a perda no câmbio e as tarifas (aqui, 2% por padrão), para o valor que chega em real ser o que você precisa. Nesta conta o imposto é o mesmo de um cliente do Brasil; na exportação de serviço a empresa do Simples pode pagar menos, o que vale conferir com o contador." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="ferramenta-preco-de-freela">
-  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <a class="pular" href="#liquido">Pular para a calculadora</a>
 
   <header class="moldura topo">
     <a class="topo-marca" href="/">ferramentas <span>do rascunhos</span></a>
-    <a class="topo-link" href="/">Início</a>
+    <a class="topo-link" href="/">Outras contas</a>
   </header>
 
-  <main class="moldura" id="conteudo">
-    <div class="inicio">
-      <div class="inicio-texto">
-        <span class="selo">em breve</span>
-        <h1 class="breve-pergunta">Quanto cobrar pelo meu freela?</h1>
-        <p class="inicio-sub">Esta calculadora ainda está sendo feita. Logo ela vai responder isso com os seus números, de graça, sem cadastro, e os seus números não saem do seu celular.</p>
-        <div class="breve-acoes">
-          <a class="botao" href="/">Ver todas as ferramentas</a>
+  <main class="moldura freela" id="conteudo">
+    <div class="freela-cabeca">
+      <h1 class="freela-titulo">Quanto cobrar pelo meu freela?</h1>
+      <p class="freela-sub">Diga quanto você quer que sobre no fim do mês. A conta faz o caminho de volta: imposto, custos, férias e as horas que ninguém paga, e mostra o preço da sua hora.</p>
+    </div>
+
+    <section class="freela-principal" aria-label="O que você quer ganhar">
+      <div class="campo campo-grande">
+        <label for="liquido">Quanto você quer que sobre no bolso por mês?</label>
+        <div class="campo-caixa">
+          <span class="campo-prefixo" aria-hidden="true">R$</span>
+          <input id="liquido" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="6.000" aria-describedby="liquido-ajuda">
+        </div>
+        <p class="campo-ajuda" id="liquido-ajuda">Já descontados imposto e custos do trabalho: o que você leva para casa, como um salário. Pense no que precisa para viver e guardar.</p>
+      </div>
+      <div class="atalhos" role="group" aria-label="Valores de exemplo">
+        <button type="button" class="atalho" data-liquido="3000">R$ 3 mil</button>
+        <button type="button" class="atalho" data-liquido="6000">R$ 6 mil</button>
+        <button type="button" class="atalho" data-liquido="10000">R$ 10 mil</button>
+        <button type="button" class="atalho" data-liquido="15000">R$ 15 mil</button>
+      </div>
+      <div class="campo campo-curto">
+        <label for="horas-dia">Horas de trabalho por dia</label>
+        <div class="campo-caixa"><input id="horas-dia" type="number" inputmode="decimal" min="1" max="16" step="0.5" autocomplete="off" aria-describedby="horas-dia-ajuda"><span class="campo-sufixo" aria-hidden="true">h</span></div>
+        <p class="campo-ajuda" id="horas-dia-ajuda">Férias, feriados e o tempo que ninguém paga você ajusta mais abaixo, em “Seu tempo”.</p>
+      </div>
+    </section>
+
+    <aside class="freela-saida" aria-label="Resultado">
+      <section class="resultado" id="resultado" aria-labelledby="resultado-rotulo" data-vazio>
+        <div class="resultado-topo">
+          <p class="resultado-rotulo" id="resultado-rotulo">Cobre por hora</p>
+          <fieldset class="moeda">
+            <legend class="so-leitor">Ver o valor em</legend>
+            <label class="moeda-opcao"><input type="radio" name="moeda" value="BRL" checked><span>Real</span></label>
+            <label class="moeda-opcao"><input type="radio" name="moeda" value="USD"><span>Dólar</span></label>
+            <label class="moeda-opcao"><input type="radio" name="moeda" value="EUR"><span>Euro</span></label>
+          </fieldset>
+        </div>
+        <output class="resultado-numero" for="liquido" aria-live="off">–</output>
+        <p class="resultado-frase">Ponha quanto quer que sobre por mês para ver o preço da sua hora.</p>
+
+        <div class="cambio" id="cambio" hidden>
+          <div class="campo">
+            <label for="cotacao"><span id="cotacao-rotulo">Quanto vale 1 dólar hoje</span></label>
+            <div class="campo-caixa">
+              <span class="campo-prefixo" aria-hidden="true">R$</span>
+              <input id="cotacao" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="cotacao-ajuda">
+            </div>
+            <p class="campo-ajuda" id="cotacao-ajuda"><strong>Atualize com a cotação de hoje.</strong> O valor que vem preenchido é só um ponto de partida: esta página não busca nada na internet.</p>
+          </div>
+          <div class="campo">
+            <label for="perda">Perda no câmbio e na remessa</label>
+            <div class="campo-caixa">
+              <input id="perda" type="number" inputmode="decimal" min="0" max="20" step="0.5" autocomplete="off" aria-describedby="perda-ajuda">
+              <span class="campo-sufixo" aria-hidden="true">%</span>
+            </div>
+            <p class="campo-ajuda" id="perda-ajuda">O que o banco ou o serviço de remessa fica no caminho. O valor em moeda estrangeira já sobe para cobrir isso.</p>
+          </div>
+        </div>
+
+        <p class="alerta-regime" id="alerta-regime" hidden></p>
+
+        <dl class="resumo" id="resumo" hidden>
+          <div><dt>Por dia de trabalho</dt><dd id="r-dia">–</dd></div>
+          <div><dt>Fature por mês</dt><dd id="r-mes">–</dd></div>
+          <div><dt>Imposto</dt><dd id="r-regime">–</dd></div>
+        </dl>
+
+        <div class="graficos" id="graficos" hidden>
+          <figure class="grafico">
+            <figcaption>Para onde vai o que você fatura no mês</figcaption>
+            <div class="barra" aria-hidden="true">
+              <span class="camada camada-imposto"></span>
+              <span class="camada camada-custos"></span>
+              <span class="camada camada-bolso"></span>
+            </div>
+            <ul class="legenda">
+              <li class="leg-bolso">Seu bolso <strong id="g-bolso">–</strong></li>
+              <li class="leg-custos">Custos e contador <strong id="g-custos">–</strong></li>
+              <li class="leg-imposto">Imposto <strong id="g-imposto">–</strong></li>
+            </ul>
+          </figure>
+          <figure class="grafico">
+            <figcaption>As horas do seu ano</figcaption>
+            <div class="barra" aria-hidden="true">
+              <span class="camada camada-folga"></span>
+              <span class="camada camada-naofat"></span>
+              <span class="camada camada-fat"></span>
+            </div>
+            <ul class="legenda">
+              <li class="leg-fat">Que você cobra <strong id="g-fat">–</strong></li>
+              <li class="leg-naofat">Trabalho sem cobrança <strong id="g-naofat">–</strong></li>
+              <li class="leg-folga">Férias, feriados, doença <strong id="g-folga">–</strong></li>
+            </ul>
+          </figure>
+        </div>
+
+        <div class="clt" id="clt" hidden>
+          <p class="clt-frase">Isso dá <strong id="clt-valor">–</strong> por mês em CLT equivalente.</p>
+          <p class="clt-explica">Quer dizer: um salário de carteira de <span id="clt-valor-2">–</span> brutos deixa no ano o mesmo que você quer que sobre (<span id="clt-ano">–</span>). Parece pouco porque o INSS e o IR que a carteira desconta voltam no 13º, nas férias com 1/3 e no FGTS, que o freela não tem.</p>
+          <a class="clt-link" id="clt-link" href="/clt-x-pj/">Comparar com uma vaga CLT <span aria-hidden="true">→</span></a>
+        </div>
+
+        <details class="resultado-passos" hidden>
+          <summary>Como chegamos nesse número</summary>
+          <ol></ol>
+        </details>
+
+        <button type="button" class="botao botao-secundario compartilhar" id="compartilhar">Compartilhar esta conta</button>
+      </section>
+    </aside>
+
+    <section class="freela-projeto cartao-bloco" aria-labelledby="projeto-titulo">
+      <h2 id="projeto-titulo">Quanto cobrar por um projeto</h2>
+      <p class="bloco-sub">Estime as horas, deixe uma margem para o que sempre aparece e leve o texto pronto para a proposta.</p>
+      <div class="grade-campos">
+        <div class="campo">
+          <label for="horas-projeto">Horas que você estima</label>
+          <div class="campo-caixa">
+            <input id="horas-projeto" type="number" inputmode="numeric" min="0" max="5000" step="1" autocomplete="off" enterkeyhint="done">
+            <span class="campo-sufixo" aria-hidden="true">horas</span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="rodadas">Rodadas de ajuste incluídas</label>
+          <div class="campo-caixa">
+            <input id="rodadas" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" enterkeyhint="done">
+            <span class="campo-sufixo" aria-hidden="true">rodadas</span>
+          </div>
         </div>
       </div>
+      <div class="campo campo-faixa">
+        <label for="margem">Margem para imprevistos: <output id="margem-valor" for="margem">20%</output></label>
+        <input id="margem" type="range" min="0" max="50" step="5" aria-describedby="margem-ajuda">
+        <p class="campo-ajuda" id="margem-ajuda">Projeto quase sempre leva mais que o previsto: um ajuste a mais, uma reunião, uma parte difícil. 20% é um bom começo; mais se o cliente é novo ou o pedido está vago.</p>
+      </div>
 
-      <section aria-labelledby="lista-titulo">
-        <h2 class="lista-titulo" id="lista-titulo">Todas as dúvidas</h2>
-        <ul class="lista">
-          <li class="ferramenta-clt-x-pj">
-            <a class="cartao" href="/clt-x-pj/">
-              <h3 class="cartao-pergunta">Vale mais CLT ou PJ?</h3>
-              <p class="cartao-texto">Compare a proposta PJ com o salário de carteira: o que sobra no mês, com férias, 13º e FGTS na conta.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li class="ferramenta-mei">
-            <a class="cartao" href="/mei/">
-              <h3 class="cartao-pergunta">Quanto custa ser MEI?</h3>
-              <p class="cartao-texto">O boleto mensal (DAS) da sua atividade, o limite do ano e o que acontece se você passar dele.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li class="ferramenta-preco-de-freela">
-            <div class="cartao" aria-current="page">
-              <h3 class="cartao-pergunta">Quanto cobrar pelo meu freela?</h3>
-              <p class="cartao-texto">O preço da sua hora e do projeto, contando impostos, férias e as horas que ninguém paga.</p>
-              <span class="selo cartao-selo">esta página</span>
+      <p class="nota" id="projeto-vazio" hidden>Ponha quantas horas o projeto deve levar para ver o preço.</p>
+      <div class="projeto-saida" id="projeto-saida" hidden>
+        <p class="projeto-rotulo">Preço do projeto</p>
+        <p class="projeto-numero" id="projeto-preco">–</p>
+        <p class="projeto-conta" id="projeto-conta"></p>
+        <div class="proposta">
+          <p class="proposta-rotulo" id="proposta-rotulo">Texto para colar na proposta</p>
+          <p class="proposta-texto" id="proposta-texto" aria-labelledby="proposta-rotulo"></p>
+          <button type="button" class="botao" id="copiar-proposta">Copiar texto</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="freela-ajustes" aria-labelledby="ajustes-titulo">
+      <h2 id="ajustes-titulo">Ajuste à sua realidade</h2>
+      <p class="bloco-sub">A conta já vem com valores comuns. Abra e troque pelos seus.</p>
+
+      <details class="ajuste" id="ajuste-tempo">
+        <summary><span class="ajuste-nome">Seu tempo</span><span class="ajuste-resumo" id="resumo-tempo"></span></summary>
+        <div class="ajuste-corpo">
+          <div class="grade-campos">
+            <div class="campo">
+              <label for="dias-semana">Dias por semana</label>
+              <div class="campo-caixa"><input id="dias-semana" type="number" inputmode="numeric" min="1" max="7" step="1" autocomplete="off"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
             </div>
-          </li>
-        </ul>
-      </section>
-    </div>
+            <div class="campo">
+              <label for="ferias">Férias por ano</label>
+              <div class="campo-caixa"><input id="ferias" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" aria-describedby="ferias-ajuda"><span class="campo-sufixo" aria-hidden="true">dias úteis</span></div>
+              <p class="campo-ajuda" id="ferias-ajuda">20 dias úteis são 4 semanas, o mesmo que 30 dias corridos.</p>
+            </div>
+            <div class="campo">
+              <label for="feriados">Feriados em dia útil</label>
+              <div class="campo-caixa"><input id="feriados" type="number" inputmode="numeric" min="0" max="40" step="1" autocomplete="off" aria-describedby="feriados-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
+              <p class="campo-ajuda" id="feriados-ajuda">Os nacionais que caem de segunda a sexta, mais os da sua cidade.</p>
+            </div>
+            <div class="campo">
+              <label for="doente">Doença e imprevistos</label>
+              <div class="campo-caixa"><input id="doente" type="number" inputmode="numeric" min="0" max="60" step="1" autocomplete="off" aria-describedby="doente-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
+              <p class="campo-ajuda" id="doente-ajuda">Gripe, filho doente, banco, médico. Ninguém paga esses dias.</p>
+            </div>
+          </div>
+          <div class="campo campo-faixa">
+            <label for="nao-faturavel">Tempo de trabalho que ninguém paga: <output id="nao-faturavel-valor" for="nao-faturavel">30%</output></label>
+            <input id="nao-faturavel" type="range" min="0" max="70" step="5" aria-describedby="nao-faturavel-ajuda">
+            <p class="campo-ajuda" id="nao-faturavel-ajuda">Procurar cliente, fazer proposta, responder mensagem, emitir nota, estudar. Para quem está começando, 30% a 50% é comum.</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="ajuste" id="ajuste-custos">
+        <summary><span class="ajuste-nome">Seus custos por mês</span><span class="ajuste-resumo" id="resumo-custos"></span></summary>
+        <div class="ajuste-corpo">
+          <div class="grade-campos">
+            <div class="campo">
+              <label for="equipamento">Computador e equipamento</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="equipamento" type="text" inputmode="decimal" autocomplete="off" aria-describedby="equipamento-ajuda"></div>
+              <p class="campo-ajuda" id="equipamento-ajuda">Um computador de R$ 6.000 que dura 3 anos custa uns R$ 170 por mês.</p>
+            </div>
+            <div class="campo">
+              <label for="internet">Internet e celular</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="internet" type="text" inputmode="decimal" autocomplete="off"></div>
+            </div>
+            <div class="campo">
+              <label for="programas">Programas e assinaturas</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="programas" type="text" inputmode="decimal" autocomplete="off" aria-describedby="programas-ajuda"></div>
+              <p class="campo-ajuda" id="programas-ajuda">Editor, nuvem, banco de imagens, ferramentas de design ou de código.</p>
+            </div>
+            <div class="campo">
+              <label for="outros">Outros custos</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="outros" type="text" inputmode="decimal" autocomplete="off" aria-describedby="outros-ajuda"></div>
+              <p class="campo-ajuda" id="outros-ajuda">Coworking, cursos, anúncios, plano de saúde que a empresa pagaria.</p>
+            </div>
+            <div class="campo">
+              <label for="contador">Contador (só fora do MEI)</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="contador" type="text" inputmode="decimal" autocomplete="off" aria-describedby="contador-ajuda"></div>
+              <p class="campo-ajuda" id="contador-ajuda">O MEI não precisa de contador. Uma microempresa precisa: entra na conta só se você não for MEI.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ajuste" id="ajuste-regime">
+        <summary><span class="ajuste-nome">Imposto</span><span class="ajuste-resumo" id="resumo-regime"></span></summary>
+        <div class="ajuste-corpo">
+          <fieldset class="campo opcoes">
+            <legend>Como você emite nota</legend>
+            <label class="opcao"><input type="radio" name="regime" value="auto" checked><span><strong>Escolher por mim</strong> MEI se o faturamento couber no limite do ano; se não couber, microempresa no Simples Nacional.</span></label>
+            <label class="opcao"><input type="radio" name="regime" value="mei"><span><strong>MEI</strong> Um boleto fixo por mês (o DAS), com limite de faturamento no ano.</span></label>
+            <label class="opcao"><input type="radio" name="regime" value="simples"><span><strong>Microempresa no Simples</strong> Imposto em porcentagem do faturamento, mais o INSS do seu pró-labore (o salário que a empresa paga a você).</span></label>
+          </fieldset>
+          <p class="nota" id="nota-regime"></p>
+          <p class="nota">Nem toda profissão pode ser MEI: confira a sua na lista de ocupações do Portal do Empreendedor.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="freela-faq" aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo">Perguntas comuns</h2>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>Quanto cobrar por hora como iniciante?</summary>
+          <p>Comece pela mesma conta de quem tem experiência: o quanto você precisa que sobre no mês, mais imposto, custos e as horas que ninguém paga. Esse é o seu piso. Com pouca experiência, você talvez cobre perto do piso e trabalhe mais horas faturáveis; o que não vale é cobrar abaixo dele, porque aí você paga para trabalhar. Suba o preço a cada cliente novo, conforme o portfólio cresce.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Preciso ser MEI para emitir nota fiscal?</summary>
+          <p>Para emitir nota fiscal de serviço você precisa de um CNPJ, e o MEI é o jeito mais simples e barato de ter um. Mas o MEI tem limite de faturamento (R$ 81 mil por ano em 2026) e nem toda profissão pode ser MEI. Fora disso, o caminho comum é abrir uma microempresa (ME) no Simples Nacional, com contador. Confira se a sua atividade pode ser MEI na lista de ocupações do Portal do Empreendedor.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Cobro por hora ou por projeto?</summary>
+          <p>Por projeto quando o escopo é claro: o cliente sabe quanto vai pagar e, se você trabalhar rápido, ganha mais por hora. Por hora quando o escopo é aberto ou muda muito, como manutenção e consultoria. Mesmo cobrando por projeto, faça a conta pelas horas: horas estimadas vezes o valor da sua hora, mais uma margem para imprevistos.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Por que a hora do freela sai mais cara que a do CLT?</summary>
+          <p>Porque o freela paga sozinho o que a empresa paga para quem tem carteira: férias, 13º, FGTS, previdência, computador e internet. E boa parte do tempo vai em procurar cliente, fazer proposta e cuidar de papelada, horas que ninguém paga. Por isso o valor da hora não é o salário dividido por 160.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Que margem de risco colocar no orçamento de um projeto?</summary>
+          <p>Projetos quase sempre levam mais tempo do que o previsto: uma rodada de ajuste a mais, reuniões, uma parte que deu trabalho. A margem cobre isso. Esta calculadora começa com 20%; use menos com cliente conhecido e escopo fechado, e mais com cliente novo, escopo vago ou algo que você nunca fez.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Como cobrar de um cliente de fora em dólar ou euro?</summary>
+          <p>Combine o valor na moeda do cliente e receba por uma conta internacional ou serviço de remessa. Use a cotação do dia e desconte a perda no câmbio e as tarifas (aqui, 2% por padrão), para o valor que chega em real ser o que você precisa. Nesta conta o imposto é o mesmo de um cliente do Brasil; na exportação de serviço a empresa do Simples pode pagar menos, o que vale conferir com o contador.</p>
+        </details>
+      </div>
+    </section>
   </main>
+
+  <div class="barra-acao freela-barra" id="barra" hidden>
+    <a class="barra-resumo" href="#resultado"><span id="barra-hora">–</span><span class="barra-sub">por hora · ver a conta</span></a>
+    <button type="button" class="botao" id="compartilhar-barra">Compartilhar</button>
+  </div>
 
   <footer class="moldura rodape">
     <p data-conferido>Valores de 2026, conferidos em 08/12/2026, em fontes oficiais (Receita Federal, INSS, Planalto).</p>
-    <p>As contas são estimativas para ajudar a decidir; não substituem um contador. Feito por <a href="https://rascunhos.app">rascunhos.app</a>.</p>
+    <p>As contas são estimativas para ajudar a decidir; não substituem um contador. A conta é feita no seu aparelho: nenhum número sai dele. Feito por <a href="https://rascunhos.app">rascunhos.app</a>.</p>
   </footer>
 </body>
 </html>
