@@ -14,6 +14,8 @@ import {
   converterMoeda,
   cltEquivalente,
   anoClt,
+  liquidoMesClt,
+  rotuloImposto,
   arredondarPreco,
   lerNumero,
   PADRAO,
@@ -149,6 +151,31 @@ test('CLT equivalente (à mão, para R$ 6.000 por mês = R$ 72.000 no ano)', () 
   assert.ok(anoClt(s - 1) < 72000);
   perto(anoClt(5985), 72004.53, 0.01);
   assert.equal(s, 5985);
+});
+
+test('CLT equivalente: o mês do salário deixa menos que o freela quer, e o resto do ano completa', () => {
+  // Salário de R$ 5.985 (conta à mão acima): por mês sobram 5.985 − 639,41 − 379,56 = R$ 4.966,03,
+  // menos que os R$ 6.000. O 13º, o terço das férias e o FGTS fecham os R$ 72.000 do ano.
+  perto(liquidoMesClt(5985), 4966.03, 0.01);
+  for (const quer of [3000, 6000, 12918]) {
+    const s = cltEquivalente(quer);
+    assert.ok(liquidoMesClt(s) < quer, `com R$ ${quer} o mês CLT tem de dar menos`);
+    assert.ok(anoClt(s) >= quer * 12);
+  }
+});
+
+test('rótulo do imposto: no Simples diz que soma o INSS (e o IR) do pró-labore', () => {
+  assert.equal(rotuloImposto({ tipo: 'mei' }), 'MEI');
+  // F = R$ 30.000: pró-labore de 28% = R$ 8.400, acima da faixa sem IR, então tem INSS e IR.
+  const s = impostoSimples(30000, 'III');
+  assert.ok(s.irrf > 0);
+  assert.equal(rotuloImposto(s), 'Simples (anexo III) + INSS e IR do pró-labore');
+  perto(s.imposto, s.das + s.inss + s.irrf, 0.01);
+  // Anexo V com pró-labore de um salário mínimo, e anexo III com R$ 4.200 (até R$ 5.000 não há IR): só INSS.
+  const v = impostoSimples(15000, 'V');
+  assert.equal(v.irrf, 0);
+  assert.equal(rotuloImposto(v), 'Simples (anexo V) + INSS do pró-labore');
+  assert.equal(rotuloImposto(impostoSimples(15000, 'III')), 'Simples (anexo III) + INSS do pró-labore');
 });
 
 test('FAQ: o JSON-LD tem as mesmas perguntas e respostas do texto da página', () => {
