@@ -210,3 +210,24 @@ test('custos do trabalho saem do bolso do PJ, à parte do contador', () => {
   assert.equal(pj.bolso, 48927.4);
   assert.equal(pj.partes.custos, 5040);
 });
+
+test('proposta que cabe no MEI: a conta como MEI vai junto (CLT de R$ 3.000 x PJ de R$ 3.800)', () => {
+  // CLT, R$ 3.000: INSS R$ 248,60 (ver impostos.test.mjs); IR 0 (até R$ 5.000 em 2026). Líquido R$ 2.751,40
+  //   Férias R$ 4.000: INSS 121,575 + 115,3656 + 1.097,16 × 12% = 131,6592 → R$ 368,60; IR 0. Líquido R$ 3.631,40
+  //   13º: líquido R$ 2.751,40. No bolso: 11 × 2.751,40 + 3.631,40 + 2.751,40 = R$ 36.648,20
+  //   FGTS: 8% × (33.000 + 4.000 + 3.000) = R$ 3.200. Total R$ 39.848,20
+  // PJ no Simples (padrão), R$ 3.800 × 11 = 41.800: DAS 6% = 2.508; pró-labore R$ 1.621 (mínimo),
+  //   INSS 178,31 × 12 = 2.139,72; IR 0; contador 3.600. Bolso 41.800 − 2.508 − 2.139,72 − 3.600 = R$ 33.552,28
+  //   A CLT ganha por 39.848,20 − 33.552,28 = R$ 6.295,92
+  // Como MEI: 41.800 − 86,05 × 12 = 41.800 − 1.032,60 = R$ 40.767,40. O PJ ganha por R$ 919,20
+  const r = compararCltPj({ clt: 3000, pj: 3800 });
+  assert.equal(r.clt.total, 39848.2);
+  assert.equal(r.pj.bolso, 33552.28);
+  assert.equal(r.diferenca, -6295.92);
+  assert.equal(r.comoMei.bolso, 40767.4);
+  assert.equal(r.comoMei.diferenca, 919.2);
+  assert.equal(r.comoMei.vencedor, 'pj');
+  // Não cabe no MEI (R$ 9.000 × 11 = 99.000) ou MEI já escolhido: nada vai junto.
+  assert.equal(compararCltPj({ clt: 6500, pj: 9000 }).comoMei, null);
+  assert.equal(compararCltPj({ clt: 3000, pj: 3800, regime: 'mei' }).comoMei, null);
+});

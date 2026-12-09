@@ -132,6 +132,7 @@
         </div>
         <output class="resultado-numero" for="liquido" aria-live="off">–</output>
         <p class="resultado-frase">Ponha quanto quer que sobre por mês para ver o preço da sua hora.</p>
+        <p class="ja-conta" id="ja-conta" hidden></p>
 
         <div class="cambio" id="cambio" hidden>
           <div class="campo">
@@ -141,7 +142,7 @@
               <input id="cotacao" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="cotacao-ajuda">
             </div>
             <p class="campo-erro" id="cotacao-erro" hidden>Confira a cotação: 1 dólar ou 1 euro costuma valer alguns reais, como 5,10. Use vírgula para os centavos.</p>
-            <p class="campo-ajuda" id="cotacao-ajuda"><strong>Atualize com a cotação de hoje.</strong> O valor que vem preenchido é só um ponto de partida: esta página não busca nada na internet.</p>
+            <p class="campo-ajuda" id="cotacao-ajuda"><strong>Atualize com a cotação de hoje.</strong> Veja no app do seu banco ou busque <span id="cotacao-busca">“dólar hoje”</span> no Google. O valor que vem preenchido é só um ponto de partida: esta página não busca nada na internet.</p>
           </div>
           <div class="campo">
             <label for="perda">Perda no câmbio e na remessa</label>
@@ -171,7 +172,7 @@
             </div>
             <ul class="legenda">
               <li class="leg-bolso">Seu bolso <strong id="g-bolso">–</strong></li>
-              <li class="leg-custos">Custos e contador <strong id="g-custos">–</strong></li>
+              <li class="leg-custos"><span id="g-custos-rotulo">Custos do trabalho</span> <strong id="g-custos">–</strong></li>
               <li class="leg-imposto">Imposto <strong id="g-imposto">–</strong></li>
             </ul>
           </figure>
@@ -258,7 +259,7 @@
             <div class="campo">
               <label for="ferias">Férias por ano</label>
               <div class="campo-caixa"><input id="ferias" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" aria-describedby="ferias-ajuda"><span class="campo-sufixo" aria-hidden="true">dias úteis</span></div>
-              <p class="campo-ajuda" id="ferias-ajuda">20 dias úteis são 4 semanas, o mesmo que 30 dias corridos.</p>
+              <p class="campo-ajuda" id="ferias-ajuda">Conte só os dias de semana. 4 semanas de folga são 20 dias úteis; um mês inteiro (30 dias corridos) dá de 21 a 22.</p>
             </div>
             <div class="campo">
               <label for="feriados">Feriados em dia útil</label>
