@@ -142,7 +142,7 @@ function passosJa(t, e) {
   ];
   if (t.extra > 0) p.push({ texto: 'Menos o trabalho ou venda em vista', valor: `− ${real(t.extra)}` });
   p.push({ texto: t.restante >= 0 ? 'Sobra para faturar até dezembro' : 'Passou do limite em', valor: real(Math.abs(t.restante)) });
-  if (t.restante > 0 && t.mesesRestantes > 0) {
+  if (t.restante > 0 && t.mesesRestantes > 0 && !(t.extra > 0)) {
     p.push({ texto: `Dividido por ${meses(t.mesesRestantes)} (${MESES[e.mesAte]} a dezembro)`, valor: `${real(t.porMes)} por mês` });
   }
   p.push({ texto: 'Tolerância: até 20% acima do limite', valor: real(t.comTolerancia) });
@@ -173,7 +173,7 @@ function desenharResultado(t, e) {
         t.mesesRestantes === 0 ? `Esse é o espaço que sobra no limite de ${inteiro(t.limite)}.`
         : t.restante === 0 ? 'Você está exatamente no limite.'
         : t.extra > 0
-          ? `Depois do trabalho em vista, sobram ${inteiro(t.restante)} até dezembro: ${real(t.porMes)} por mês nos ${meses(t.mesesRestantes)} que faltam (${MESES[e.mesAte]} a dezembro).`
+          ? `Depois do trabalho em vista, sobram ${inteiro(t.restante)} para faturar até o fim do ano.`
           : `Dá ${real(t.porMes)} por mês até dezembro (${meses(t.mesesRestantes)}).`;
     } else {
       rotulo.textContent = t.faturado > t.limite ? 'Você passou do limite em' : 'Com o trabalho, você passaria do limite em';
@@ -271,7 +271,7 @@ function desenharMe(entrada, t) {
       ? ` Para usar a tabela de serviços mais barata, a regra (o "fator R") pede que o pró-labore seja pelo menos 28% do faturamento; por isso ele é de ${inteiro(r.proLabore)}.`
       : r.anexo === 'V' ? ' Com pró-labore de um salário mínimo, o serviço cai na tabela mais cara, mas o INSS é menor.' : '';
   const base = r.mesesBase
-    ? `uma média de ${real(r.mediaMensal)} por mês nos ${meses(r.mesesBase)} ${entrada.extra > 0 ? 'de MEI em ' + ANO + ', com o trabalho em vista' : 'que você informou'}. ${entrada.mesAbertura ? `Para achar a porcentagem, o Simples usa essa média vezes 12 (${inteiro(r.rbt12)}), como faz com empresa nova` : `Em 12 meses, isso dá ${inteiro(r.rbt12)}, a base que o Simples usa para achar a porcentagem`}`
+    ? `uma média de ${real(r.mediaMensal)} por mês nos ${meses(r.mesesBase)} ${entrada.extra > 0 ? `de MEI em ${ANO} (${MESES[(entrada.mesAbertura ?? 1) - 1]} a dezembro), somando o trabalho em vista` : 'que você informou'}. ${entrada.mesAbertura ? `Para achar a porcentagem, o Simples usa essa média vezes 12 (${inteiro(r.rbt12)}), como faz com empresa nova` : `Em 12 meses, isso dá ${inteiro(r.rbt12)}, a base que o Simples usa para achar a porcentagem`}`
     : `${real(r.mediaMensal)} por mês (${inteiro(r.rbt12)} em 12 meses)`;
   const passa = r.mediaMensal * t.meses > t.limite;
   $('#me-nota').textContent = `Conta com ${NOME_ANEXO[r.anexo]}, sobre ${base}.${fatorR}${entrada.atividade === 'ambos' ? ' Contamos tudo como serviço, a conta mais cautelosa.' : ''}${passa ? ` Nesse ritmo, o ano passa de ${inteiro(t.limite)}: o MEI não comporta.` : ''}`;
@@ -348,7 +348,7 @@ function calcular() {
     $('#situacao').hidden = true;
     $('#veredito').hidden = true;
     $('#barra-rotulo').textContent = `Quanto ainda cabe em ${ANO}?`;
-    $('#barra-valor').textContent = 'Preencha o passo 2 ↑';
+    $('#barra-valor').textContent = 'Preencha o passo 2';
     $('.barra-mei-resumo').href = '#passo-2';
     desenharMe({ atividade: e.atividade }, t);
     return;
