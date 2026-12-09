@@ -27,7 +27,7 @@ São arquivos estáticos, sem build e sem dependências.
 <!-- /ferramenta: mei -->
 
 <!-- ferramenta: preco-de-freela -->
-<tr><td><code>/preco-de-freela</code></td><td>Quanto cobrar pelo meu freela?</td><td>em breve</td></tr>
+<tr><td><code>/preco-de-freela</code></td><td>Quanto cobrar pelo meu freela?</td><td>no ar</td></tr>
 <!-- /ferramenta: preco-de-freela -->
 
 </tbody>
