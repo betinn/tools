@@ -13,6 +13,7 @@ import {
   dobrarLinha,
   linkGoogleAgenda,
   RRULE_DAS,
+  projecaoMei,
   proximoDia,
   proximaDeclaracao,
   mesesFaturando,
@@ -247,4 +248,50 @@ test('passou mais de 20%: estimativa mínima do imposto retroativo', () => {
   assert.equal(impostoRetroativo(82000, 'servicos', 10), 4059.5);
   // Comércio, ano todo: 105.300 × 4% = 4.212,00 − 12 × 82,05 (984,60) = 3.227,40
   assert.equal(impostoRetroativo(105300, 'comercio', 12), 3227.4);
+});
+
+test('projeção: R$ 6.500 por mês, aberto antes de 2026', () => {
+  // 6.500 × 12 = 78.000; 78.000 ÷ 81.000 = 96,3%: perto, mas cabe
+  const p = projecaoMei({ mensal: 6500, mesHoje: 12 });
+  assert.equal(p.projetado, 78000);
+  assert.equal(p.limite, 81000);
+  assert.equal(p.faixa, 'perto');
+  assert.equal(p.mesPassa, null);
+});
+
+test('projeção: R$ 7.000 por mês passa do limite em dezembro', () => {
+  // 11 × 7.000 = 77.000 (cabe); 12 × 7.000 = 84.000 (passa, 3,7% acima: dentro dos 20%)
+  const p = projecaoMei({ mensal: 7000, mesHoje: 3 });
+  assert.equal(p.mesPassa, 12);
+  assert.equal(p.faixa, 'ate-20');
+});
+
+test('projeção: o Jorge (abriu em fevereiro, R$ 58.000 até dezembro, sem dizer o mensal)', () => {
+  // limite: 11 × 6.750 = 74.250; média 58.000 ÷ 11 = 5.272,73; o ano fecha em 58.000 (78%)
+  const p = projecaoMei({ mesAbertura: 2, faturado: 58000, mesHoje: 12 });
+  assert.equal(p.limite, 74250);
+  assert.equal(p.mensal, 5272.73);
+  assert.equal(p.estimouMensal, true);
+  assert.equal(p.projetado, 58000);
+  assert.equal(p.faixa, 'folga');
+  assert.equal(p.mesPassa, null);
+});
+
+test('projeção: com o que já entrou, conta a partir do mês de hoje', () => {
+  // 70.000 até setembro + 5.000 em out, nov e dez: passa em dezembro (70 + 15 = 85.000)
+  const p = projecaoMei({ mensal: 5000, faturado: 70000, mesHoje: 9 });
+  assert.equal(p.mesPassa, 12);
+  assert.equal(p.projetado, 85000);
+  assert.equal(p.faixa, 'ate-20');
+  // Já passou
+  assert.equal(projecaoMei({ mensal: 5000, faturado: 90000, mesHoje: 10 }).jaPassou, true);
+});
+
+test('projeção: quem ainda vai abrir compara 12 meses com o limite do ano', () => {
+  // 7.000 × 12 = 84.000: passa no 12º mês; 10.000 × 12 = 120.000: 48% acima, passa no 9º mês
+  assert.equal(projecaoMei({ mensal: 7000, novo: true, mesHoje: 12 }).mesPassa, 12);
+  const p = projecaoMei({ mensal: 10000, novo: true, mesHoje: 12 });
+  assert.equal(p.mesPassa, 9);
+  assert.equal(p.faixa, 'acima-20');
+  assert.equal(projecaoMei({ mensal: null, mesHoje: 12 }), null);
 });
