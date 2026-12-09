@@ -102,7 +102,7 @@
         <label for="liquido">Quanto você quer que sobre no bolso por mês?</label>
         <div class="campo-caixa">
           <span class="campo-prefixo" aria-hidden="true">R$</span>
-          <input id="liquido" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="6.000" aria-describedby="liquido-ajuda">
+          <input id="liquido" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="ex.: 6.000" aria-describedby="liquido-ajuda">
         </div>
         <p class="campo-ajuda" id="liquido-ajuda">Já descontados imposto e custos do trabalho: o que você leva para casa, como um salário. Pense no que precisa para viver e guardar.</p>
       </div>
@@ -140,6 +140,7 @@
               <span class="campo-prefixo" aria-hidden="true">R$</span>
               <input id="cotacao" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="cotacao-ajuda">
             </div>
+            <p class="campo-erro" id="cotacao-erro" hidden>Confira a cotação: 1 dólar ou 1 euro costuma valer alguns reais, como 5,10. Use vírgula para os centavos.</p>
             <p class="campo-ajuda" id="cotacao-ajuda"><strong>Atualize com a cotação de hoje.</strong> O valor que vem preenchido é só um ponto de partida: esta página não busca nada na internet.</p>
           </div>
           <div class="campo">

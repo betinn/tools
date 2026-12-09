@@ -217,6 +217,10 @@ function atualizar() {
   const temValor = r && !r.erro;
 
   mostrar($('#cambio'), estado.moeda !== 'BRL');
+  const cot = estado.cotacao;
+  const cotEstranha = estado.moeda !== 'BRL' && cot != null && (cot < 1 || cot > 50);
+  $('#cotacao').closest('.campo').toggleAttribute('data-erro', cotEstranha);
+  $('#cotacao-erro').hidden = !cotEstranha;
   if (estado.moeda !== 'BRL') {
     $('#cotacao-rotulo').textContent = `Quanto vale 1 ${NOME_MOEDA[estado.moeda]} hoje`;
   }
@@ -369,8 +373,8 @@ function montarPassos(r) {
     passos.push({
       texto:
         s.anexo === 'III'
-          ? `Mais o INSS de 11% do seu pró-labore de ${realC(s.proLabore)} (28% do faturamento, para a empresa ficar no anexo III, o mais barato)`
-          : `Mais o INSS de 11% do seu pró-labore de ${realC(s.proLabore)} (um salário mínimo)`,
+          ? `Mais INSS (11%) do pró-labore de ${real(s.proLabore)}, 28% do faturamento para ficar no anexo III`
+          : `Mais INSS (11%) do pró-labore de ${real(s.proLabore)}, um salário mínimo`,
       valor: `+ ${realC(s.inss)}`,
     });
     if (s.irrf > 0) passos.push({ texto: 'Mais o imposto de renda do pró-labore', valor: `+ ${realC(s.irrf)}` });
@@ -436,8 +440,8 @@ function desenharProjeto(r) {
 
   const horasMargem = num(arredondar(p.horasComMargem, 1));
   const margem = formatarPorcentagem(estado.margem);
-  let conta = `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${realC(r.horaExata)} = ${realC(p.exato)}, arredondado para cima.`;
-  if (moeda !== 'BRL') conta += ` Em real, chegam cerca de ${real(p.exato)} na sua conta.`;
+  let conta = `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${realC(r.horaExata)} por hora ≈ ${real(p.exato)}, arredondado para cima.`;
+  if (moeda !== 'BRL') conta += ` Em ${NOME_MOEDA[moeda]}, já com a perda no câmbio.`;
   $('#projeto-conta').textContent = conta;
 
   const rodadas = estado.rodadas;
@@ -446,7 +450,7 @@ function desenharProjeto(r) {
   const horaTxt = moeda === 'BRL' ? real(Math.ceil(r.horaExata)) : formatarMoeda(Math.ceil(emMoeda(r.horaExata)), moeda, false);
   $('#proposta-texto').textContent =
     `Valor do projeto: ${formatar(preco)}. ` +
-    `O valor inclui cerca de ${num(estado.horasProjeto)} ${estado.horasProjeto === 1 ? 'hora' : 'horas'} de trabalho, ${textoRodadas}, as reuniões de alinhamento e a nota fiscal. ` +
+    `O valor inclui todo o trabalho combinado no escopo, ${textoRodadas}, as reuniões de alinhamento e a nota fiscal. ` +
     `Pedidos fora do escopo combinado são orçados à parte, a ${horaTxt} por hora.`;
 }
 
@@ -524,7 +528,6 @@ for (const r of document.querySelectorAll('input[name="moeda"]')) {
     if (antes !== r.value) {
       estado.cotacao = r.value === 'BRL' ? null : cotacaoPadrao(r.value);
       dinheiro.cotacao.definir(estado.cotacao ?? cotacaoPadrao('USD'));
-      if (r.value !== 'BRL') avisar(`Confira a cotação do ${NOME_MOEDA[r.value]} logo abaixo: troque pela de hoje.`, { duracao: 4000 });
     }
     atualizar();
   });
