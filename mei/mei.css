@@ -703,20 +703,26 @@ html {
 .ganhos strong {
   color: var(--texto-1);
 }
-.agenda-links {
+/* No Android o arquivo .ics costuma não abrir no Google Agenda: lá o Google vem primeiro. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+}
+.agenda-opcao {
   display: grid;
   gap: var(--e-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--texto-3);
-  font-size: var(--texto-p);
+  justify-items: start;
 }
-.agenda-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--toque);
-  color: var(--texto-1);
+.agenda[data-android] .agenda-google {
+  order: -1;
+}
+.agenda-status:empty {
+  display: none;
+}
+.agenda-status {
+  color: var(--ok);
+  font-weight: 600;
 }
 /* O aviso ("Arquivo baixado") fica acima da barra do polegar no celular. */
 @media (max-width: 899px) {
