@@ -45,7 +45,7 @@ test('inicial: JSON-LD válido, com a lista das calculadoras no ar e as pergunta
   const tipo = (t) => ld['@graph'].find((n) => n['@type'] === t);
   assert.ok(tipo('WebSite'));
   const urls = tipo('ItemList').itemListElement.map((i) => i.url);
-  const noSitemap = [...ler('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u !== 'https://tools.rascunhos.app/');
+  const noSitemap = [...ler('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => !['https://tools.rascunhos.app/', 'https://tools.rascunhos.app/tabelas-2026/'].includes(u));
   assert.deepEqual(urls.sort(), noSitemap.sort());
   tipo('ItemList').itemListElement.forEach((item, i) => assert.equal(item.position, i + 1));
   const visivel = semTags(inicio);
@@ -101,4 +101,46 @@ test('prévias: número, frase e link preenchido', () => {
   assert.equal(previaMei(6750).formato, 'porcentagem');
   assert.equal(previaMei(7000).valor, 84000);
   assert.equal(previaMei(7000).href, '/mei/#ab=-1&m=7000');
+});
+
+test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD', async () => {
+  const html = ler('tabelas-2026/index.html');
+  const texto = semTags(html);
+  const { INSS_EMPREGADO, IRRF: ir, SIMPLES, MEI: mei } = await import('../js/fiscal-2026.js');
+  const { inssEmpregado } = await import('../js/impostos.js');
+  for (const f of INSS_EMPREGADO) assert.ok(texto.includes(formatarReal(f.ate)), `faixa do INSS ${f.ate}`);
+  for (const f of ir.faixas.filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `dedução do IR ${f.deduzir}`);
+  for (const v of [SALARIO_MINIMO, TETO_INSS, inssEmpregado(TETO_INSS).valor, ir.dependente, ir.descontoSimplificado, ir.reducao.maximaAteIsencao, ir.reducao.fimDaReducao, ir.reducao.constante, mei.das.comercioIndustria, mei.das.servicos, mei.das.comercioServicos, mei.limiteAnual, mei.limiteMensalProporcional]) {
+    assert.ok(texto.includes(formatarReal(v)), `valor ${v}`);
+  }
+  for (const f of [...SIMPLES.anexos.III, ...SIMPLES.anexos.V].filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `Simples ${f.deduzir}`);
+  assert.ok(texto.includes(CONFERIDO_EM_TEXTO));
+  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/']) assert.ok(html.includes(`href="${link}"`), link);
+  const [ld] = jsonLd(html);
+  const tipos = ld['@graph'].map((n) => n['@type']);
+  assert.deepEqual(tipos, ['Article', 'BreadcrumbList', 'FAQPage']);
+  for (const q of ld['@graph'][2].mainEntity) assert.ok(texto.includes(q.name) && texto.includes(q.acceptedAnswer.text), q.name);
+  assert.match(html, /<link rel="canonical" href="https:\/\/tools\.rascunhos\.app\/tabelas-2026\/">/);
+});
+
+test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e BreadcrumbList, e "Veja também"', () => {
+  for (const nome of ['clt-x-pj', 'mei', 'preco-de-freela']) {
+    const html = ler(`${nome}/index.html`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://tools\.rascunhos\.app/${nome}/">`));
+    assert.match(html, new RegExp(`<meta property="og:image" content="https://tools\.rascunhos\.app/img/og-${nome}\.png">`));
+    readFileSync(new URL(`../img/og-${nome}.png`, import.meta.url));
+    const titulo = html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(titulo.length <= 70, `${nome}: title com ${titulo.length}`);
+    const descricao = html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.ok(descricao.length <= 160, `${nome}: description com ${descricao.length}`);
+    const [ld] = jsonLd(html);
+    const tipos = ld['@graph'].map((n) => n['@type']);
+    for (const t of ['WebApplication', 'FAQPage', 'BreadcrumbList']) assert.ok(tipos.includes(t), `${nome}: ${t}`);
+    const migalha = ld['@graph'].find((n) => n['@type'] === 'BreadcrumbList').itemListElement;
+    assert.equal(migalha.at(-1).item, `https://tools.rascunhos.app/${nome}/`);
+    const veja = html.slice(html.indexOf('<!-- veja-tambem -->'), html.indexOf('<!-- /veja-tambem -->'));
+    assert.ok(veja.length > 100, `${nome}: tem Veja também`);
+    assert.doesNotMatch(veja, new RegExp(`href="/${nome}/"`), `${nome}: Veja também não aponta para si`);
+    assert.match(veja, /href="\/tabelas-2026\/"/);
+  }
 });

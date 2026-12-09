@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Quanto custa ser MEI em 2026? DAS, limite e calendário | Ferramentas do rascunhos</title>
-  <meta name="description" content="Calculadora do MEI 2026: o valor do DAS da sua atividade, quanto ainda pode faturar no ano (com limite proporcional), o que acontece se passar e lembretes do DAS na sua agenda. Grátis e sem cadastro.">
+  <title>Calculadora MEI 2026: valor do DAS, limite e quanto pode faturar</title>
+  <meta name="description" content="Calculadora MEI 2026: o DAS da sua atividade (R$ 82,05 a R$ 87,05), quanto ainda cabe no limite de R$ 81.000 e o que acontece se passar. Grátis.">
   <link rel="canonical" href="https://tools.rascunhos.app/mei/">
   <meta name="theme-color" content="#0c0e11">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -16,15 +16,16 @@
   <meta property="og:title" content="Quanto custa ser MEI? E até onde dá para faturar?">
   <meta property="og:description" content="O boleto mensal (DAS) da sua atividade, quanto ainda cabe no limite de 2026 e o que acontece se passar dele.">
   <meta property="og:url" content="https://tools.rascunhos.app/mei/">
-  <meta property="og:image" content="https://tools.rascunhos.app/img/og.png">
+  <meta property="og:image" content="https://tools.rascunhos.app/img/og-mei.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ferramentas do rascunhos: contas de trabalho e dinheiro, no seu celular.">
+  <meta property="og:image:alt" content="Calculadora MEI 2026: DAS de R$ 82,05 a R$ 87,05 por mês e limite de R$ 81.000 no ano.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Quanto custa ser MEI? E até onde dá para faturar?">
   <meta name="twitter:description" content="O DAS da sua atividade, quanto ainda cabe no limite de 2026 e o que acontece se passar dele.">
-  <meta name="twitter:image" content="https://tools.rascunhos.app/img/og.png">
+  <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-mei.png">
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/veja-tambem.css">
   <link rel="stylesheet" href="/mei/mei.css">
   <script type="module" src="/js/rodape.js"></script>
   <script type="module" src="/mei/mei.js"></script>
@@ -34,14 +35,16 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "Calculadora do MEI 2026",
+        "name": "Calculadora MEI 2026",
         "url": "https://tools.rascunhos.app/mei/",
         "description": "O valor do DAS do MEI por atividade, o limite de faturamento do ano (proporcional para quem abriu no ano), o que acontece se passar e lembretes do DAS para a agenda.",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Qualquer navegador",
         "inLanguage": "pt-BR",
         "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+        "image": "https://tools.rascunhos.app/img/og-mei.png",
+        "isPartOf": { "@type": "WebSite", "name": "Ferramentas do rascunhos", "url": "https://tools.rascunhos.app/" }
       },
       {
         "@type": "FAQPage",
@@ -76,6 +79,13 @@
             "name": "Vale mais a pena ser MEI ou microempresa (ME)?",
             "acceptedAnswer": { "@type": "Answer", "text": "Enquanto o faturamento cabe no limite, o MEI quase sempre sai mais barato: o DAS é fixo, de R$ 82,05 a R$ 87,05 por mês em 2026. A ME paga uma porcentagem do faturamento no Simples Nacional (a partir de 4% no comércio e 6% em serviços), o INSS do pró-labore e o contador." }
           }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Calculadoras", "item": "https://tools.rascunhos.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Calculadora MEI 2026", "item": "https://tools.rascunhos.app/mei/" }
         ]
       }
     ]
@@ -321,6 +331,18 @@
       <button type="button" class="botao" id="compartilhar-2">Compartilhar</button>
     </div>
   </main>
+
+  <!-- veja-tambem -->
+  <aside class="moldura veja" aria-labelledby="veja-titulo">
+    <h2 class="veja-titulo" id="veja-titulo">Veja também</h2>
+    <ul class="veja-lista">
+      <li class="ferramenta-clt-x-pj"><a class="veja-cartao" href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong> <span>Compare a proposta PJ com a carteira e veja quanto pedir.</span></a></li>
+      <li class="ferramenta-preco-de-freela"><a class="veja-cartao" href="/preco-de-freela/"><strong>Quanto cobrar pelo meu freela?</strong> <span>O preço da hora e do projeto, com imposto e férias.</span></a></li>
+      <li><a class="veja-cartao" href="/tabelas-2026/"><strong>Tabelas 2026</strong> <span>INSS, imposto de renda, salário mínimo, MEI e FGTS, com a fonte.</span></a></li>
+      <li><a class="veja-cartao" href="/"><strong>Todas as calculadoras</strong> <span>Comece pelo seu salário e veja a resposta de cada uma.</span></a></li>
+    </ul>
+  </aside>
+  <!-- /veja-tambem -->
 
   <footer class="moldura rodape">
     <p data-conferido>Valores de 2026, conferidos em 08/12/2026, em fontes oficiais (Receita Federal, INSS, Planalto).</p>

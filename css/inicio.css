@@ -469,6 +469,9 @@ a.cartao:hover .cartao-seta {
   font-weight: 400;
   color: var(--texto-3);
 }
+.numeros-link {
+  justify-self: start;
+}
 .numeros-fonte {
   color: var(--texto-3);
   font-size: var(--texto-p);
