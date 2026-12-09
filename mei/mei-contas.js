@@ -298,10 +298,18 @@ export function textoDeclaracao() {
 
 /**
  * O arquivo .ics, com dois eventos de dia inteiro que se repetem:
- *  - DAS: todo mês no dia do vencimento, com aviso na véspera e no dia, às 9h;
+ *  - DAS: todo mês no dia de pagar (o dia 20 ou, no fim de semana, a segunda seguinte), com aviso
+ *    na véspera e no dia, às 9h;
  *  - DASN-SIMEI: todo ano no último dia do prazo, com aviso 1 mês antes, 1 semana antes e na véspera.
  * As linhas terminam em CRLF, como pede a RFC 5545.
  */
+/**
+ * Regra do DAS: o primeiro dia de segunda a sexta entre 20 e 22, ou seja, o dia 20 ou, se cair
+ * no sábado ou no domingo, a segunda-feira seguinte. Feriados ficam de fora (o texto avisa).
+ */
+const d0 = MEI_PRAZOS.diaDas;
+export const RRULE_DAS = `FREQ=MONTHLY;BYMONTHDAY=${d0},${d0 + 1},${d0 + 2};BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1`;
+
 export function gerarIcs({ hoje = new Date(), atividade = null, inicioDas = null } = {}) {
   const linhas = [
     'BEGIN:VCALENDAR',
@@ -312,8 +320,8 @@ export function gerarIcs({ hoje = new Date(), atividade = null, inicioDas = null
     'X-WR-CALNAME:MEI: DAS e declaração anual',
     ...evento({
       uid: 'das-mei-mensal@tools.rascunhos.app',
-      inicio: inicioDas ?? proximoDia(hoje, MEI_PRAZOS.diaDas),
-      rrule: `FREQ=MONTHLY;BYMONTHDAY=${MEI_PRAZOS.diaDas}`,
+      inicio: diaUtil(inicioDas ?? proximoDia(hoje, MEI_PRAZOS.diaDas)),
+      rrule: RRULE_DAS,
       resumo: 'Pagar o DAS do MEI',
       descricao: `${textoDas(atividade)}\n${URL_PAGINA}`,
       alarmes: ['-PT15H', 'PT9H'],
@@ -334,14 +342,14 @@ export function gerarIcs({ hoje = new Date(), atividade = null, inicioDas = null
 /** Link "Adicionar ao Google Agenda" (o app do Google no Android não abre .ics). Só navegação. */
 export function linkGoogleAgenda(tipo, { hoje = new Date(), atividade = null, inicioDas = null } = {}) {
   const das = tipo === 'das';
-  const inicio = das ? (inicioDas ?? proximoDia(hoje, MEI_PRAZOS.diaDas)) : proximaDeclaracao(hoje);
+  const inicio = das ? diaUtil(inicioDas ?? proximoDia(hoje, MEI_PRAZOS.diaDas)) : proximaDeclaracao(hoje);
   const fim = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 1);
   const p = new URLSearchParams({
     action: 'TEMPLATE',
     text: das ? 'Pagar o DAS do MEI' : 'Último dia da declaração anual do MEI (DASN-SIMEI)',
     dates: `${dataIcs(inicio)}/${dataIcs(fim)}`,
     recur: das
-      ? `RRULE:FREQ=MONTHLY;BYMONTHDAY=${MEI_PRAZOS.diaDas}`
+      ? `RRULE:${RRULE_DAS}`
       : `RRULE:FREQ=YEARLY;BYMONTH=${MEI_PRAZOS.declaracao.mes};BYMONTHDAY=${MEI_PRAZOS.declaracao.dia}`,
     details: `${das ? textoDas(atividade) : textoDeclaracao()} ${URL_PAGINA}`,
   });

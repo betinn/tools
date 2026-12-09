@@ -12,6 +12,7 @@ import {
   gerarIcs,
   dobrarLinha,
   linkGoogleAgenda,
+  RRULE_DAS,
   proximoDia,
   proximaDeclaracao,
   mesesFaturando,
@@ -157,8 +158,8 @@ test('o .ics é válido e tem as datas certas', () => {
   assert.equal((desdobrado.match(/BEGIN:VEVENT/g) || []).length, 2);
   assert.equal((desdobrado.match(/END:VEVENT/g) || []).length, 2);
   assert.equal((desdobrado.match(/BEGIN:VALARM/g) || []).length, (desdobrado.match(/END:VALARM/g) || []).length);
-  // DAS: começa em 20/12/2026 e se repete todo dia 20
-  assert.match(desdobrado, /DTSTART;VALUE=DATE:20261220\r\nDTEND;VALUE=DATE:20261221\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=20\r\n/);
+  // DAS: 20/12/2026 é domingo, então começa na segunda, 21/12; repete no dia 20 ou na segunda seguinte
+  assert.match(desdobrado, /DTSTART;VALUE=DATE:20261221\r\nDTEND;VALUE=DATE:20261222\r\nRRULE:FREQ=MONTHLY;BYMONTHDAY=20,21,22;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1\r\n/);
   // Declaração: 31/05/2027, todo ano em 31 de maio
   assert.match(desdobrado, /DTSTART;VALUE=DATE:20270531\r\nDTEND;VALUE=DATE:20270601\r\nRRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=31\r\n/);
   // O valor do DAS do serviço, com a vírgula escapada
@@ -233,8 +234,11 @@ test('dobrar linha não parte acento no meio', () => {
 test('link do Google Agenda', () => {
   const u = new URL(linkGoogleAgenda('das', { hoje: new Date(2026, 11, 8) }));
   assert.equal(u.hostname, 'calendar.google.com');
-  assert.equal(u.searchParams.get('dates'), '20261220/20261221');
-  assert.equal(u.searchParams.get('recur'), 'RRULE:FREQ=MONTHLY;BYMONTHDAY=20');
+  // 20/12/2026 é domingo: o evento fica na segunda, 21/12, como no .ics e no texto da página
+  assert.equal(u.searchParams.get('dates'), '20261221/20261222');
+  assert.equal(u.searchParams.get('recur'), `RRULE:${RRULE_DAS}`);
+  // Num mês em que o 20 é dia de semana, fica no 20
+  assert.equal(new URL(linkGoogleAgenda('das', { hoje: new Date(2027, 0, 5) })).searchParams.get('dates'), '20270120/20270121');
 });
 
 test('passou mais de 20%: estimativa mínima do imposto retroativo', () => {

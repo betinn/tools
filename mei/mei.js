@@ -382,7 +382,9 @@ function calcular() {
 
   const valor = e.novo ? e.mensal : e.faturado;
   $('#termo').hidden = !e.abriu; // sem saber desde quando, o limite da régua pode estar errado
-  if (!e.abriu || valor == null) {
+  const temConta = e.abriu && valor != null;
+  $('#compartilhar-2').hidden = !temConta; // na barra, só quando há conta para mandar
+  if (!temConta) {
     const t = termometroMei({ faturado: 0, mesAbertura: e.mesAbertura, mesAte: e.mesAte });
     resultado.limpar(
       !e.abriu ? 'Diga desde quando você é MEI: quem abriu em 2026 tem um limite menor, então a conta muda.'

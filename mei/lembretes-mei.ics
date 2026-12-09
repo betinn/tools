@@ -9,7 +9,7 @@ UID:das-mei-mensal@tools.rascunhos.app
 DTSTAMP:20261208T000000Z
 DTSTART;VALUE=DATE:20260120
 DTEND;VALUE=DATE:20260121
-RRULE:FREQ=MONTHLY;BYMONTHDAY=20
+RRULE:FREQ=MONTHLY;BYMONTHDAY=20,21,22;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1
 SUMMARY:Pagar o DAS do MEI
 DESCRIPTION:O DAS do MEI vence todo dia 20. Se o dia 20 cair em fim de sema
  na ou feriado\, dá para pagar no dia útil seguinte. Gere a guia no app M
