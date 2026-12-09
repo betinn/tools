@@ -275,7 +275,7 @@ test('prévia da inicial: o 13º líquido do salário digitado', async () => {
   // R$ 3.000: 13º de 3.000 − INSS 248,60 − IR 0 = 2.751,40 (o mesmo do teste do 13º acima).
   const p = previa(3000);
   assert.equal(p.valor, 2751.4);
-  assert.equal(p.href, '/rescisao/#modo=13&s13=3000');
+  assert.equal(p.href, '/rescisao/#sal=3000&s13=3000');
   assert.equal(previa(0), null);
 });
 
