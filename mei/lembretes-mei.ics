@@ -1,0 +1,58 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//rascunhos//Calculadora do MEI//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MEI: DAS e declaração anual
+BEGIN:VEVENT
+UID:das-mei-mensal@tools.rascunhos.app
+DTSTAMP:20261208T000000Z
+DTSTART;VALUE=DATE:20260120
+DTEND;VALUE=DATE:20260121
+RRULE:FREQ=MONTHLY;BYMONTHDAY=20
+SUMMARY:Pagar o DAS do MEI
+DESCRIPTION:O DAS do MEI vence todo dia 20. Se o dia 20 cair em fim de sema
+ na ou feriado\, dá para pagar no dia útil seguinte. Gere a guia no app M
+ EI ou em gov.br/mei.\nhttps://tools.rascunhos.app/mei/
+URL:https://tools.rascunhos.app/mei/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pagar o DAS do MEI
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pagar o DAS do MEI
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dasn-simei-anual@tools.rascunhos.app
+DTSTAMP:20261208T000000Z
+DTSTART;VALUE=DATE:20260531
+DTEND;VALUE=DATE:20260601
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=31
+SUMMARY:Último dia da declaração anual do MEI (DASN-SIMEI)
+DESCRIPTION:Prazo da declaração anual do MEI (DASN-SIMEI) sobre o faturam
+ ento do ano anterior: até 31 de maio. Faça em gov.br/mei. Atrasar dá mu
+ lta.\nhttps://tools.rascunhos.app/mei/
+URL:https://tools.rascunhos.app/mei/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Último dia da declaração anual do MEI (DASN-SIMEI)
+TRIGGER:-P30DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Último dia da declaração anual do MEI (DASN-SIMEI)
+TRIGGER:-P6DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Último dia da declaração anual do MEI (DASN-SIMEI)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

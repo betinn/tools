@@ -207,3 +207,53 @@ export const PLR = Object.freeze({
     { ate: Infinity, aliquota: 0.275, deduzir: 3166.8 },
   ]),
 });
+
+/*
+ * Simples Nacional: anexos I (comércio) e II (indústria) da LC 123/2006, redação da LC 155/2016.
+ * Fonte: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp155.htm (anexos I e II), consultado em
+ * 08/12/2026. Mesma regra de alíquota efetiva dos anexos III e V (SIMPLES, acima).
+ * Acrescentado pela calculadora do MEI (/mei), para a conta "MEI ou ME?" de quem vende.
+ */
+export const SIMPLES_COMERCIO_INDUSTRIA = Object.freeze({
+  I: Object.freeze([
+    { ate: 180000.0, aliquota: 0.04, deduzir: 0 },
+    { ate: 360000.0, aliquota: 0.073, deduzir: 5940.0 },
+    { ate: 720000.0, aliquota: 0.095, deduzir: 13860.0 },
+    { ate: 1800000.0, aliquota: 0.107, deduzir: 22500.0 },
+    { ate: 3600000.0, aliquota: 0.143, deduzir: 87300.0 },
+    { ate: 4800000.0, aliquota: 0.19, deduzir: 378000.0 },
+  ]),
+  II: Object.freeze([
+    { ate: 180000.0, aliquota: 0.045, deduzir: 0 },
+    { ate: 360000.0, aliquota: 0.078, deduzir: 5940.0 },
+    { ate: 720000.0, aliquota: 0.1, deduzir: 13860.0 },
+    { ate: 1800000.0, aliquota: 0.112, deduzir: 22500.0 },
+    { ate: 3600000.0, aliquota: 0.147, deduzir: 85500.0 },
+    { ate: 4800000.0, aliquota: 0.3, deduzir: 720000.0 },
+  ]),
+});
+
+/*
+ * Prazos do MEI. Fonte: Resolução CGSN nº 140/2018, texto vigente em 08/12/2026:
+ * https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=92278&visao=compilado
+ * - DAS: art. 40, "até o dia 20 (vinte) do mês subsequente àquele em que houver sido auferida a
+ *   receita bruta"; § 3º: sem expediente bancário no dia, vale "o dia útil imediatamente posterior".
+ * - Declaração anual (DASN-SIMEI): art. 109, "até o último dia de maio de cada ano".
+ * - Multa pela declaração atrasada: art. 118, mínimo de R$ 50,00 (§ 3º).
+ * A resolução tem mudanças previstas para 01/01/2027 (Res. CGSN 190/2026 e 198/2026), não
+ * aplicadas aqui.
+ */
+export const MEI_PRAZOS = Object.freeze({
+  diaDas: 20,
+  textoDiaNaoUtil: 'Se o dia 20 cair em fim de semana ou feriado, dá para pagar no dia útil seguinte.',
+  declaracao: Object.freeze({ dia: 31, mes: 5 }),
+  multaMinimaDeclaracao: 50.0,
+});
+
+/*
+ * Limite do MEI depois de 2026 (só para avisar; as contas de 2026 usam MEI.limiteAnual).
+ * LC 238, de 21/10/2026: R$ 110.000,00 no ano-calendário de 2027 (art. 2º) e R$ 140.000,00 a partir
+ * de 2028 (art. 1º), se a renúncia de receita constar das leis orçamentárias (art. 3º).
+ * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm (consultado em 08/12/2026)
+ */
+export const MEI_LIMITE_FUTURO = Object.freeze({ 2027: 110000.0, 2028: 140000.0 });

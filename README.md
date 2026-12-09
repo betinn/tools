@@ -23,7 +23,7 @@ São arquivos estáticos, sem build e sem dependências.
 <!-- /ferramenta: clt-x-pj -->
 
 <!-- ferramenta: mei -->
-<tr><td><code>/mei</code></td><td>Quanto custa ser MEI?</td><td>em breve</td></tr>
+<tr><td><code>/mei</code></td><td>Quanto custa ser MEI?</td><td>no ar</td></tr>
 <!-- /ferramenta: mei -->
 
 <!-- ferramenta: preco-de-freela -->
