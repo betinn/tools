@@ -223,6 +223,7 @@ function atualizar() {
   $('#cotacao-erro').hidden = !cotEstranha;
   if (estado.moeda !== 'BRL') {
     $('#cotacao-rotulo').textContent = `Quanto vale 1 ${NOME_MOEDA[estado.moeda]} hoje`;
+    $('#cotacao-busca').textContent = `“${NOME_MOEDA[estado.moeda]} hoje”`;
   }
 
   if (!r) {
@@ -255,6 +256,7 @@ function atualizar() {
     frase = `${formatarMoeda(hora, moeda)} por hora para chegar ${realC(r.horaExata)} na sua conta, com ${NOME_MOEDA[moeda]} a ${realC(cotacaoAtual())} e ${formatarPorcentagem(estado.perdaCambio)} de perda na remessa. É o seu piso, não o teto. ${frase}`;
   }
 
+  desenharJaConta();
   const passos = montarPassos(r);
   resultado.mostrar({ valor: hora, frase, passos });
 
@@ -272,6 +274,7 @@ function atualizar() {
   camadas($('.grafico:nth-child(1) .barra'), [1, (r.liquido + gastos) / fat, r.liquido / fat]);
   $('#g-bolso').textContent = real(r.liquido);
   $('#g-custos').textContent = real(gastos);
+  $('#g-custos-rotulo').textContent = r.contador > 0 ? 'Custos e contador' : 'Custos do trabalho';
   $('#g-imposto').textContent = real(r.imposto);
   const h = r.horas;
   camadas($('.grafico:nth-child(2) .barra'), [1, h.trabalhadas / h.total, h.faturaveis / h.total]);
@@ -365,6 +368,31 @@ function ajustarFixo() {
 }
 addEventListener('resize', ajustarFixo);
 if ('ResizeObserver' in window) new ResizeObserver(ajustarFixo).observe(saida);
+
+/** Meia linha com o que já está na conta, para ninguém precisar abrir "Seu tempo" para conferir. */
+function desenharJaConta() {
+  const t = estado;
+  const el = $('#ja-conta');
+  el.hidden = false;
+  const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
+  el.replaceChildren(
+    document.createTextNode(
+      `Já conta ${plural(t.ferias, 'dia útil', 'dias úteis')} de férias, ${plural(t.feriados, 'feriado', 'feriados')}, ` +
+        `${plural(t.doente, 'dia', 'dias')} de doença e ${Math.round(t.naoFaturavel * 100)}% do tempo sem cobrança. `,
+    ),
+  );
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'link-simples';
+  b.textContent = 'Mudar';
+  b.addEventListener('click', () => {
+    const d = $('#ajuste-tempo');
+    d.open = true;
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#ferias').focus({ preventScroll: true });
+  });
+  el.append(b);
+}
 
 function montarPassos(r) {
   const h = r.horas;

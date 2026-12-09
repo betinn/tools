@@ -356,6 +356,10 @@ h2 {
 .compartilhar {
   justify-self: start;
 }
+.ja-conta {
+  color: var(--texto-2);
+  font-size: var(--texto-p);
+}
 .alerta-regime {
   padding: var(--e-3) var(--e-4);
   border-radius: var(--raio-m);
