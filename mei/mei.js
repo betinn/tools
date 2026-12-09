@@ -81,6 +81,7 @@ function aplicarEstado(e, completo = false) {
 }
 
 /* ---- A resposta --------------------------------------------------------------------------------- */
+const EXPLICA = { inss: 'INSS (a sua aposentadoria)', icms: 'imposto do estado (ICMS)', iss: 'imposto da prefeitura (ISS)' };
 let dasAtual = null;
 let inicioDas = null;
 
@@ -89,7 +90,7 @@ function desenharDas(e) {
   if (!e.atividade) {
     dasAtual = null;
     el.textContent = 'R$ 82 a R$ 87';
-    $('#das-partes').textContent = 'INSS (a sua aposentadoria) mais ICMS ou ISS, conforme a atividade. Paga todo mês, mesmo sem faturar.';
+    $('#das-partes').textContent = 'INSS (a sua aposentadoria) mais o imposto do estado (ICMS) ou da prefeitura (ISS), conforme a atividade. Paga todo mês, mesmo sem faturar.';
     return;
   }
   const c = custoMei(e.atividade, { mesAbertura: e.mesAbertura });
@@ -98,7 +99,7 @@ function desenharDas(e) {
   if (de == null) encaixar(el);
   contar({ de: de ?? c.mensal, para: c.mensal, aoPasso: (v) => (el.textContent = real(v)) });
   $('#das-partes').textContent =
-    `${c.partes.map((p) => `${p.nome} ${real(p.valor)}`).join(' + ')}. O INSS conta para a aposentadoria. Paga todo mês, mesmo sem faturar.`;
+    `${c.partes.map((p) => `${EXPLICA[p.chave]} ${real(p.valor)}`).join(' + ')}. Paga todo mês, mesmo sem faturar.`;
 }
 
 function fraseLimite(p, e) {
@@ -210,8 +211,8 @@ $('#lembrar').addEventListener('click', () => {
 });
 
 ligarCompartilhar($('#compartilhar'), {
-  titulo: 'Quanto custa ser MEI?',
-  texto: () => `MEI: DAS de ${$('#das-numero').textContent} por mês. ${$('#limite-frase').textContent}`,
+  titulo: 'Calculadora do MEI 2026: DAS e limite',
+  texto: () => `MEI: boleto mensal (DAS) de ${$('#das-numero').textContent}. ${$('#limite-frase').textContent}`,
 });
 
 aplicarEstado(lerEstado(TIPOS));

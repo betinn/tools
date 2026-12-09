@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculadora MEI 2026: valor do DAS, limite e quanto pode faturar</title>
+  <title>Calculadora do MEI 2026: DAS e limite</title>
   <meta name="description" content="Calculadora MEI 2026: o DAS da sua atividade (R$ 82,05 a R$ 87,05), quanto ainda cabe no limite de R$ 81.000 e o que acontece se passar. Grátis.">
   <link rel="canonical" href="https://tools.rascunhos.app/mei/">
   <meta name="theme-color" content="#0c0e11">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="rascunhos">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Quanto custa ser MEI? E até onde dá para faturar?">
+  <meta property="og:title" content="Calculadora do MEI 2026: DAS e limite">
   <meta property="og:description" content="O boleto mensal (DAS) da sua atividade, quanto ainda cabe no limite de 2026 e o que acontece se passar dele.">
   <meta property="og:url" content="https://tools.rascunhos.app/mei/">
   <meta property="og:image" content="https://tools.rascunhos.app/img/og-mei.png">
@@ -21,7 +21,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Calculadora MEI 2026: DAS de R$ 82,05 a R$ 87,05 por mês e limite de R$ 81.000 no ano.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Quanto custa ser MEI? E até onde dá para faturar?">
+  <meta name="twitter:title" content="Calculadora do MEI 2026: DAS e limite">
   <meta name="twitter:description" content="O DAS da sua atividade, quanto ainda cabe no limite de 2026 e o que acontece se passar dele.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-mei.png">
   <link rel="stylesheet" href="/css/base.css">
@@ -35,7 +35,7 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "Calculadora MEI 2026",
+        "name": "Calculadora do MEI 2026: DAS e limite",
         "url": "https://tools.rascunhos.app/mei/",
         "description": "O valor do DAS do MEI por atividade, o limite de faturamento do ano (proporcional para quem abriu no ano), o que acontece se passar e lembretes do DAS para a agenda.",
         "applicationCategory": "FinanceApplication",
@@ -85,7 +85,7 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Calculadoras", "item": "https://tools.rascunhos.app/" },
-          { "@type": "ListItem", "position": 2, "name": "Calculadora MEI 2026", "item": "https://tools.rascunhos.app/mei/" }
+          { "@type": "ListItem", "position": 2, "name": "Calculadora do MEI 2026: DAS e limite", "item": "https://tools.rascunhos.app/mei/" }
         ]
       }
     ]
@@ -101,31 +101,31 @@
   </header>
 
   <main class="moldura" id="conteudo">
-    <h1 class="mei-titulo">Quanto custa ser MEI?</h1>
-    <p class="mei-sub">O boleto do mês e o limite de 2026.</p>
+    <h1 class="mei-titulo">Calculadora do MEI 2026: DAS e limite</h1>
+    <p class="mei-sub">Valor do boleto do mês e quanto falta para o limite</p>
 
     <div class="layout-ferramenta">
       <form class="layout-entradas mei-entradas" id="entradas" novalidate>
         <fieldset class="campo">
-          <legend>O que você faz?</legend>
+          <legend>O que você faz</legend>
           <div class="opcoes opcoes-atividade">
-            <label class="opcao"><input type="radio" name="atividade" value="comercio"><span class="opcao-caixa"><span class="opcao-nome">Vendo ou fabrico</span><span class="opcao-detalhe">loja, comida</span></span></label>
-            <label class="opcao"><input type="radio" name="atividade" value="servicos"><span class="opcao-caixa"><span class="opcao-nome">Presto serviço</span><span class="opcao-detalhe">beleza, conserto</span></span></label>
-            <label class="opcao"><input type="radio" name="atividade" value="ambos"><span class="opcao-caixa"><span class="opcao-nome">Os dois</span><span class="opcao-detalhe">um pouco de cada</span></span></label>
+            <label class="opcao"><input type="radio" name="atividade" value="comercio"><span class="opcao-caixa"><span class="opcao-nome">Comércio ou indústria</span><span class="opcao-detalhe">loja, comida, artesanato</span></span></label>
+            <label class="opcao"><input type="radio" name="atividade" value="servicos"><span class="opcao-caixa"><span class="opcao-nome">Serviço</span><span class="opcao-detalhe">beleza, conserto, aulas</span></span></label>
+            <label class="opcao"><input type="radio" name="atividade" value="ambos"><span class="opcao-caixa"><span class="opcao-nome">Comércio e serviço</span><span class="opcao-detalhe">vende e presta serviço</span></span></label>
           </div>
         </fieldset>
 
         <div class="campo">
-          <label for="mensal">Quanto você fatura num mês comum?</label>
+          <label for="mensal">Quanto você fatura por mês</label>
           <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="mensal" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="mensal-ajuda"></div>
-          <p class="campo-ajuda" id="mensal-ajuda">Tudo o que entra, antes dos gastos.</p>
+          <p class="campo-ajuda" id="mensal-ajuda">Média de um mês comum, antes dos gastos.</p>
         </div>
 
         <details class="resultado-passos mei-ajustes" id="ajustes">
           <summary>Ajustar detalhes</summary>
           <div class="mei-ajustes-corpo">
             <div class="campo">
-              <label for="abertura">Quando abriu o MEI?</label>
+              <label for="abertura">Quando você abriu o MEI</label>
               <div class="campo-caixa"><select id="abertura">
                 <option value="0">Antes de 2026</option>
                 <option value="1">janeiro de 2026</option>
@@ -145,7 +145,7 @@
               <p class="campo-ajuda">Quem abriu em 2026 tem limite de R$ 6.750 por mês, contando o mês da abertura.</p>
             </div>
             <div class="campo" id="campo-faturado">
-              <label for="faturado">Quanto já entrou em 2026 (opcional)</label>
+              <label for="faturado">Faturamento de 2026 até hoje (opcional)</label>
               <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="faturado" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></div>
               <p class="campo-ajuda">Deixa a conta mais exata perto do fim do ano.</p>
             </div>
@@ -154,7 +154,7 @@
       </form>
 
       <section class="layout-saida resultado mei-resposta" id="resultado" aria-labelledby="resposta-rotulo" aria-live="polite">
-        <p class="resultado-rotulo" id="resposta-rotulo">Seu DAS por mês</p>
+        <p class="resultado-rotulo" id="resposta-rotulo">Boleto mensal do MEI (DAS)</p>
         <output class="resultado-numero" id="das-numero">R$ 82 a R$ 87</output>
         <p class="resultado-frase" id="limite-frase">Escolha o que você faz e quanto fatura por mês.</p>
         <p class="mei-linha" id="das-proximo"></p>
@@ -176,8 +176,8 @@
               </div>
               <p class="termo-legenda" id="termo-legenda"></p>
             </div>
-            <h3>O que tem no DAS</h3>
-            <p id="das-partes">INSS (sua aposentadoria) mais ICMS ou ISS, conforme a atividade. Vence todo dia 20; se cair no fim de semana, vale a segunda.</p>
+            <h3>O que compõe o boleto</h3>
+            <p id="das-partes">INSS (a sua aposentadoria) mais o imposto do estado (ICMS) ou da prefeitura (ISS), conforme a atividade.</p>
             <h3>Se passar do limite</h3>
             <div class="mei-itens" id="se-passar"></div>
             <p id="me-linha" hidden></p>
