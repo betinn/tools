@@ -89,7 +89,7 @@ $('#vt-ajuda').textContent = `A empresa pode descontar até ${pct(VALE_TRANSPORT
 
 // ---- Resultado ---------------------------------------------------------------------------------
 const raizResultado = $('#resultado');
-const resultado = criarResultado(raizResultado);
+const resultado = criarResultado(raizResultado, { formatar: realC });
 const barraAcao = $('#barra-acao');
 const listaConta = $('#conta');
 
@@ -169,7 +169,10 @@ const NOMES_OPCIONAIS = {
 };
 
 function detalheInss(r) {
-  const itens = r.inss.faixas.map((f) => [`${pct(f.aliquota, f.aliquota === 0.075 ? 1 : 0)} sobre ${realC(f.ate - f.de)} (de ${real(f.de)} a ${realC(f.ate)})`, realC(f.valor)]);
+  const itens = r.inss.faixas.map((f) => {
+    const faixa = f.de === 0 ? `até ${realC(f.ate)}` : `de ${realC(f.de + 0.01)} a ${realC(f.ate)}`;
+    return [`${pct(f.aliquota, f.aliquota === 0.075 ? 1 : 0)} sobre ${realC(f.ate - f.de)} (${faixa})`, realC(f.valor)];
+  });
   if (r.bruto > TETO_INSS) itens.push([`O que passa de ${realC(TETO_INSS)} (o teto) não paga INSS.`, null]);
   itens.push([`Total: ${pct(r.inss.aliquotaEfetiva)} do salário, e não a alíquota da última faixa.`, null]);
   return { resumo: 'Ver faixa por faixa', itens };
@@ -304,7 +307,7 @@ function resumoAjustes(e) {
 function desenharSugestao(v) {
   const caixa = $('#sugestoes');
   caixa.replaceChildren();
-  const mostrar = v > 0 && v < SALARIO_MINIMO && v * 1000 <= 1e6;
+  const mostrar = v > 0 && v < 100;
   caixa.hidden = !mostrar;
   if (!mostrar) return;
   const b = document.createElement('button');
@@ -320,6 +323,8 @@ function desenharSugestao(v) {
 
 function frase(r) {
   if (r.liquido <= 0) return 'Os descontos passam do salário. Confira os valores.';
+  if (r.bruto < 100) return `Salário de ${realC(r.bruto)}? Se quis dizer ${real(r.bruto * 1000)}, toque no botão abaixo do campo.`;
+  if (r.bruto < SALARIO_MINIMO) return `Menos que um salário mínimo (${realC(SALARIO_MINIMO)}). Confira se digitou o número inteiro, como 3.200.`;
   const cem = Math.round((r.liquido / r.bruto) * 100);
   let f = `De cada R$ 100 do salário, R$ ${cem} chegam a você.`;
   if (r.ir.imposto === 0 && r.ir.reducao > 0) f += ' Sem IR: até R$ 5 mil, ele zera em 2026.';
@@ -349,7 +354,7 @@ function atualizar() {
   rolarNumero($('#fgts'), 'fgts', r.fgts);
   $('#custo').textContent = `${real(r.custoEmpresa.simples)} a ${real(r.custoEmpresa.outras)}`;
   $('#efetiva').textContent = pct(r.aliquotaEfetiva);
-  $('#barra-resumo').textContent = `Cai na conta: ${real(Math.max(0, r.liquido))} por mês`;
+  $('#barra-resumo').textContent = `Cai na conta: ${realC(Math.max(0, r.liquido))} por mês`;
   barraAcao.hidden = false;
   if (primeira) {
     encaixar($('.so-com-resultado'));
@@ -373,7 +378,8 @@ function desenharInverso(e) {
   if (abrir) encaixar(caixa);
   rolarNumero($('#inverso-valor'), 'inverso', bruto, realC);
   const r = contaLiquido({ ...e, salario: bruto });
-  let texto = `Com ${realC(bruto)} de bruto, caem ${realC(r.liquido)} na conta: INSS de ${realC(r.inss.valor)} e IR de ${realC(r.ir.imposto)}`;
+  const dep = e.dependentes ? `${e.dependentes} dependente${e.dependentes > 1 ? 's' : ''}` : 'sem dependentes';
+  let texto = `Com ${dep}${r.totalOpcionais > 0 ? ' e os mesmos descontos' : ''}: com ${realC(bruto)} de bruto, caem ${realC(r.liquido)} na conta: INSS de ${realC(r.inss.valor)} e IR de ${realC(r.ir.imposto)}`;
   texto += r.totalOpcionais > 0 ? `, mais ${realC(r.totalOpcionais)} dos outros descontos.` : '.';
   if (e.salario > 0) {
     const dif = bruto - e.salario;
@@ -402,10 +408,12 @@ function irParaInverso() {
 for (const b of $$('[data-acao="inverso"]')) b.addEventListener('click', irParaInverso);
 
 // ---- Aumento ------------------------------------------------------------------------------------
+let aumentoAtual = null;
 function desenharAumento(e) {
   const v = dinheiro.aum.valor;
   const caixa = $('#aumento-resposta');
   const a = e.salario > 0 && v > 0 ? comAumento(e, modoAumento() === 'p' ? { porcentagem: v / 100 } : { valor: v }) : null;
+  aumentoAtual = a;
   const abrir = caixa.hidden && a != null;
   caixa.hidden = a == null;
   $('#aumento-vazio').hidden = a != null;
@@ -444,7 +452,10 @@ function desenharAno(e) {
   rolarNumero($('#ano-ferias'), 'ferias', a.ferias.liquido, realC);
   rolarNumero($('#ano-total'), 'total', a.bolso);
   rolarNumero($('#ano-fgts'), 'fgtsAno', a.fgts);
-  $('#ano-ferias-nota').textContent = `${realC(a.ferias.bruto)} brutos, menos INSS (${realC(a.ferias.inss)}) e IR (${realC(a.ferias.ir)})${a.ferias.descontos > 0 ? ` e os outros descontos (${realC(a.ferias.descontos)})` : ''}`;
+  let nota = `${realC(a.ferias.bruto)} brutos, menos INSS (${realC(a.ferias.inss)}) e IR (${realC(a.ferias.ir)})${a.ferias.descontos > 0 ? ` e os outros descontos (${realC(a.ferias.descontos)})` : ''}.`;
+  if (a.ferias.ir > 0 && a.mes.ir.imposto === 0) nota += ` Com o 1/3, o mês das férias passa de ${real(IRRF.reducao.isencaoAte)} e tem IR, mesmo sem IR nos outros meses.`;
+  $('#ano-ferias-nota').textContent = nota;
+  $('#ano-p2-nota').textContent = `até 20 de dezembro: a outra metade menos o INSS (${realC(a.decimo.inss)}) e o IR (${realC(a.decimo.ir)}) do 13º inteiro`;
 }
 
 // ---- Compartilhar --------------------------------------------------------------------------------
@@ -453,7 +464,8 @@ for (const b of $$('[data-acao="compartilhar"]')) {
     titulo: 'Quanto cai na minha conta?',
     texto: () => {
       if (!ultimo) return 'Calculadora de salário líquido 2026, com INSS e IR:';
-      let t = `Com salário bruto de ${real(ultimo.bruto)}, caem ${real(Math.max(0, ultimo.liquido))} na conta por mês em 2026.`;
+      let t = `Com salário bruto de ${real(ultimo.bruto)}, caem ${realC(Math.max(0, ultimo.liquido))} na conta por mês em 2026.`;
+      if (aumentoAtual) t += ` Com o aumento de ${realC(aumentoAtual.aumento)} (${pct(aumentoAtual.porcentagem)}), o líquido sobe ${realC(aumentoAtual.ganho)}.`;
       if (inversoAtual) t += ` Para receber ${real(inversoAtual.alvo)} líquidos, é preciso ${real(inversoAtual.bruto)} de bruto.`;
       return `${t} Veja a conta:`;
     },

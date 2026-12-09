@@ -80,6 +80,8 @@
 
 /* ---- Resultado ---------------------------------------------------------------------------------- */
 .resultado { gap: var(--e-4); }
+/* O número leva os centavos, igual à linha "Cai na conta": um pouco menor para "R$ 11.067,36" caber no celular. */
+.resultado-numero { font-size: min(var(--numero-g), 11vw); }
 .resultado[data-vazio] .so-com-resultado { display: none; }
 .resultado[data-vazio] .resultado-numero { color: var(--texto-3); }
 .so-com-resultado { display: grid; gap: var(--e-5); min-width: 0; }
@@ -538,9 +540,8 @@
     column-gap: var(--e-3);
   }
   .campo-dep .passador { min-height: 0; flex-wrap: nowrap; }
-  .campo-dep .passador input { width: 3.2em; min-height: 48px; }
+  .campo-dep .passador input { width: 3.2em; height: 48px; min-height: 48px; }
   .campo-dep .campo-ajuda { grid-column: 1 / -1; }
-  .campo-salario .campo-ajuda { display: none; }
 }
 /* Letra grande ou zoom: o passador desce para baixo do rótulo. */
 @media (max-width: 22em) {
