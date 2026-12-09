@@ -20,15 +20,14 @@
   <meta property="og:image" content="https://tools.rascunhos.app/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ferramentas do rascunhos: Vale mais CLT ou PJ? Quanto custa ser MEI? Quanto cobrar pelo meu freela?">
+  <meta property="og:image:alt" content="Ferramentas do rascunhos: calculadoras de trabalho e dinheiro com os valores de 2026.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Calculadoras de trabalho e dinheiro 2026, grátis">
   <meta name="twitter:description" content="Salário líquido, rescisão e 13º, CLT ou PJ, MEI e freela. Valores de 2026, sem cadastro, nada sai do seu aparelho.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og.png">
   <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/inicio.css">
+  <link rel="stylesheet" href="/css/menu.css">
   <script type="module" src="/js/rodape.js"></script>
-  <script type="module" src="/js/inicio.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,41 +46,12 @@
         "@type": "ItemList",
         "name": "Calculadoras de trabalho e dinheiro 2026",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Calculadora CLT x PJ", "url": "https://tools.rascunhos.app/clt-x-pj/" },
-          { "@type": "ListItem", "position": 2, "name": "Calculadora MEI 2026", "url": "https://tools.rascunhos.app/mei/" },
-          { "@type": "ListItem", "position": 3, "name": "Calculadora de preço de freela", "url": "https://tools.rascunhos.app/preco-de-freela/" },
-          { "@type": "ListItem", "position": 4, "name": "Calculadora de rescisão e 13º 2026", "url": "https://tools.rascunhos.app/rescisao/" },
-          { "@type": "ListItem", "position": 5, "name": "Calculadora de salário líquido 2026", "url": "https://tools.rascunhos.app/salario-liquido/" }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "As calculadoras são grátis? Preciso fazer cadastro?",
-            "acceptedAnswer": { "@type": "Answer", "text": "São grátis e não pedem cadastro, e-mail nem login. É só abrir e pôr os seus números." }
-          },
-          {
-            "@type": "Question",
-            "name": "Os meus números são enviados para algum lugar?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Não. A conta é feita no seu próprio celular ou computador, e nada é enviado. Nem o link de compartilhar manda os números para o servidor: eles vão depois do #, a parte do endereço que fica no aparelho." }
-          },
-          {
-            "@type": "Question",
-            "name": "Os valores estão atualizados para 2026?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Sim. As contas usam a tabela do INSS de 2026 (teto de R$ 8.475,55), o imposto de renda com a redução de 2026, o salário mínimo de R$ 1.621,00 e o DAS e o limite do MEI de 2026, conferidos em fontes oficiais em 08/12/2026." }
-          },
-          {
-            "@type": "Question",
-            "name": "Quem ganha até R$ 5.000 paga imposto de renda em 2026?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No desconto do mês, não: a redução de 2026 (Lei 15.270/2025) zera o imposto de quem tem até R$ 5.000,00 de rendimento tributável no mês. De R$ 5.000,01 a R$ 7.350,00 o imposto diminui, e acima disso vale a tabela normal." }
-          },
-          {
-            "@type": "Question",
-            "name": "A conta substitui um contador?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Não. São estimativas para ajudar a decidir, com a conta explicada passo a passo. Para abrir empresa, assinar contrato ou declarar imposto, confirme com um contador." }
-          }
+          { "@type": "ListItem", "position": 1, "name": "Calculadora de salário líquido 2026", "url": "https://tools.rascunhos.app/salario-liquido/" },
+          { "@type": "ListItem", "position": 2, "name": "Calculadora de rescisão e 13º 2026", "url": "https://tools.rascunhos.app/rescisao/" },
+          { "@type": "ListItem", "position": 3, "name": "Calculadora CLT x PJ", "url": "https://tools.rascunhos.app/clt-x-pj/" },
+          { "@type": "ListItem", "position": 4, "name": "Calculadora MEI 2026", "url": "https://tools.rascunhos.app/mei/" },
+          { "@type": "ListItem", "position": 5, "name": "Calculadora de preço de freela", "url": "https://tools.rascunhos.app/preco-de-freela/" },
+          { "@type": "ListItem", "position": 6, "name": "Tabelas 2026: INSS, imposto de renda, salário mínimo, MEI e FGTS", "url": "https://tools.rascunhos.app/tabelas-2026/" }
         ]
       }
     ]
@@ -96,144 +66,75 @@
     <a class="topo-link" href="https://rascunhos.app">rascunhos.app</a>
   </header>
 
-  <main class="moldura">
-    <div class="central">
-      <div class="central-painel">
-        <h1 class="inicio-titulo">Calculadoras de trabalho e dinheiro <em>com os valores de 2026.</em></h1>
-        <p class="inicio-sub">Salário líquido, rescisão e 13º, CLT ou PJ, MEI e preço de freela. Ponha os seus números e veja a resposta com a conta explicada.</p>
-
-        <div class="campo central-campo" hidden>
-          <label for="valor">Comece pelo seu salário</label>
-          <div class="campo-caixa">
-            <span class="campo-prefixo" aria-hidden="true">R$</span>
-            <input id="valor" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="valor-ajuda">
-          </div>
-          <p class="campo-ajuda" id="valor-ajuda">Por mês. Pode ser o faturamento ou o que você quer ganhar: cada calculadora mostra a resposta dela.</p>
-          <p class="central-status" id="valor-status" role="status" hidden></p>
-          <a class="central-ver" href="#ferramentas" hidden>Ver as respostas</a>
-        </div>
-
-        <ul class="inicio-promessas" aria-label="Como funciona">
-          <li>Grátis</li>
-          <li>Sem cadastro</li>
-          <li>Nada sai do seu aparelho</li>
-          <li><span>Valores de 2026, conferidos em <span data-conferido-data>08/12/2026</span></span></li>
-        </ul>
-      </div>
-
-      <section class="central-lista" id="ferramentas" aria-labelledby="lista-titulo">
-        <div class="situacoes-bloco" hidden>
-          <h2 class="lista-titulo" id="situacoes-titulo">Qual é a sua situação?</h2>
-          <ul class="situacoes" aria-labelledby="situacoes-titulo"></ul>
-        </div>
-
-        <div class="lista-cabeca">
-          <h2 class="lista-titulo" id="lista-titulo">Todas as calculadoras</h2>
-          <div class="busca" hidden>
-            <label class="so-leitor" for="busca">Procurar uma calculadora</label>
-            <input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Procurar: PJ, DAS, hora, imposto…">
-          </div>
-        </div>
-        <p class="busca-vazia" role="status" hidden></p>
-
-        <ul class="lista">
-<!-- ferramenta: clt-x-pj -->
-          <li class="ferramenta-clt-x-pj" data-previa="clt-x-pj" data-situacoes="Recebi uma proposta PJ" data-busca="clt pj carteira assinada proposta contrato empresa pessoa juridica cnpj quanto pedir salario ferias fgts 13 decimo terceiro inss imposto de renda irrf">
-            <a class="cartao" href="/clt-x-pj/">
-              <h3 class="cartao-pergunta">Vale mais CLT ou PJ?</h3>
-              <p class="cartao-texto">Compare a proposta PJ com o salário de carteira: quem rende mais no ano, com férias, 13º e FGTS na conta, e quanto pedir.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-<!-- /ferramenta: clt-x-pj -->
-
-<!-- ferramenta: mei -->
-          <li class="ferramenta-mei" data-previa="mei" data-situacoes="Sou MEI ou quero abrir um" data-busca="mei microempreendedor individual das boleto guia limite faturamento 81 mil cnpj abrir empresa me simples nacional desenquadramento imposto">
-            <a class="cartao" href="/mei/">
-              <h3 class="cartao-pergunta">Quanto custa ser MEI?</h3>
-              <p class="cartao-texto">O boleto mensal (DAS) da sua atividade, o limite do ano e o que acontece se você passar dele.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-<!-- /ferramenta: mei -->
-
-<!-- ferramenta: preco-de-freela -->
-          <li class="ferramenta-preco-de-freela" data-previa="preco-de-freela" data-situacoes="Vou cobrar um freela" data-busca="freela freelancer autonomo quanto cobrar preco valor hora projeto orcamento servico dolar euro exterior">
-            <a class="cartao" href="/preco-de-freela/">
-              <h3 class="cartao-pergunta">Quanto cobrar pelo meu freela?</h3>
-              <p class="cartao-texto">O preço da sua hora e do projeto, contando imposto, férias e as horas que ninguém paga. Também em dólar e euro.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-<!-- /ferramenta: preco-de-freela -->
-
-<!-- ferramenta: rescisao -->
-          <li class="ferramenta-rescisao" data-previa="rescisao" data-situacoes="Vou sair do emprego|Chegou o 13º" data-situacoes-links="Chegou o 13º=/rescisao/#modo=13" data-busca="rescisao demissao demitido pedir demissao sair do emprego acerto verbas rescisorias aviso previo ferias proporcionais multa 40 fgts seguro desemprego 13 decimo terceiro salario">
-            <a class="cartao" href="/rescisao/">
-              <h3 class="cartao-pergunta">Quanto vou receber se sair do emprego? E o 13º?</h3>
-              <p class="cartao-texto">A rescisão de cada jeito de sair, com aviso, férias, 13º e FGTS, e as parcelas do 13º salário.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-<!-- /ferramenta: rescisao -->
-
-<!-- ferramenta: salario-liquido -->
-          <li class="ferramenta-salario-liquido" data-previa="salario-liquido" data-situacoes="Quero saber meu salário líquido" data-busca="salario liquido bruto desconto descontos holerite contracheque inss irrf imposto de renda quanto cai na conta dependentes">
-            <a class="cartao" href="/salario-liquido/">
-              <h3 class="cartao-pergunta">Quanto cai na minha conta?</h3>
-              <p class="cartao-texto">O salário líquido do mês: o bruto menos INSS e imposto de renda, com a isenção até R$ 5.000 de 2026.</p>
-              <span class="cartao-seta" aria-hidden="true">→</span>
-            </a>
-          </li>
-<!-- /ferramenta: salario-liquido -->
-        </ul>
-      </section>
-    </div>
-
-    <section class="central-numeros" aria-labelledby="numeros-titulo">
-      <h2 class="central-secao" id="numeros-titulo">Os números de 2026 que as contas usam</h2>
-      <dl class="numeros">
-        <div><dt>Salário mínimo</dt><dd data-numero="salario-minimo">R$ 1.621,00</dd></div>
-        <div><dt>Teto do INSS</dt><dd data-numero="teto-inss">R$ 8.475,55</dd></div>
-        <div><dt>Imposto de renda zerado no mês</dt><dd><span data-numero="isencao-ir">até R$ 5.000,00</span> <small>com a redução de 2026</small></dd></div>
-        <div><dt>DAS do MEI por mês</dt><dd data-numero="das-mei">R$ 82,05 a R$ 87,05</dd></div>
-        <div><dt>Limite do MEI no ano</dt><dd data-numero="limite-mei">R$ 81.000,00</dd></div>
-        <div><dt>FGTS depositado pela empresa</dt><dd data-numero="fgts">8% do salário</dd></div>
-      </dl>
-      <p class="numeros-fonte">Fontes: Planalto (Decreto 12.797/2025 e Lei 15.270/2025), INSS, Receita Federal e Portal do Simples Nacional, consultados em <span data-conferido-data>08/12/2026</span>.</p>
-      <a class="botao botao-secundario numeros-link" href="/tabelas-2026/">Ver as tabelas de 2026 completas</a>
-    </section>
-
-    <section class="central-perguntas" aria-labelledby="perguntas-titulo">
-      <h2 class="central-secao" id="perguntas-titulo">Perguntas frequentes</h2>
-      <div class="perguntas">
-        <details>
-          <summary>As calculadoras são grátis? Preciso fazer cadastro?</summary>
-          <p>São grátis e não pedem cadastro, e-mail nem login. É só abrir e pôr os seus números.</p>
-        </details>
-        <details>
-          <summary>Os meus números são enviados para algum lugar?</summary>
-          <p>Não. A conta é feita no seu próprio celular ou computador, e nada é enviado. Nem o link de compartilhar manda os números para o servidor: eles vão depois do #, a parte do endereço que fica no aparelho.</p>
-        </details>
-        <details>
-          <summary>Os valores estão atualizados para 2026?</summary>
-          <p>Sim. As contas usam a tabela do INSS de 2026 (teto de R$ 8.475,55), o imposto de renda com a redução de 2026, o salário mínimo de R$ 1.621,00 e o DAS e o limite do MEI de 2026, conferidos em fontes oficiais em 08/12/2026.</p>
-        </details>
-        <details>
-          <summary>Quem ganha até R$ 5.000 paga imposto de renda em 2026?</summary>
-          <p>No desconto do mês, não: a redução de 2026 (Lei 15.270/2025) zera o imposto de quem tem até R$ 5.000,00 de rendimento tributável no mês. De R$ 5.000,01 a R$ 7.350,00 o imposto diminui, e acima disso vale a tabela normal.</p>
-        </details>
-        <details>
-          <summary>A conta substitui um contador?</summary>
-          <p>Não. São estimativas para ajudar a decidir, com a conta explicada passo a passo. Para abrir empresa, assinar contrato ou declarar imposto, confirme com um contador.</p>
-        </details>
-      </div>
-    </section>
+  <main class="moldura menu-pagina" id="ferramentas">
+    <h1 class="menu-titulo">Calculadoras de trabalho e dinheiro 2026</h1>
+    <p class="menu-sub">Grátis, sem cadastro, nada sai do seu aparelho.</p>
+    <nav class="menu-bloco" aria-label="Ferramentas">
+      <ul class="menu" aria-label="Calculadoras">
+        <!-- ferramenta: salario-liquido -->
+        <li class="ferramenta-salario-liquido">
+          <a class="menu-item" href="/salario-liquido/">
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M5.5 6.5 15 3.5l1.2 3"/><path d="M21 11h-4a2 2 0 0 0 0 4h4"/></svg>
+            <span class="menu-nome">Salário líquido</span>
+            <span class="menu-frase">Quanto cai na conta</span>
+            <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </li>
+        <!-- /ferramenta: salario-liquido -->
+        <!-- ferramenta: rescisao -->
+        <li class="ferramenta-rescisao">
+          <a class="menu-item" href="/rescisao/">
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M9.5 16.5 14 12 9.5 7.5"/><path d="M14 12H4"/></svg>
+            <span class="menu-nome">Rescisão e 13º</span>
+            <span class="menu-frase">Quanto recebo ao sair</span>
+            <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </li>
+        <!-- /ferramenta: rescisao -->
+        <!-- ferramenta: clt-x-pj -->
+        <li class="ferramenta-clt-x-pj">
+          <a class="menu-item" href="/clt-x-pj/">
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 20V4"/><path d="M3 8l4-4 4 4"/><path d="M17 4v16"/><path d="M13 16l4 4 4-4"/></svg>
+            <span class="menu-nome">CLT x PJ</span>
+            <span class="menu-frase">Qual proposta vale mais</span>
+            <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </li>
+        <!-- /ferramenta: clt-x-pj -->
+        <!-- ferramenta: mei -->
+        <li class="ferramenta-mei">
+          <a class="menu-item" href="/mei/">
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 11v9h15v-9"/><path d="M3 10.5 5 4h14l2 6.5"/><path d="M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></svg>
+            <span class="menu-nome">MEI</span>
+            <span class="menu-frase">DAS, limite e prazos</span>
+            <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </li>
+        <!-- /ferramenta: mei -->
+        <!-- ferramenta: preco-de-freela -->
+        <li class="ferramenta-preco-de-freela">
+          <a class="menu-item" href="/preco-de-freela/">
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
+            <span class="menu-nome">Preço de freela</span>
+            <span class="menu-frase">Quanto cobrar por hora</span>
+            <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        </li>
+        <!-- /ferramenta: preco-de-freela -->
+      </ul>
+      <a class="menu-item menu-referencia" href="/tabelas-2026/">
+        <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18"/><path d="M3 15h18"/><path d="M9.5 4v16"/></svg>
+        <span class="menu-nome">Tabelas 2026</span>
+        <span class="menu-frase">INSS, IR, salário mínimo, MEI e FGTS</span>
+        <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </nav>
   </main>
 
-  <footer class="moldura rodape">
-    <p data-conferido>Valores de 2026, conferidos em 08/12/2026, em fontes oficiais (Receita Federal, INSS, Planalto).</p>
-    <p>As contas são estimativas para ajudar a decidir; não substituem um contador. Feito por <a href="https://rascunhos.app">rascunhos.app</a>.</p>
+  <footer class="moldura rodape menu-rodape">
+    <p>Valores de 2026, conferidos em <span data-conferido-data>08/12/2026</span> · <a href="/tabelas-2026/">fontes nas tabelas</a></p>
+    <p>Feito por <a href="https://rascunhos.app">rascunhos.app</a></p>
+    <p class="menu-seo">Calculadoras grátis de salário líquido, rescisão e 13º salário, CLT x PJ, DAS do MEI e preço de freela, com as tabelas do INSS e do imposto de renda de 2026.</p>
   </footer>
 </body>
 </html>
