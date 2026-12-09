@@ -1,9 +1,9 @@
 /*
  * salario-liquido.css: só da calculadora de salário líquido. Tokens e peças comuns vêm de /css/base.css.
  *
- * Celular: título, salário e dependentes, logo a resposta com a conta linha por linha, depois os
- * descontos, as três contas extras e os textos; a ação principal fica numa barra presa embaixo.
- * Computador (≥ 900px): tudo à esquerda e a resposta fixa à direita.
+ * Uma sequência só, de cima para baixo: título, salário e dependentes, "Ajustar detalhes" (fechado),
+ * a resposta, "Ver a conta" (fechado), as outras contas (fechadas) e as perguntas. Sem barra presa.
+ * Computador (≥ 900px): campos à esquerda e resposta à direita, as duas no topo.
  */
 
 :root {
@@ -16,77 +16,60 @@
 .grade {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "campos" "saida" "detalhes" "extra" "barra";
-  gap: var(--e-5);
-  padding-block: var(--e-5) 0;
+  grid-template-areas: "titulo" "campos" "ajustes" "saida" "conta" "inverso" "aumento" "ano" "faq";
+  gap: var(--e-4);
+  padding-block: var(--e-5) var(--e-7);
 }
-.area-campos { grid-area: campos; display: grid; gap: var(--e-4); align-content: start; }
-.area-saida { grid-area: saida; min-width: 0; }
-.area-detalhes { grid-area: detalhes; min-width: 0; }
-.area-extra { grid-area: extra; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-5); margin-top: var(--e-3); min-width: 0; }
-.barra-acao { grid-area: barra; }
+.area-titulo { grid-area: titulo; display: grid; gap: var(--e-2); }
+.area-campos { grid-area: campos; }
+.area-ajustes { grid-area: ajustes; }
+.area-saida { grid-area: saida; }
+.area-conta { grid-area: conta; }
+.area-inverso { grid-area: inverso; }
+.area-aumento { grid-area: aumento; }
+.area-ano { grid-area: ano; }
+.area-faq { grid-area: faq; margin-top: var(--e-5); }
 
 @media (min-width: 900px) {
   .grade {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-    grid-template-areas: "campos saida" "detalhes saida" "extra saida";
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "titulo  saida"
+      "campos  saida"
+      "ajustes conta"
+      "inverso conta"
+      "aumento conta"
+      "ano     conta"
+      "faq     faq";
+    grid-template-rows: auto auto auto auto auto 1fr auto;
     column-gap: var(--e-7);
-    row-gap: var(--e-5);
-    padding-block: var(--e-7) 0;
+    padding-block: var(--e-7);
   }
-  .area-saida {
-    position: sticky;
-    top: var(--e-5);
-    align-self: start;
-    max-height: calc(100vh - 2 * var(--e-5));
-    max-height: calc(100dvh - 2 * var(--e-5));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--raio-g);
-    scrollbar-width: thin;
-  }
-  .barra-acao { display: none !important; }
-}
-/* Computador largo: as três contas extras lado a lado. */
-@media (min-width: 1280px) {
-  .area-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .area-extra > .texto,
-  .area-extra > .faq,
-  .area-extra > #ano { grid-column: 1 / -1; }
+  .area-saida, .area-conta { align-self: start; }
+  .area-faq { max-width: 72ch; }
 }
 
-/* ---- Cabeça e campos principais -------------------------------------------------------------- */
-.titulo { font-size: var(--titulo-g); letter-spacing: -0.035em; }
-.sub { color: var(--texto-2); max-width: 56ch; font-size: var(--texto-g); }
+/* ---- Título e campos ---------------------------------------------------------------------------- */
+.titulo { font-size: var(--titulo-m); letter-spacing: -0.03em; }
+.sub { color: var(--texto-2); }
 .campos {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--e-4);
-  margin-top: var(--e-2);
 }
 @media (min-width: 560px) {
   .campos { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
-.campos .campo { align-content: start; }
-.campo-salario .campo-caixa {
-  min-height: 72px;
-  box-shadow: inset 0 0 0 1px var(--fio-forte), inset 4px 0 0 var(--cor);
-}
-.campo-salario .campo-caixa input { height: 70px; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); font-weight: 700; }
-.campo-salario .campo-prefixo { font-size: var(--texto-g); }
+.campos .campo { align-content: start; min-width: 0; }
+.campo-salario .campo-caixa { box-shadow: inset 0 0 0 1px var(--fio-forte), inset 4px 0 0 var(--cor); }
+.campo-salario .campo-caixa input { font-weight: 700; }
 .campos .campo-caixa:focus-within { box-shadow: inset 0 0 0 2px var(--cor); }
-
-/* ---- Resultado ---------------------------------------------------------------------------------- */
-.resultado { gap: var(--e-4); }
-/* O número leva os centavos, igual à linha "Cai na conta": um pouco menor para "R$ 11.067,36" caber no celular. */
-.resultado-numero { font-size: min(var(--numero-g), 11vw); }
-.resultado[data-vazio] .so-com-resultado { display: none; }
-.resultado[data-vazio] .resultado-numero { color: var(--texto-3); }
-.so-com-resultado { display: grid; gap: var(--e-5); min-width: 0; }
-.sugestoes[hidden] { display: none; }
+.sugestoes[hidden],
 .voltar-salario[hidden],
-.extra-resposta [hidden] { display: none; }
+.extra-resposta [hidden],
+.compartilhar[hidden],
+.campo[hidden] { display: none; }
+.sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .voltar-salario {
   display: grid;
   gap: var(--e-2);
@@ -97,158 +80,68 @@
   box-shadow: inset 3px 0 0 var(--cor);
 }
 .voltar-texto { color: var(--texto-2); font-size: var(--texto-p); }
-.sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .botao-pequeno { min-height: 44px; padding: var(--e-2) var(--e-4); }
-.nao-cobre { color: var(--texto-3); font-size: var(--texto-p); border-top: 1px solid var(--fio); padding-top: var(--e-3); }
 
-/* A conta, linha por linha: um extrato em que cada desconto tira um pedaço da barra do salário. */
-.conta {
-  display: grid;
-  gap: var(--e-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.linha-conta { display: grid; gap: 6px; min-width: 0; }
-.linha-cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 var(--e-3);
-}
-.linha-nome { color: var(--texto-2); font-weight: 600; min-width: 0; }
-.linha-valor {
-  font-family: var(--fonte-numero);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  white-space: nowrap;
-  margin-left: auto;
-}
-.linha-etiqueta {
-  display: inline-block;
-  padding: 0 var(--e-2);
-  border-radius: var(--raio-total);
-  background: rgb(126 224 168 / 0.12);
-  color: var(--ok);
-  font-size: var(--texto-p);
-  font-weight: 600;
-}
-.linha-trilho {
-  position: relative;
-  height: 12px;
-  border-radius: var(--raio-total);
-  background: var(--fundo-3);
-  overflow: hidden;
-  isolation: isolate;
-}
-.linha-barra {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(0);
-  border-radius: var(--raio-total);
-  background: var(--cor-linha, var(--texto-3));
-}
-[data-tipo="bruto"] { --cor-linha: var(--texto-2); }
-[data-tipo="inss"] { --cor-linha: var(--parte-inss); }
-[data-tipo="ir"] { --cor-linha: var(--parte-ir); }
-[data-tipo="opcional"] { --cor-linha: var(--parte-opcional); }
-[data-tipo="liquido"] { --cor-linha: var(--cor); }
-[data-tipo="bruto"] .linha-nome,
-[data-tipo="liquido"] .linha-nome { color: var(--texto-1); }
-.linha-conta[data-tipo="liquido"] {
-  padding-top: var(--e-3);
-  border-top: 1px dashed var(--fio-forte);
-}
-[data-tipo="liquido"] .linha-valor { color: var(--cor); font-size: var(--texto-g); }
-[data-tipo="liquido"] .linha-trilho { height: 16px; }
-
-.linha-detalhe summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e-2);
-  min-height: 44px;
-  color: var(--cor);
-  font-size: var(--texto-p);
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.linha-detalhe summary::-webkit-details-marker { display: none; }
-.linha-detalhe summary::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform var(--dur-media) var(--curva-encaixe);
-}
-.linha-detalhe[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.linha-detalhe ul {
-  display: grid;
-  gap: var(--e-2);
-  margin: 0 0 var(--e-2);
-  padding: var(--e-3) var(--e-4);
+.passador { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.passador input {
+  width: 4.5em;
+  min-height: 56px;
+  text-align: center;
+  border: 0;
   border-radius: var(--raio-m);
-  background: var(--fundo-3);
-  list-style: none;
-  font-size: var(--texto-p);
-  color: var(--texto-2);
-  animation: entrar var(--dur-media) var(--curva-saida) both;
-}
-.linha-detalhe li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e-3); }
-.linha-detalhe li span { min-width: 0; flex: 1 1 14em; }
-.linha-detalhe b { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; color: var(--texto-1); white-space: nowrap; margin-left: auto; }
-
-/* FGTS, custo para a empresa, alíquota efetiva: uma linha cada. */
-.linhas { display: grid; gap: 0; margin: 0; }
-.linhas > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 var(--e-3);
-  padding-block: var(--e-3);
-  border-top: 1px solid var(--fio);
-}
-.linhas dt { color: var(--texto-2); min-width: 0; flex: 1 1 12em; }
-.linha-nota { display: block; color: var(--texto-3); font-size: var(--texto-p); }
-.linhas dd {
-  margin: 0 0 0 auto;
+  background: var(--fundo-2);
+  box-shadow: inset 0 0 0 1px var(--fio-forte);
   font-family: var(--fonte-numero);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
   font-size: var(--texto-g);
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
-
-/* ---- Ações -------------------------------------------------------------------------------------- */
-.acoes { display: flex; flex-wrap: wrap; gap: var(--e-3); }
-.acoes .botao { flex: 1 1 auto; }
-@media (max-width: 899px) {
-  .acoes-resultado { display: none; }
+.passador input::-webkit-inner-spin-button,
+.passador input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.passador input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--cor); }
+.passador-botao {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fundo-3);
+  box-shadow: inset 0 0 0 1px var(--fio-forte);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--dur-rapida) var(--curva-encaixe);
 }
+.passador-botao:active { transform: scale(0.9); }
 
-/* ---- Outros descontos ---------------------------------------------------------------------------- */
-.ajustes {
+/* ---- Resposta ----------------------------------------------------------------------------------- */
+.resultado { gap: var(--e-3); }
+/* O número leva os centavos: um pouco menor para "R$ 11.067,36" caber no celular. */
+.resultado-numero { font-size: min(var(--numero-g), 11vw); }
+.resultado[data-vazio] .resultado-numero { color: var(--texto-3); }
+.compartilhar { justify-self: start; margin-top: var(--e-2); }
+
+/* ---- Blocos fechados ----------------------------------------------------------------------------- */
+.bloco {
+  min-width: 0;
   border-radius: var(--raio-g);
   background: var(--fundo-2);
   box-shadow: inset 0 0 0 1px var(--fio);
 }
-.ajustes > summary {
+.bloco[hidden] { display: none; }
+.bloco > summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px var(--e-3);
   align-items: center;
-  min-height: 64px;
-  padding: var(--e-4) var(--e-5);
+  min-height: 56px;
+  padding: var(--e-3) var(--e-5);
   cursor: pointer;
   list-style: none;
 }
-.ajustes > summary::-webkit-details-marker { display: none; }
-.ajustes > summary::after {
+.bloco > summary::-webkit-details-marker { display: none; }
+.bloco > summary::after {
   content: "";
   grid-row: 1 / span 2;
   grid-column: 2;
@@ -259,23 +152,27 @@
   transform: translateY(-3px) rotate(45deg);
   transition: transform var(--dur-media) var(--curva-encaixe);
 }
-.ajustes[open] > summary::after { transform: translateY(3px) rotate(225deg); }
-.ajustes-titulo { font-weight: 700; font-size: var(--texto-g); }
-.ajustes-resumo { color: var(--texto-3); font-size: var(--texto-p); }
-.ajustes-corpo {
+.bloco[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+.bloco-titulo { font-weight: 700; }
+.bloco-resumo { color: var(--texto-3); font-size: var(--texto-p); }
+.bloco-corpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--e-5);
-  padding: 0 var(--e-5) var(--e-6);
+  gap: var(--e-4);
+  padding: 0 var(--e-5) var(--e-5);
+  color: var(--texto-2);
 }
-.ajustes[open] .ajustes-corpo { animation: entrar var(--dur-media) var(--curva-saida) both; }
+.bloco[open] .bloco-corpo { animation: entrar var(--dur-media) var(--curva-saida) both; }
+@media (prefers-reduced-motion: reduce) {
+  .bloco > summary::after { transition: none; }
+  .bloco[open] .bloco-corpo { animation: none; }
+}
 @media (min-width: 620px) {
   .ajustes-corpo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campo-vt { grid-column: 1 / -1; }
 }
 .ajustes-corpo .campo { align-content: start; }
-.campo-rotulo { font-weight: 600; }
-.campo[hidden] { display: none; }
+.campo-rotulo { font-weight: 600; color: var(--texto-1); }
 .campo-vt-custo { margin-top: var(--e-2); max-width: 28rem; }
 
 /* Interruptor (checkbox com role="switch"). */
@@ -348,21 +245,77 @@
 .passador-botao:active { transform: scale(0.9); }
 .campo-dep .passador { min-height: 72px; }
 
-/* ---- As três contas extras ------------------------------------------------------------------------ */
-.cartao-extra {
+/* ---- Ver a conta --------------------------------------------------------------------------------- */
+/* A conta, linha por linha: um extrato em que cada desconto tira um pedaço da barra do salário. */
+.conta {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-3);
-  align-content: start;
-  min-width: 0;
-  padding: clamp(var(--e-4), 7vw, var(--e-5));
-  border-radius: var(--raio-g);
-  background: var(--fundo-2);
-  box-shadow: var(--sombra-1), inset 0 0 0 1px var(--fio);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.extra-titulo { font-size: var(--titulo-p); }
-.extra-titulo:focus { outline: none; }
-.extra-sub { color: var(--texto-2); }
+.linha-conta { display: grid; gap: 6px; min-width: 0; }
+.linha-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--e-3);
+}
+.linha-nome { color: var(--texto-2); font-weight: 600; min-width: 0; }
+.linha-valor {
+  font-family: var(--fonte-numero);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.linha-trilho {
+  position: relative;
+  height: 12px;
+  border-radius: var(--raio-total);
+  background: var(--fundo-3);
+  overflow: hidden;
+  isolation: isolate;
+}
+.linha-barra {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  border-radius: var(--raio-total);
+  background: var(--cor-linha, var(--texto-3));
+}
+[data-tipo="bruto"] { --cor-linha: var(--texto-2); }
+[data-tipo="inss"] { --cor-linha: var(--parte-inss); }
+[data-tipo="ir"] { --cor-linha: var(--parte-ir); }
+[data-tipo="opcional"] { --cor-linha: var(--parte-opcional); }
+[data-tipo="liquido"] { --cor-linha: var(--cor); }
+[data-tipo="bruto"] .linha-nome,
+[data-tipo="liquido"] .linha-nome { color: var(--texto-1); }
+.linha-conta[data-tipo="liquido"] {
+  padding-top: var(--e-3);
+  border-top: 1px dashed var(--fio-forte);
+}
+[data-tipo="liquido"] .linha-valor { color: var(--cor); font-size: var(--texto-g); }
+[data-tipo="liquido"] .linha-trilho { height: 16px; }
+
+.conta-titulo { font-size: var(--texto-m); color: var(--texto-1); margin-top: var(--e-2); }
+.faixas {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-p);
+}
+.faixas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e-3); }
+.faixas li span { min-width: 0; flex: 1 1 14em; }
+.faixas li:last-child { padding-top: var(--e-2); border-top: 1px solid var(--fio); color: var(--texto-1); }
+.faixas b { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; color: var(--texto-1); white-space: nowrap; margin-left: auto; }
+.conta-nota { color: var(--texto-3); font-size: var(--texto-p); }
+
+/* ---- Quanto pedir, aumento, 13º e férias --------------------------------------------------------- */
 .extra-resposta { display: grid; gap: var(--e-3); justify-items: start; min-width: 0; }
 .extra-resposta[hidden],
 .extra-vazio[hidden],
@@ -376,9 +329,8 @@
   color: var(--cor);
 }
 .extra-rotulo { color: var(--texto-2); }
-.extra-explica, .extra-vazio, .extra-nota { color: var(--texto-3); font-size: var(--texto-p); }
 .extra-explica { color: var(--texto-2); }
-
+.extra-vazio { color: var(--texto-3); font-size: var(--texto-p); }
 .modo { border: 0; margin: 0; padding: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .chip { position: relative; }
@@ -398,24 +350,7 @@
 .chip input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
 .campo-sufixo[hidden], .campo-prefixo[hidden] { display: none; }
 
-/* Quanto do aumento fica: a parte na cor fica com a pessoa; o resto, INSS e IR. */
-.divisao {
-  position: relative;
-  width: 100%;
-  height: 14px;
-  border-radius: var(--raio-total);
-  background: var(--parte-ir);
-  overflow: hidden;
-}
-.divisao-fica {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(0);
-  background: var(--cor);
-  border-right: 2px solid var(--fundo-2);
-}
-
+.linha-nota { display: block; color: var(--texto-3); font-size: var(--texto-p); }
 .ano-lista { display: grid; margin: 0; }
 .ano-lista > div {
   display: flex;
@@ -438,27 +373,9 @@
 .ano-total dt { color: var(--texto-1); font-weight: 700; }
 .ano-total dd { color: var(--cor); }
 
-/* ---- Textos do fim ------------------------------------------------------------------------------- */
-.secao-titulo { font-size: var(--titulo-p); }
-.texto { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-5); margin-top: var(--e-5); }
-.texto-bloco { display: grid; gap: var(--e-3); max-width: 72ch; }
-.texto-bloco h3 { font-size: var(--texto-g); }
-.texto-bloco p { color: var(--texto-2); }
-.texto-bloco strong { color: var(--texto-1); }
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--texto-p);
-}
-.tabela caption { text-align: left; color: var(--texto-3); padding-bottom: var(--e-2); }
-.tabela th,
-.tabela td { text-align: left; padding: var(--e-2) var(--e-3) var(--e-2) 0; border-bottom: 1px solid var(--fio); }
-.tabela th { color: var(--texto-3); font-weight: 600; }
-.tabela td { color: var(--texto-1); }
-
-.faq { display: grid; gap: var(--e-2); margin-top: var(--e-5); }
-.faq .secao-titulo { margin-bottom: var(--e-3); }
+/* ---- Perguntas ------------------------------------------------------------------------------------ */
+.faq { display: grid; gap: var(--e-2); }
+.faq-titulo { font-size: var(--titulo-p); margin-bottom: var(--e-3); }
 .faq-item { border-bottom: 1px solid var(--fio); }
 .faq-item summary {
   display: flex;
@@ -483,67 +400,28 @@
 .faq-item[open] summary::after { transform: rotate(45deg); }
 .faq-item p { padding-bottom: var(--e-4); color: var(--texto-2); max-width: 68ch; }
 
-/* ---- Barra presa embaixo, no celular ------------------------------------------------------------- */
-.barra-acao[hidden] { display: none; }
-.barra-acao {
-  flex-wrap: wrap;
-  margin-top: var(--e-5);
-  margin-inline: calc(-1 * var(--margem));
-  padding-inline: var(--margem);
-  padding-top: var(--e-2);
-  background: var(--fundo);
-  box-shadow: 0 -1px 0 var(--fio), 0 -12px 16px -8px rgb(0 0 0 / 0.6);
-}
-.barra-acao .botao { flex: 1 1 0; position: relative; z-index: 1; }
-.barra-resumo {
-  flex-basis: 100%;
-  margin: 0;
-  min-height: 1.5em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--cor);
-}
-.barra-resumo[hidden] { display: none; }
-@media (max-width: 899px) {
-  html { --folga-barra: 120px; }
-  .aviso { bottom: calc(120px + env(safe-area-inset-bottom)); }
-}
-/* Letra grande ou tela baixa: a barra deixa de ser presa (base.css) e a frase quebra a linha inteira. */
-@media (max-height: 37.5em), (max-width: 19em) {
-  .barra-resumo { white-space: normal; }
-}
 .topo-link { white-space: nowrap; }
 
-/* Celular: o resultado sobe. A frase de abertura fica no tamanho do corpo e os dependentes viram uma
-   linha só (rótulo à esquerda, − 0 + à direita), para o número grande aparecer sem rolar muito. */
+/* Celular: os dependentes viram uma linha só (rótulo à esquerda, − 0 + à direita). */
 @media (max-width: 559px) {
-  .sub { font-size: var(--texto-m); }
   .campo-dep {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--e-3);
   }
-  .campo-dep .passador { min-height: 0; flex-wrap: nowrap; }
+  .campo-dep .passador { flex-wrap: nowrap; }
   .campo-dep .passador input { width: 3.2em; height: 48px; min-height: 48px; }
-  .campo-dep .campo-ajuda { grid-column: 1 / -1; }
 }
 /* Letra grande ou zoom: o passador desce para baixo do rótulo. */
 @media (max-width: 22em) {
   .campo-dep { grid-template-columns: minmax(0, 1fr); }
   .campo-dep .passador { flex-wrap: wrap; }
 }
-/* Zoom de 200% (188px): o valor de cada linha da conta pode descer e quebrar depois do "R$". */
+/* Zoom de 200% (188px): os valores podem quebrar depois do "R$". */
 @media (max-width: 19em) {
   .linha-valor,
-  .linhas dd,
   .ano-lista dd { white-space: normal; font-size: var(--texto-m); }
   [data-tipo="liquido"] .linha-valor { font-size: var(--texto-m); }
   .extra-grande strong { font-size: var(--titulo-p); }
-}
-/* Tabela no zoom de 200%: rola de lado dentro dela (tabela de dados pode, WCAG 1.4.10), a página não. */
-@media (max-width: 22em) {
-  .tabela { display: block; max-width: 100%; overflow-x: auto; }
+  .bloco > summary, .bloco-corpo { padding-inline: var(--e-4); }
 }
