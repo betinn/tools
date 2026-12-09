@@ -344,6 +344,7 @@ function atualizar() {
     desenharInverso(e);
     desenharAumento(e);
     desenharAno(e);
+    desenharVoltar();
     return;
   }
   const primeira = !ultimo;
@@ -363,6 +364,7 @@ function atualizar() {
   desenharInverso(e);
   desenharAumento(e);
   desenharAno(e);
+  desenharVoltar();
 }
 
 // ---- Caminho inverso ----------------------------------------------------------------------------
@@ -378,23 +380,67 @@ function desenharInverso(e) {
   if (abrir) encaixar(caixa);
   rolarNumero($('#inverso-valor'), 'inverso', bruto, realC);
   const r = contaLiquido({ ...e, salario: bruto });
-  const dep = e.dependentes ? `${e.dependentes} dependente${e.dependentes > 1 ? 's' : ''}` : 'sem dependentes';
-  let texto = `Com ${dep}${r.totalOpcionais > 0 ? ' e os mesmos descontos' : ''}: com ${realC(bruto)} de bruto, caem ${realC(r.liquido)} na conta: INSS de ${realC(r.inss.valor)} e IR de ${realC(r.ir.imposto)}`;
+  const dep = e.dependentes ? `Com ${e.dependentes} dependente${e.dependentes > 1 ? 's' : ''}` : 'Sem dependentes';
+  let texto = `${dep}${r.totalOpcionais > 0 ? ' e com os mesmos descontos' : ''}, ${realC(bruto)} de bruto deixam ${realC(r.liquido)} na conta: INSS de ${realC(r.inss.valor)} e IR de ${realC(r.ir.imposto)}`;
   texto += r.totalOpcionais > 0 ? `, mais ${realC(r.totalOpcionais)} dos outros descontos.` : '.';
   if (e.salario > 0) {
     const dif = bruto - e.salario;
-    if (Math.abs(dif) >= 1) texto += ` São ${real(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que o salário de hoje (${pct(Math.abs(dif) / e.salario)}).`;
+    if (Math.abs(dif) >= 1) texto += ` São ${real(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que o salário digitado lá em cima, o que você tem ou que te ofereceram (${pct(Math.abs(dif) / e.salario)}).`;
   }
   $('#inverso-explica').textContent = texto;
   anunciar('inverso-anuncio', `Peça ${realC(bruto)} de salário bruto. ${texto}`);
 }
+// "Ver a conta com esse salário" troca o salário do campo pelo bruto calculado. Para dar para desfazer:
+// antes da troca, a página cria uma entrada nova no histórico (o voltar do celular volta ao salário de
+// antes) e guarda nela o salário anterior, que aparece num botão "Voltar para o meu salário".
+// O estado-url.js só usa replaceState e preserva history.state, então a marca fica na entrada nova.
+const MARCA = 'salarioLiquidoAnterior';
+const curto = (v) => realC(v).replace(/,00$/, '');
+const marcaAtual = () => (history.state && MARCA in history.state ? history.state[MARCA] : undefined);
+
+function desenharVoltar() {
+  const anterior = marcaAtual();
+  const mostrar = anterior !== undefined && dinheiro.salario.valor === history.state.bruto;
+  const rotulo = anterior > 0 ? `Voltar para o meu salário (${curto(anterior)})` : 'Voltar para o campo vazio';
+  const caixa = $('#voltar-salario');
+  const abrir = caixa.hidden && mostrar;
+  caixa.hidden = !mostrar;
+  if (mostrar) {
+    $('#voltar-texto').textContent = `A conta agora usa o bruto que dá ${curto(history.state.alvo)} líquidos.`;
+    if (abrir) encaixar(caixa);
+  }
+  for (const b of $$('[data-acao="voltar-salario"]')) {
+    b.textContent = rotulo;
+    if (b.closest('#inverso')) b.hidden = !mostrar;
+  }
+  $('#usar-bruto').hidden = mostrar;
+}
+
 $('#usar-bruto').addEventListener('click', () => {
   if (!inversoAtual) return;
+  const anterior = dinheiro.salario.valor ?? 0;
+  history.pushState({ ...(history.state ?? {}), [MARCA]: anterior, bruto: inversoAtual.bruto, alvo: inversoAtual.alvo }, '', location.href);
   dinheiro.salario.definir(inversoAtual.bruto);
   atualizar();
-  const alvo = matchMedia('(min-width: 900px)').matches ? raizResultado : $('#salario');
+  const alvo = $('#salario');
   alvo.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'center' });
   if (!toqueSo()) $('#salario').focus({ preventScroll: true });
+});
+
+for (const b of $$('[data-acao="voltar-salario"]')) {
+  // O mesmo que o voltar do navegador: tira a entrada criada pela troca.
+  b.addEventListener('click', () => {
+    if (marcaAtual() !== undefined) history.back();
+  });
+}
+
+// Voltar e avançar entre a conta da pessoa e a do bruto calculado: o # de cada entrada leva os números.
+window.addEventListener('popstate', () => {
+  aplicarEstado(lerEstado(TIPOS));
+  atualizar();
+  const campo = $('#salario');
+  campo.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'center' });
+  if (!toqueSo()) campo.focus({ preventScroll: true });
 });
 
 function irParaInverso() {

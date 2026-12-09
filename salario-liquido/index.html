@@ -106,6 +106,10 @@
           </div>
           <p class="campo-ajuda" id="salario-ajuda">O da carteira ou do contrato, antes dos descontos.</p>
           <div class="sugestoes" id="sugestoes" hidden></div>
+          <div class="voltar-salario" id="voltar-salario" hidden>
+            <p class="voltar-texto" id="voltar-texto"></p>
+            <button type="button" class="botao botao-secundario botao-pequeno" data-acao="voltar-salario"></button>
+          </div>
         </div>
         <div class="campo campo-dep">
           <label for="dep" id="dep-rotulo">Dependentes no IR</label>
@@ -219,6 +223,7 @@
           <p class="extra-grande"><span class="extra-rotulo">Peça de salário bruto</span> <strong id="inverso-valor">–</strong></p>
           <p class="extra-explica" id="inverso-explica"></p>
           <button type="button" class="botao botao-secundario botao-pequeno" id="usar-bruto">Ver a conta com esse salário</button>
+          <button type="button" class="botao botao-secundario botao-pequeno" data-acao="voltar-salario" hidden></button>
         </div>
       </section>
 
