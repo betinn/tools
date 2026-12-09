@@ -11,7 +11,7 @@
 .grade {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "titulo" "campos" "saida" "ajustes" "conta" "faq";
+  grid-template-areas: "titulo" "campos" "ajustes" "saida" "conta" "faq";
   gap: var(--e-5);
   padding-block: var(--e-5) var(--e-7);
 }
@@ -35,7 +35,8 @@
     column-gap: var(--e-7);
     padding-block: var(--e-7);
   }
-  .area-saida { align-self: start; }
+  .area-saida,
+  .area-ajustes { align-self: start; }
   .area-faq { max-width: 72ch; }
 }
 
@@ -45,7 +46,7 @@
 
 .campos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); /* no celular, um embaixo do outro */
   gap: var(--e-4);
 }
 .campos .campo { grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: start; }
@@ -69,18 +70,19 @@
 .sugestoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .botao-pequeno { min-height: 44px; padding: var(--e-2) var(--e-4); }
 
-/* Rótulo, frase e apoio apagados enquanto o número rola; voltam juntos quando ele para. */
-.resultado .resultado-rotulo,
+/* O rótulo fica sempre visível; frase e linhas de baixo apagam enquanto o número rola e voltam juntas. */
 .resultado .resultado-frase,
 .resultado .apoio { transition: opacity 150ms ease-out; }
-.resultado.assentando .resultado-rotulo,
 .resultado.assentando .resultado-frase,
 .resultado.assentando .apoio { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .resultado .resultado-rotulo,
   .resultado .resultado-frase,
   .resultado .apoio { transition: none; }
 }
+.conselho { color: var(--texto-3); font-size: var(--texto-p); }
+/* Padrões que entram na conta: em texto normal, não no cinza de campo vazio. */
+.com-padrao input::placeholder { color: var(--texto-1); opacity: 1; }
+.conta-nota { display: block; margin-top: 2px; color: var(--texto-3); font-size: var(--texto-p); line-height: 1.4; }
 
 /* ---- Blocos fechados: Ajustar detalhes e Ver a conta ---------------------------------------------- */
 .bloco {
@@ -231,4 +233,3 @@
 /* Rótulo que quebra em duas linhas: os campos se alinham por baixo e ficam na mesma altura. */
 .campos { align-items: end; }
 .resultado-frase:empty { display: none; }
-.conta-explica { color: var(--texto-2); font-size: var(--texto-p); max-width: 72ch; }

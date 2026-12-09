@@ -84,11 +84,6 @@ $('#pj').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.prevent
 // Ajudas do tipo de empresa com os números oficiais (de fiscal-2026.js, não escritos à mão no HTML).
 $('[data-ajuda="iii"]').textContent = `O comum para quem presta serviço. Imposto a partir de ${pct(SIMPLES.anexos.III[0].aliquota)}. Padrão.`;
 $('[data-ajuda="v"]').textContent = `Quando o contador diz "anexo V". Imposto a partir de ${pct(SIMPLES.anexos.V[0].aliquota)}.`;
-// Os termos do Simples, em palavras, dentro de "Ver a conta" (onde eles aparecem).
-$('#conta-explica').textContent =
-  `Pró-labore é o salário que a sua empresa paga a você, com INSS. Se ele for pelo menos ${pct(SIMPLES.fatorRMinimo)} do faturamento ` +
-  '(o "fator R"), o Simples cobra a tabela mais barata (anexo III); abaixo disso, a mais cara (anexo V). Sem você escolher, a conta usa o pró-labore que deixa na mais barata.';
-$('[data-ajuda="mei"]').textContent = `Boleto fixo. Até ${real(MEI.limiteAnual)} por ano, só algumas profissões.`;
 
 // ---- Resultado ---------------------------------------------------------------------------------
 const raizResultado = $('#resultado');
@@ -109,24 +104,44 @@ function anunciar(texto) {
 const rotulo = $('#resultado-rotulo');
 const fraseEl = $('.resultado-frase');
 const apoio = $('#apoio');
+const porque = $('#porque');
+const conselho = $('#conselho');
 const botaoCompartilhar = $('[data-acao="compartilhar"]');
 const blocoConta = $('#conta');
 
-// Uma linha de apoio, no máximo: o valor PJ que empata com a CLT.
+// O valor PJ que empata com a CLT, dito sobre a proposta.
 function textoApoio(r) {
   if (r.equilibrio == null) return '';
-  if (r.vencedor === 'clt') return `Para o PJ empatar, peça pelo menos ${real(r.equilibrio)} por mês.`;
-  return `Abaixo de ${real(r.equilibrio)} por mês, a CLT passa a render mais.`;
+  if (r.vencedor === 'clt') return `Para o PJ empatar, a proposta precisa ser de pelo menos ${real(r.equilibrio)} por mês.`;
+  return `Se a proposta PJ for menor que ${real(r.equilibrio)} por mês, a CLT rende mais.`;
 }
+// Por que a diferença é menor que a diferença dos valores (quem pensa por mês desconfia).
+function textoPorque(r) {
+  const a = r.entradas.pj - r.entradas.clt;
+  if (!(a > 0)) return '';
+  return `A proposta é ${real(a)} maior por mês, mas na CLT você também recebe 13º, férias e FGTS; no PJ paga imposto e INSS por conta própria.`;
+}
+// O PJ ganha por pouco: o que a CLT dá e não entra na conta pode valer mais que a diferença.
+function textoConselho(r) {
+  if (r.vencedor !== 'pj' || !(r.porcentagem < 0.15)) return '';
+  return 'Ganha por pouco: vale pedir um pouco acima, porque no PJ não há seguro-desemprego, aviso prévio nem estabilidade.';
+}
+const mensal = (r) => Math.abs(r.diferenca) / 12;
 
 // ---- Ver a conta -------------------------------------------------------------------------------
 function linhas(dl, lista) {
   dl.replaceChildren(
-    ...lista.map(([texto, valor, total]) => {
+    ...lista.map(([texto, valor, total, nota]) => {
       const div = document.createElement('div');
       if (total) div.className = 'conta-total';
       const dt = document.createElement('dt');
       dt.textContent = texto;
+      if (nota) {
+        const small = document.createElement('small');
+        small.className = 'conta-nota';
+        small.textContent = nota;
+        dt.append(small);
+      }
       const dd = document.createElement('dd');
       dd.textContent = valor;
       div.append(dt, dd);
@@ -157,11 +172,25 @@ function desenharConta(r) {
   linhas($('#conta-clt'), c);
 
   const meses = pj.meses.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  const p = [[`Faturamento: ${real(pj.valor)} × ${meses} meses`, real(pj.faturamento)]];
-  if (pj.regime === 'mei') p.push(['DAS do MEI (INSS e ISS dentro)', `− ${real(pj.das)}`]);
+  const parado = pj.dias === 30 ? '1 mês' : `${pj.dias} dias`;
+  const p = [[
+    `Faturamento: ${real(pj.valor)} × ${meses} meses`,
+    real(pj.faturamento),
+    false,
+    pj.dias > 0 ? `${meses} meses porque o PJ fica ${parado} sem receber nas férias (muda em Ajustar detalhes).` : '',
+  ]];
+  if (pj.regime === 'mei') p.push(['DAS do MEI', `− ${real(pj.das)}`, false, 'O boleto fixo do mês, com o INSS e o ISS dentro, × 12.']);
   else {
-    p.push([`Imposto do Simples, anexo ${pj.anexo} (${pct(pj.aliquotaEfetiva)} do faturamento)`, `− ${real(pj.das)}`]);
-    p.push([`INSS (${pct(INSS_PRO_LABORE)}) e IR do seu pró-labore de ${real(pj.proLabore)} por mês`, `− ${real(pj.inss + pj.irProLabore)}`]);
+    const anexo = pj.anexo === 'III'
+      ? `Anexo III é a tabela mais barata do Simples para serviço. Vale porque o pró-labore é pelo menos ${pct(SIMPLES.fatorRMinimo)} do faturamento (o "fator R").`
+      : `Anexo V é a tabela mais cara do Simples para serviço. Vale quando o pró-labore fica abaixo de ${pct(SIMPLES.fatorRMinimo)} do faturamento (o "fator R").`;
+    p.push([`Imposto do Simples, anexo ${pj.anexo} (${pct(pj.aliquotaEfetiva)} do faturamento)`, `− ${real(pj.das)}`, false, anexo]);
+    p.push([
+      `INSS (${pct(INSS_PRO_LABORE)}) e IR do pró-labore de ${real(pj.proLabore)} por mês`,
+      `− ${real(pj.inss + pj.irProLabore)}`,
+      false,
+      'Pró-labore é o salário que a sua empresa paga a você. Dele saem o INSS, que conta para a aposentadoria, e o IR. O resto da empresa sai como lucro, sem IR.',
+    ]);
   }
   if (pj.contador > 0) p.push(['Contador', `− ${real(pj.contador)}`]);
   if (pj.custos > 0) p.push(['Custos do trabalho', `− ${real(pj.custos)}`]);
@@ -189,8 +218,9 @@ function desenharAjudas(e, regime = e.regime) {
   $('#campo-pl').hidden = regime === 'mei';
   const fat = (e.pj || 0) * (12 - (e.ferias ?? 30) / 30);
   const auto = proLaboreAutomatico(fat, regime);
-  $('#pl').placeholder = e.pj > 0 ? `automático: ${formatarReal(auto, { centavos: false, simbolo: false })}` : 'automático';
-  $('#contador').placeholder = regime === 'mei' ? '0' : String(CONTADOR_SIMPLES);
+  // Os padrões entram na conta: aparecem em texto normal, com "(padrão)", não como campo vazio.
+  $('#pl').placeholder = e.pj > 0 ? `${formatarReal(auto, { centavos: false, simbolo: false })} (padrão)` : 'automático';
+  $('#contador').placeholder = `${regime === 'mei' ? '0' : formatarReal(CONTADOR_SIMPLES, { centavos: false, simbolo: false })} (padrão)`;
 }
 
 function resumoAjustes(e) {
@@ -287,7 +317,7 @@ function atualizar() {
     clearTimeout(assentar);
     raizResultado.classList.remove('assentando');
     raizResultado.removeAttribute('data-vencedor');
-    rotulo.textContent = 'Quem rende mais no ano';
+    rotulo.textContent = 'Quem rende mais';
     const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.'
       : !e.clt ? 'Falta o salário CLT.'
       : !e.pj ? 'Falta a proposta PJ.'
@@ -296,6 +326,8 @@ function atualizar() {
     resultado.limpar(falta);
     anunciar(falta);
     apoio.hidden = true;
+    porque.hidden = true;
+    conselho.hidden = true;
     botaoCompartilhar.hidden = true;
     blocoConta.hidden = true;
     return;
@@ -303,31 +335,34 @@ function atualizar() {
   const primeira = !ultimo;
   ultimo = r;
 
-  const quanto = real(Math.abs(r.diferenca));
+  // Número grande por mês (como a pessoa pensa); embaixo, o ano, que é a conta de verdade.
+  const quantoMes = real(mensal(r));
+  const quantoAno = real(Math.abs(r.diferenca));
   let frase;
   let novoRotulo;
-  // O rótulo diz quem rende mais; o número diz quanto. Sem frase que repete o número.
   if (r.vencedor === 'empate') {
-    novoRotulo = 'Diferença no ano';
+    novoRotulo = 'Diferença por mês';
     frase = 'Dá praticamente o mesmo nos dois.';
   } else {
-    novoRotulo = r.vencedor === 'pj' ? 'O PJ rende a mais por ano' : 'A CLT rende a mais por ano';
-    frase = '';
+    novoRotulo = r.vencedor === 'pj' ? 'A mais por mês no PJ' : 'A mais por mês na CLT';
+    frase = `${quantoAno} a mais no ano, contando 13º, férias e FGTS da CLT.`;
   }
-  const textoDeApoio = textoApoio(r);
-  // O número rola por DURACAO.lenta; rótulo, frase e apoio ficam apagados e só mudam quando ele para,
-  // para nada na tela ser lido pela metade nem dizer outra coisa que o número.
+  const extras = [[porque, textoPorque(r)], [apoio, textoApoio(r)], [conselho, textoConselho(r)]];
+  // O rótulo muda na hora e fica visível o tempo todo: só o número anima. As frases de baixo ficam
+  // apagadas enquanto ele rola e aparecem juntas quando ele para.
+  rotulo.textContent = novoRotulo;
+  raizResultado.dataset.vencedor = r.vencedor;
   if (!semMovimento()) raizResultado.classList.add('assentando');
-  resultado.mostrar({ valor: Math.abs(r.diferenca), frase: primeira ? '' : fraseEl.textContent });
+  resultado.mostrar({ valor: mensal(r), frase: primeira ? '' : fraseEl.textContent });
   clearTimeout(assentar);
   const aplicar = () => {
     raizResultado.classList.remove('assentando');
-    raizResultado.dataset.vencedor = r.vencedor;
-    rotulo.textContent = novoRotulo;
     fraseEl.textContent = frase;
-    apoio.textContent = textoDeApoio;
-    apoio.hidden = !textoDeApoio;
-    anunciar([`${novoRotulo}: ${quanto}.`, frase, textoDeApoio].filter(Boolean).join(' '));
+    for (const [el, texto] of extras) {
+      el.textContent = texto;
+      el.hidden = !texto;
+    }
+    anunciar([`${novoRotulo}: ${quantoMes}.`, frase, ...extras.map(([, t]) => t)].filter(Boolean).join(' '));
   };
   if (semMovimento()) aplicar();
   else assentar = setTimeout(aplicar, DURACAO.lenta + 20);
@@ -346,7 +381,7 @@ ligarCompartilhar(botaoCompartilhar, {
     if (ultimo.vencedor === 'empate') return 'Nesta conta, CLT e PJ dão praticamente o mesmo no ano. Veja:';
     const lado = ultimo.vencedor === 'pj' ? 'O PJ' : 'A CLT';
     const extra = textoApoio(ultimo);
-    return `${lado} rende ${real(Math.abs(ultimo.diferenca))} a mais por ano nesta conta.${extra ? ` ${extra}` : ''} Veja:`;
+    return `${lado} rende ${real(mensal(ultimo))} a mais por mês (${real(Math.abs(ultimo.diferenca))} no ano) nesta conta.${extra ? ` ${extra}` : ''} Veja:`;
   },
 });
 

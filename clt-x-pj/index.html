@@ -114,10 +114,11 @@
 
     <form class="campos area-campos" id="campos" novalidate aria-labelledby="titulo">
       <div class="campo campo-clt">
-        <label for="clt">Salário na carteira (CLT), por mês</label>
+        <label for="clt">Salário bruto na carteira (CLT), por mês</label>
+        <p class="campo-ajuda" id="clt-ajuda">O valor antes dos descontos.</p>
         <div class="campo-caixa">
           <span class="campo-prefixo" aria-hidden="true">R$</span>
-          <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0">
+          <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="clt-ajuda">
         </div>
       </div>
       <div class="campo campo-pj">
@@ -128,16 +129,6 @@
         </div>
       </div>
     </form>
-
-    <section class="resultado area-saida" id="resultado" aria-labelledby="resultado-rotulo" data-vazio>
-      <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
-      <output class="resultado-numero" for="clt pj">–</output>
-      <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
-      <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
-      <div class="sugestoes" id="sugestoes" hidden></div>
-      <p class="apoio" id="apoio" hidden></p>
-      <button type="button" class="botao botao-secundario compartilhar" data-acao="compartilhar" hidden>Compartilhar</button>
-    </section>
 
     <details class="bloco area-ajustes" id="ajustes">
       <summary>
@@ -185,13 +176,13 @@
           </div>
         </fieldset>
 
-        <div class="campo" id="campo-pl">
+        <div class="campo com-padrao" id="campo-pl">
           <label for="pl">Seu salário pela empresa, por mês</label>
           <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
             <input id="pl" type="text" inputmode="decimal" autocomplete="off" placeholder="automático" aria-describedby="pl-ajuda"></div>
-          <p class="campo-ajuda" id="pl-ajuda">O pró-labore. Vazio: a conta escolhe o melhor.</p>
+          <p class="campo-ajuda" id="pl-ajuda">O pró-labore. Sem mudar, a conta usa o que paga menos imposto.</p>
         </div>
-        <div class="campo">
+        <div class="campo com-padrao">
           <label for="contador">Contador, por mês</label>
           <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
             <input id="contador" type="text" inputmode="decimal" autocomplete="off" placeholder="300"></div>
@@ -214,6 +205,18 @@
       </div>
     </details>
 
+    <section class="resultado area-saida" id="resultado" aria-labelledby="resultado-rotulo" data-vazio>
+      <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
+      <output class="resultado-numero" for="clt pj">–</output>
+      <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
+      <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
+      <div class="sugestoes" id="sugestoes" hidden></div>
+      <p class="apoio" id="porque" hidden></p>
+      <p class="apoio" id="apoio" hidden></p>
+      <p class="apoio conselho" id="conselho" hidden></p>
+      <button type="button" class="botao botao-secundario compartilhar" data-acao="compartilhar" hidden>Compartilhar</button>
+    </section>
+
     <details class="bloco area-conta" id="conta" hidden>
       <summary>
         <span class="bloco-titulo">Ver a conta</span>
@@ -231,8 +234,7 @@
           </section>
         </div>
         <ul class="conta-notas" id="conta-notas"></ul>
-        <p class="conta-explica" id="conta-explica"></p>
-        <p class="conta-fora">Fica de fora a cobrança de 2026 sobre lucros muito altos.</p>
+        <p class="conta-fora">Fica de fora o imposto mínimo criado em 2026 para rendas muito altas: só pesa para quem tira muito lucro da empresa, bem acima do que um salário comum paga.</p>
       </div>
     </details>
 
