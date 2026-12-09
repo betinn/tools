@@ -15,7 +15,8 @@
  *   - 13º salário: INSS à parte e IRRF exclusivo na fonte, só com as deduções legais (INSS e dependentes),
  *     com a redução de 2026 (Lei 15.270/2025, art. 3º-A, §3º, da Lei 9.250).
  *   - FGTS: 8% de tudo isso (salários, férias com 1/3 e 13º). Conta como dinheiro seu, porque é.
- *   - VR/VA e plano de saúde: valor mensal × 12. PLR: anual, com a tabela exclusiva da PLR.
+ *   - VR/VA: valor mensal × 11 (no mês de férias não vem). Plano de saúde: × 12. PLR: anual, com a
+ *     tabela exclusiva da PLR.
  *
  * PJ
  *   - Faturamento do ano: valor mensal × (12 − dias de férias sem receber ÷ 30).
@@ -23,7 +24,11 @@
  *     faturamento ≥ 28%). Pró-labore com INSS de 11% e IRRF do mês. O resto sai como lucro, sem IR.
  *   - MEI: DAS de serviços × 12 (o DAS já inclui o INSS). Só vale se o faturamento cabe no limite do ano;
  *     se não cabe, a conta usa o Simples com fator R e avisa.
- *   - Contador: valor mensal × 12.
+ *   - Contador e custos do trabalho (equipamento, internet, programas): valor mensal × 12.
+ *
+ * Ponto de equilíbrio: no MEI, o bolso do PJ cai de degrau quando o faturamento passa do limite (a
+ * conta vai para o Simples). Por isso a busca anda por trechos: o equilíbrio é o primeiro valor em que
+ * o PJ alcança a CLT, e `volta` diz a faixa acima dele em que a CLT volta a ganhar, se houver.
  */
 
 import { inssEmpregado, inssProLabore, irrfMensal, simplesNacional, dasMei } from '../js/impostos.js';
@@ -43,6 +48,7 @@ export const PADROES = Object.freeze({
   regime: 'iii', // 'iii' (Simples com fator R), 'v' (Simples, anexo V) ou 'mei'
   proLabore: null, // null: automático
   contador: null, // null: automático (300 no Simples, 0 no MEI)
+  custos: 0, // custos mensais do trabalho: equipamento, internet, programas
   ferias: 30, // dias de férias por ano em que o PJ não fatura
   margem: 0.1,
 });
@@ -81,7 +87,7 @@ export function contaClt({ salario, vr = 0, saude = 0, plr = 0, dependentes = 0 
 
   const brutoSalarios = arredondar(11 * s + feriasBruto + s);
   const fgts = arredondar(FGTS * brutoSalarios);
-  const beneficios = arredondar((num(vr) + num(saude)) * 12);
+  const beneficios = arredondar(num(vr) * 11 + num(saude) * 12);
   const inssAno = arredondar(11 * inss + feriasInss + decimoInss);
   const irAno = arredondar(11 * ir + feriasIr + decimoIr + plrIr);
   const bolso = arredondar(11 * liquidoMes + feriasLiquido + decimoLiquido + plrBruto - plrIr);
@@ -111,7 +117,7 @@ export function proLaboreAutomatico(faturamentoAno, regime) {
 }
 
 /** O ano no PJ. */
-export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regime, proLabore = null, contador = null, dependentes = 0 }) {
+export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regime, proLabore = null, contador = null, custos = 0, dependentes = 0 }) {
   const v = num(valor);
   const dias = Math.min(180, num(ferias, PADROES.ferias));
   const meses = 12 - dias / 30;
@@ -128,13 +134,14 @@ export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regim
     const das = arredondar(dasMei('servicos') * 12);
     const inss = arredondar(MEI.das.inss * 12);
     const contadorAno = arredondar(num(contador, 0) * 12);
+    const custosAno = arredondar(num(custos) * 12);
     avisos.push('mei-atividade');
     const imposto = arredondar(das - inss);
-    const bolso = arredondar(faturamento - das - contadorAno);
+    const bolso = arredondar(faturamento - das - contadorAno - custosAno);
     return {
       valor: v, dias, meses, faturamento, regime: 'mei', regimePedido: regime, avisos,
-      das, imposto, inss, ir: 0, contador: contadorAno, proLabore: null, bolso,
-      partes: { bolso, ir: imposto, inss, fgts: 0, beneficios: 0, custos: contadorAno },
+      das, imposto, inss, ir: 0, contador: contadorAno, custos: custosAno, proLabore: null, bolso,
+      partes: { bolso, ir: imposto, inss, fgts: 0, beneficios: 0, custos: arredondar(contadorAno + custosAno) },
     };
   }
 
@@ -153,34 +160,77 @@ export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regim
   const inss = arredondar(inssMes * 12);
   const irPl = arredondar(irMes * 12);
   const contadorAno = arredondar(num(contador, CONTADOR_SIMPLES) * 12);
-  const bolso = arredondar(faturamento - das - inss - irPl - contadorAno);
+  const custosAno = arredondar(num(custos) * 12);
+  const bolso = arredondar(faturamento - das - inss - irPl - contadorAno - custosAno);
   return {
     valor: v, dias, meses, faturamento, regime: r, regimePedido: regime, avisos,
     anexo: s.anexo, fatorR: s.fatorR, aliquotaEfetiva: s.aliquotaEfetiva, faixa: s.faixa,
-    das, imposto: arredondar(das + irPl), irProLabore: irPl, inss, ir: irPl, contador: contadorAno,
+    das, imposto: arredondar(das + irPl), irProLabore: irPl, inss, ir: irPl, contador: contadorAno, custos: custosAno,
     proLabore: pl, proLaboreInss: inssMes, proLaboreIr: irMes, bolso,
-    partes: { bolso, ir: arredondar(das + irPl), inss, fgts: 0, beneficios: 0, custos: contadorAno },
+    partes: { bolso, ir: arredondar(das + irPl), inss, fgts: 0, beneficios: 0, custos: arredondar(contadorAno + custosAno) },
   };
 }
 
 /**
- * Menor valor mensal PJ (em reais inteiros) cujo "bolso" no ano chega a `alvo`, com os mesmos detalhes.
- * Busca binária: o bolso do PJ cresce com o valor (no MEI há um degrau no limite, que a busca atravessa).
+ * Maior valor mensal (em reais inteiros) que ainda cabe no limite do MEI com esses dias parados, ou
+ * null fora do MEI. Acima dele, a conta sai do MEI e o bolso cai de degrau.
  */
-export function valorPjPara(alvo, detalhes = {}) {
-  const bolso = (v) => contaPj({ ...detalhes, valor: v })?.bolso ?? -Infinity;
-  let baixo = 0;
-  let alto = 1000;
-  while (bolso(alto) < alvo) {
-    alto *= 2;
-    if (alto > 1e7) return null;
+export function tetoMei(detalhes = {}) {
+  if (detalhes.regime !== 'mei') return null;
+  const dias = Math.min(180, num(detalhes.ferias, PADROES.ferias));
+  return Math.floor(MEI.limiteAnual / (12 - dias / 30));
+}
+
+/** Menor inteiro em [de, ate] com bolso ≥ alvo, num trecho em que o bolso só cresce; null se não há. */
+function primeiroNoTrecho(bolso, alvo, de, ate) {
+  let alto = ate;
+  if (!Number.isFinite(alto)) {
+    alto = Math.max(de, 1000);
+    while (bolso(alto) < alvo) {
+      alto *= 2;
+      if (alto > 1e7) return null;
+    }
+  } else if (bolso(alto) < alvo) {
+    return null;
   }
+  if (bolso(de) >= alvo) return de;
+  let baixo = de;
   while (alto - baixo > 1) {
     const meio = Math.floor((baixo + alto) / 2);
     if (bolso(meio) >= alvo) alto = meio;
     else baixo = meio;
   }
   return alto;
+}
+
+const bolsoDe = (detalhes) => (v) => contaPj({ ...detalhes, valor: v })?.bolso ?? -Infinity;
+
+/**
+ * Menor valor mensal PJ (em reais inteiros) cujo "bolso" no ano chega a `alvo`, com os mesmos detalhes.
+ * O bolso cresce com o valor dentro de cada trecho; no MEI há dois trechos (até o teto e acima dele).
+ */
+export function valorPjPara(alvo, detalhes = {}) {
+  const bolso = bolsoDe(detalhes);
+  const teto = tetoMei(detalhes);
+  if (teto != null) {
+    const noMei = primeiroNoTrecho(bolso, alvo, 0, teto);
+    if (noMei != null) return noMei;
+    return primeiroNoTrecho(bolso, alvo, teto + 1, Infinity);
+  }
+  return primeiroNoTrecho(bolso, alvo, 0, Infinity);
+}
+
+/**
+ * No MEI, se o equilíbrio fica dentro do limite, a CLT pode voltar a ganhar logo acima dele, quando a
+ * conta passa para o Simples. Devolve a faixa { de, ate } (reais inteiros, por mês) ou null.
+ */
+export function faixaCltVolta(alvo, detalhes, equilibrio) {
+  const teto = tetoMei(detalhes);
+  if (teto == null || equilibrio > teto) return null;
+  const bolso = bolsoDe(detalhes);
+  if (bolso(teto + 1) >= alvo) return null;
+  const volta = primeiroNoTrecho(bolso, alvo, teto + 1, Infinity);
+  return { de: teto + 1, ate: volta == null ? null : volta - 1 };
 }
 
 /** Arredonda para cima em múltiplos de 50, para o valor de pedir ficar redondo. */
@@ -195,17 +245,19 @@ export function compararCltPj(e) {
   const d = { ...PADROES, ...Object.fromEntries(Object.entries(e).filter(([, v]) => v != null)) };
   if (!(d.clt > 0) || !(d.pj > 0)) return null;
   const clt = contaClt({ salario: d.clt, vr: d.vr, saude: d.saude, plr: d.plr, dependentes: d.dependentes });
-  const detalhesPj = { ferias: d.ferias, regime: d.regime, proLabore: e.proLabore ?? null, contador: e.contador ?? null, dependentes: d.dependentes };
+  const detalhesPj = { ferias: d.ferias, regime: d.regime, proLabore: e.proLabore ?? null, contador: e.contador ?? null, custos: d.custos, dependentes: d.dependentes };
   const pj = contaPj({ ...detalhesPj, valor: d.pj });
   if (!pj) return { clt, pj: null, erro: 'acima-do-simples' };
   const diferenca = arredondar(pj.bolso - clt.total);
-  const vencedor = Math.abs(diferenca) < 1 ? 'empate' : diferenca > 0 ? 'pj' : 'clt';
+  // Empate: diferença menor que 0,1% do ano da CLT (centavos e arredondamentos não decidem nada).
+  const vencedor = Math.abs(diferenca) < Math.max(1, clt.total * 0.001) ? 'empate' : diferenca > 0 ? 'pj' : 'clt';
   const base = vencedor === 'pj' ? clt.total : pj.bolso;
   const porcentagem = base > 0 ? Math.abs(diferenca) / base : null;
   const equilibrio = valorPjPara(clt.total, detalhesPj);
+  const volta = equilibrio == null ? null : faixaCltVolta(clt.total, detalhesPj, equilibrio);
   const margem = num(d.margem, PADROES.margem);
   const pedidoExato = valorPjPara(clt.total * (1 + margem), detalhesPj);
   const pedido = pedidoExato == null ? null : arredondarPedido(pedidoExato);
   const pedidoBolso = pedido == null ? null : contaPj({ ...detalhesPj, valor: pedido }).bolso;
-  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, entradas: d };
+  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, volta, entradas: d };
 }

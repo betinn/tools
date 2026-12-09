@@ -2,7 +2,7 @@
 // Cada caso traz a conta feita à mão no comentário. Rode na raiz do repositório: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compararCltPj, contaClt, contaPj, irPlr, proLaboreAutomatico, valorPjPara, arredondarPedido } from '../clt-x-pj/conta.js';
+import { compararCltPj, contaClt, contaPj, tetoMei, irPlr, proLaboreAutomatico, valorPjPara, arredondarPedido } from '../clt-x-pj/conta.js';
 
 test('salário baixo, isento de IR em 2026: CLT de R$ 2.000 x MEI de R$ 2.500', () => {
   // CLT, R$ 2.000,00, sem dependentes nem benefícios.
@@ -82,11 +82,12 @@ test('salário alto: CLT de R$ 15.000 x PJ de R$ 20.000 no Simples com fator R',
 });
 
 test('benefícios e PLR entram no lado da CLT', () => {
-  // VR de R$ 800 e plano de saúde de R$ 600 por mês: (800 + 600) × 12 = R$ 16.800 a mais no total
+  // VR de R$ 800 (11 meses: no mês de férias não vem) e plano de saúde de R$ 600 (12 meses):
+  //   800 × 11 + 600 × 12 = 8.800 + 7.200 = R$ 16.000 a mais no total
   const sem = contaClt({ salario: 6500 });
   const com = contaClt({ salario: 6500, vr: 800, saude: 600 });
-  assert.equal(com.beneficios, 16800);
-  assert.equal(com.total, Math.round((sem.total + 16800) * 100) / 100);
+  assert.equal(com.beneficios, 16000);
+  assert.equal(com.total, Math.round((sem.total + 16000) * 100) / 100);
   // PLR: tabela exclusiva. R$ 8.000: isenta. R$ 12.000: 12.000 × 15% − 1.360,25 = R$ 439,75
   assert.equal(irPlr(8000), 0);
   assert.equal(irPlr(12000), 439.75);
@@ -162,4 +163,50 @@ test('anexo V pedido, mas o pró-labore mínimo já dá fator R: fica no III e a
   assert.equal(pj.anexo, 'III');
   assert.ok(pj.avisos.includes('ficou-no-iii'));
   assert.ok(contaPj({ valor: 2000, regime: 'mei' }).avisos.includes('mei-atividade'));
+});
+
+test('equilíbrio no MEI com o degrau do limite: CLT de R$ 6.000', () => {
+  // CLT, R$ 6.000,00, sem dependentes nem benefícios.
+  //   INSS: 121,575 + 115,3656 + 174,1716 + (6.000 − 4.354,27) × 14% = 230,4022 → R$ 641,51
+  //   IR do mês: deduções legais (641,51 > 607,20): base 5.358,49 × 27,5% − 908,73 = R$ 564,85;
+  //     redução: 978,62 − 0,133145 × 6.000 = R$ 179,75; imposto R$ 385,10. Líquido R$ 4.973,39
+  //   Férias R$ 8.000: INSS R$ 921,51; IR 7.078,49 × 27,5% − 908,73 = R$ 1.037,85 (sem redução
+  //     acima de R$ 7.350). Líquido R$ 6.040,64
+  //   13º: líquido R$ 4.973,39 (mesmo IR do mês, com a redução)
+  //   No bolso: 11 × 4.973,39 + 6.040,64 + 4.973,39 = R$ 65.721,32; FGTS 8% × 80.000 = R$ 6.400
+  //   Total: R$ 72.121,32
+  const r = compararCltPj({ clt: 6000, pj: 7000, regime: 'mei' });
+  assert.equal(r.clt.total, 72121.32);
+  // MEI, 11 meses: bolso = 11 × V − 1.032,60 ≥ 72.121,32 → V ≥ 6.650,35 → equilíbrio R$ 6.651
+  assert.equal(r.equilibrio, 6651);
+  assert.ok(contaPj({ valor: 6651, regime: 'mei' }).bolso >= r.clt.total);
+  assert.ok(contaPj({ valor: 6650, regime: 'mei' }).bolso < r.clt.total);
+  // Teto do MEI: 81.000 ÷ 11 = 7.363,6 → R$ 7.363. Com R$ 7.364 (R$ 81.004 no ano) a conta vai para o
+  // Simples: DAS 6% = 4.860,24; pró-labore 1.891 (28%), INSS 208,01 × 12 = 2.496,12; contador 3.600;
+  // bolso 81.004 − 4.860,24 − 2.496,12 − 3.600 = R$ 70.047,64, menos que a CLT: a CLT volta a ganhar.
+  assert.equal(tetoMei({ regime: 'mei', ferias: 30 }), 7363);
+  assert.equal(contaPj({ valor: 7364, regime: 'mei' }).bolso, 70047.64);
+  // No Simples, o bolso é perto de 0,9092 × 11 × V − 3.600 ≥ 72.121,32 → V ≈ 7.571,2: a CLT ganha até R$ 7.571.
+  assert.deepEqual(r.volta, { de: 7364, ate: 7571 });
+  assert.ok(contaPj({ valor: 7571, regime: 'mei' }).bolso < r.clt.total);
+  assert.ok(contaPj({ valor: 7572, regime: 'mei' }).bolso >= r.clt.total);
+  // A frase vale para todo valor: abaixo do equilíbrio e dentro da faixa de volta, o PJ não alcança a CLT;
+  // entre o equilíbrio e o teto do MEI e acima da faixa, alcança.
+  const alcanca = (v) => contaPj({ valor: v, regime: 'mei' }).bolso >= r.clt.total;
+  for (let v = 500; v < 9000; v += 7) {
+    const esperado = (v >= 6651 && v <= 7363) || v >= 7572;
+    assert.equal(alcanca(v), esperado, `R$ ${v}`);
+  }
+  // Diferença de centavos é empate.
+  assert.equal(compararCltPj({ clt: 6000, pj: 6651, regime: 'mei' }).vencedor, 'empate');
+});
+
+test('custos do trabalho saem do bolso do PJ, à parte do contador', () => {
+  // MEI, R$ 5.000 × 11 = 55.000; DAS 1.032,60; custos 420 × 12 = 5.040; contador 0
+  //   bolso: 55.000 − 1.032,60 − 5.040 = R$ 48.927,40
+  const pj = contaPj({ valor: 5000, regime: 'mei', custos: 420 });
+  assert.equal(pj.custos, 5040);
+  assert.equal(pj.contador, 0);
+  assert.equal(pj.bolso, 48927.4);
+  assert.equal(pj.partes.custos, 5040);
 });
