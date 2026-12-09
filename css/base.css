@@ -53,7 +53,9 @@
   --titulo-p: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
   --titulo-m: clamp(1.75rem, 1.3rem + 2.2vw, 2.75rem);
   --titulo-g: clamp(2rem, 1.2rem + 4.2vw, 4.5rem);
-  --numero-g: clamp(2.75rem, 1.8rem + 4.5vw, 5rem); /* o número do resultado */
+  /* O número do resultado. Abaixo de 375px (zoom de 150% a 200%, letra grande) ele encolhe até 2rem
+     para "R$ 16.250" caber inteiro na tela; de 375px para cima, o mesmo tamanho de sempre. */
+  --numero-g: clamp(2rem, min(1.8rem + 4.5vw, 0.9rem + 8.4vw), 5rem);
 
   /* ---- Espaço ---------------------------------------------------------------------------- */
   --e-1: 4px;
@@ -112,6 +114,7 @@ html {
 }
 body {
   margin: 0;
+  overflow-wrap: break-word; /* palavra que não cabe na linha quebra em vez de sair da tela */
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -155,6 +158,11 @@ img,
 svg {
   display: block;
   max-width: 100%;
+}
+/* Um <fieldset> não encolhe abaixo do conteúdo (min-inline-size: min-content) e empurra a página
+   para fora da tela com letra grande. */
+fieldset {
+  min-inline-size: 0;
 }
 button,
 input,
@@ -220,8 +228,8 @@ textarea {
   padding-inline: var(--margem);
 }
 
-/* Com letra grande no celular (acessibilidade do sistema), o link desce para a linha de baixo em vez de
-   sair da tela. */
+/* Com letra grande no celular (acessibilidade do sistema) ou zoom de 200%, o link desce para a linha
+   de baixo, e "do rascunhos" também, em vez de sair da tela. */
 .topo {
   display: flex;
   flex-wrap: wrap;
@@ -240,11 +248,15 @@ textarea {
   font-size: var(--texto-m);
   text-decoration: none;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  column-gap: var(--e-2);
+  row-gap: 0;
+  min-width: 0;
 }
 .topo-marca span {
   color: var(--texto-3);
   font-weight: 500;
+  white-space: nowrap;
 }
 .topo-marca::before {
   content: "";
@@ -340,7 +352,9 @@ textarea {
  */
 .campo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-2);
+  min-width: 0;
 }
 .campo label,
 .campo legend {
@@ -349,6 +363,7 @@ textarea {
 }
 .campo-caixa {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--e-2);
   min-height: 56px;
@@ -363,8 +378,12 @@ textarea {
 }
 .campo-caixa input,
 .campo-caixa select {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  /* Sem largura própria (um <input> sem width quer uns 20 caracteres e empurra a página para fora da
+     tela com letra grande), mas com espaço para "30.000" inteiro: com a caixa estreita, o sufixo
+     ("dias úteis") desce para a linha de baixo dentro da caixa em vez de espremer o número. */
+  width: 0;
+  min-width: 6ch;
   height: 54px;
   border: 0;
   background: transparent;
@@ -393,8 +412,9 @@ textarea {
 /* ---- Resultado (ver js/resultado.js) -------------------------------------------------------- */
 .resultado {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* o conteúdo quebra a linha em vez de alargar o cartão */
   gap: var(--e-3);
-  padding: var(--e-5);
+  padding: clamp(var(--e-4), 7vw, var(--e-5)); /* 24px no celular; menos só com zoom de 150% ou mais */
   border-radius: var(--raio-g);
   background: var(--fundo-2);
   box-shadow: var(--sombra-2), inset 0 3px 0 var(--cor);
@@ -405,6 +425,7 @@ textarea {
 }
 .resultado-numero {
   display: block;
+  max-width: 100%;
   font-family: var(--fonte-numero);
   font-size: var(--numero-g);
   font-weight: 750;
@@ -448,6 +469,7 @@ textarea {
   transform: translateY(2px) rotate(225deg);
 }
 .resultado-passos ol {
+  container-type: inline-size;
   margin: var(--e-2) 0 0;
   padding: 0;
   list-style: none;
@@ -458,7 +480,7 @@ textarea {
 .resultado-passos li {
   counter-increment: passo;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--e-1) var(--e-3);
   align-items: baseline;
   color: var(--texto-2);
@@ -481,6 +503,15 @@ textarea {
   color: var(--texto-1);
   font-weight: 600;
   white-space: nowrap;
+}
+/* Lista estreita (letra grande, zoom): o valor desce para baixo do texto do passo, inteiro. */
+@container (max-width: 16em) {
+  .resultado-passos li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .passo-valor {
+    grid-column: 2;
+  }
 }
 
 /* ---- Aviso curto ("Link copiado"), ver js/compartilhar.js ------------------------------------- */
@@ -550,6 +581,10 @@ textarea {
   gap: var(--e-5);
   align-content: start;
 }
+.layout-ferramenta > *,
+.layout-entradas > * {
+  min-width: 0;
+}
 @media (min-width: 900px) {
   .layout-ferramenta {
     grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
@@ -566,12 +601,25 @@ textarea {
   bottom: 0;
   z-index: 5;
   display: flex;
+  flex-wrap: wrap; /* o que não cabe numa linha desce, em vez de sair da tela */
   gap: var(--e-3);
   padding: var(--e-3) 0 calc(var(--e-3) + env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--fundo) 70%, transparent);
 }
 .barra-acao .botao {
   flex: 1;
+}
+/*
+ * Letra grande ou tela baixa: a barra deixa de ser presa e fica no lugar dela na página. Presa, com a
+ * fonte padrão em 24px ou zoom de 150%, ela tomava um quarto da tela e cortava a própria frase; com o
+ * celular deitado, metade. A régua é a altura e a largura da tela medidas em letras (em): 37,5em é
+ * 600px com a letra padrão de 16px, e cai para 400px com a letra em 24px ou o zoom em 150%.
+ * As ferramentas que mudam a ordem da página nesse caso repetem a mesma condição.
+ */
+@media (max-height: 37.5em), (max-width: 19em) {
+  .barra-acao {
+    position: static;
+  }
 }
 /*
  * Folga da barra presa: no celular, o que recebe foco (um campo, um link) para acima da barra, e não
@@ -584,7 +632,7 @@ textarea {
 :root {
   --folga-barra: 120px;
 }
-@media (max-width: 899px) {
+@media (max-width: 899px) and (min-height: 37.5625em) and (min-width: 19.0625em) {
   :where(body:has(.barra-acao)) :where(input, select, textarea, button, a[href], summary, [tabindex]) {
     scroll-margin-bottom: var(--folga-barra);
   }

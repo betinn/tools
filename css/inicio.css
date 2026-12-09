@@ -6,6 +6,7 @@
 /* ---- Duas colunas: apresentação à esquerda, lista à direita (no computador) --------------- */
 .inicio {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-6);
   padding-block: var(--e-6) 0;
 }
@@ -88,7 +89,7 @@
 .cartao {
   position: relative;
   display: grid;
-  grid-template-columns: 6px 1fr auto;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
   gap: var(--e-2) var(--e-4);
   align-items: center;
   padding: var(--e-5) var(--e-5) var(--e-5) var(--e-4);
@@ -127,7 +128,7 @@ a.cartao:active {
 }
 /* Cartão sem seta (ferramenta ainda em breve): o texto usa a largura toda. */
 .cartao:not(:has(.cartao-seta)) {
-  grid-template-columns: 6px 1fr;
+  grid-template-columns: 6px minmax(0, 1fr);
 }
 .cartao-seta {
   grid-column: 3;
@@ -144,6 +145,18 @@ a.cartao:active {
 }
 a.cartao:hover .cartao-seta {
   transform: translateX(3px);
+}
+/* Tela estreita em letras (zoom de 150% ou mais, letra grande): a seta sai (o cartão inteiro é o
+   link) e o texto fica com a largura toda. */
+@media (max-width: 17.5em) {
+  .cartao {
+    grid-template-columns: 6px minmax(0, 1fr);
+    padding: var(--e-4);
+    column-gap: var(--e-3);
+  }
+  .cartao-seta {
+    display: none;
+  }
 }
 /* O cartão da página em que a pessoa está. */
 .cartao[aria-current="page"] {

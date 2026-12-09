@@ -97,6 +97,17 @@ sitemap.xml, robots.txt, favicon.ico
      já dá a folga em cada elemento (`scroll-margin-bottom: var(--folga-barra)`, 120px). Para outra
      altura, troque só o token: `html { --folga-barra: 104px; }`. Nunca use `scroll-padding-bottom` no
      `html`: com ele, focar um botão da própria barra (Tab, leitor de tela) faz a página pular.
+     Com letra grande ou tela baixa (`@media (max-height: 37.5em), (max-width: 19em)`: a fonte padrão em
+     24px, o zoom de 150% ou o celular deitado), a barra deixa de ser presa e fica no lugar dela na
+     página, porque presa tomaria um quarto da tela. Se a ferramenta muda algo nesse caso (a frase da
+     barra quebrar a linha, por exemplo), repita a mesma condição.
+   - **Letra grande e zoom (WCAG 1.4.10):** nada pode ficar mais largo que a tela até o zoom de 200% no
+     celular (188px de largura). Em grade, use `minmax(0, 1fr)`, nunca `1fr` sozinho nem coluna sem
+     tamanho (`grid-template-columns` vazio): os dois deixam o conteúdo mais comprido alargar a página.
+     Em flex com texto, `min-width: 0` e `flex-wrap: wrap`. Nada de `white-space: nowrap` em frase, só
+     em número curto. Para mudar o layout quando falta espaço, meça em letras (`@media (max-width: 19em)`):
+     a régua acompanha a fonte padrão e o zoom. O `base.css` já cuida de `.topo`, `.campo` (o número
+     aparece inteiro), `.resultado`, `.barra-acao`, `<fieldset>` e da quebra de palavra comprida.
 4. **Peças comuns em `js/`** (importe com caminho absoluto, `import … from '/js/….js'`):
    - `dinheiro.js`: `formatarReal`, `formatarPorcentagem`, `lerReal`, `arredondar`.
    - `campo-dinheiro.js`: `ligarCampoDinheiro(input, { aoMudar })`, máscara de real para o teclado do
@@ -175,7 +186,9 @@ sitemap.xml, robots.txt, favicon.ico
    `<p data-conferido>Valores de 2026, conferidos em 08/12/2026, …</p>` e
    `<script type="module" src="/js/rodape.js"></script>`, mais o aviso de que a conta é uma estimativa e
    não substitui um contador.
-9. **Celular primeiro e acessível.** Teste em 375 px e no computador; rótulo em todo campo, contraste AA,
+9. **Celular primeiro e acessível.** Teste em 375 px e no computador, e também com letra grande: a fonte
+   padrão do navegador em 24px e o zoom de 150% e 200% (no Playwright, janela de 250 px com
+   `deviceScaleFactor: 1.5` e de 188 px com `2`); rótulo em todo campo, contraste AA,
    tudo pelo teclado, `prefers-reduced-motion` respeitado (o `base.css` e o `animacao.js` já cuidam disso
    se você usar as peças deles).
 
