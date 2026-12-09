@@ -465,7 +465,7 @@
 /* Enquanto a pessoa digita, a barra some (o teclado já ocupa metade da tela) e a rolagem deixa
    espaço para ela não cobrir o campo. */
 html {
-  scroll-padding-bottom: 104px;
+  --folga-barra: 104px;
 }
 body:has(.layout-entradas input:focus, .mei-mais input:focus) .barra-mei {
   display: none;

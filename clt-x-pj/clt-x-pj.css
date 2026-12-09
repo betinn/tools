@@ -439,7 +439,7 @@
 }
 .barra-acao .botao { flex: 1 1 0; }
 @media (max-width: 899px) {
-  html { scroll-padding-bottom: 120px; }
+  html { --folga-barra: 120px; }
   .aviso { bottom: calc(120px + env(safe-area-inset-bottom)); }
 }
 .barra-resumo[hidden] { display: none; }

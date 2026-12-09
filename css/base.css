@@ -215,11 +215,14 @@ textarea {
   padding-inline: var(--margem);
 }
 
+/* Com letra grande no celular (acessibilidade do sistema), o link desce para a linha de baixo em vez de
+   sair da tela. */
 .topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--e-4);
+  gap: 0 var(--e-3);
   padding-block: var(--e-4);
   border-bottom: 1px solid var(--fio);
 }
