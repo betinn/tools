@@ -15,6 +15,6 @@ export default function previa(salario) {
     valor: r.liquido,
     depois: 'já sem INSS e imposto de renda',
     href: `/rescisao/#sal=${salario}&s13=${salario}`,
-    situacoes: { 'Chegou o 13º': `/rescisao/#modo=13&s13=${salario}` },
+    situacoes: { 'Chegou o 13º': `/rescisao/#modo=13&s13=${salario}&sal=${salario}` },
   };
 }
