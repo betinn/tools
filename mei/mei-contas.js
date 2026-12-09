@@ -75,6 +75,61 @@ export function termometroMei({ faturado = 0, mesAbertura = null, mesAte = 12, e
   };
 }
 
+/**
+ * A conta da página: com o faturamento de um mês comum, até onde vai o ano e em que mês passa do limite.
+ * @param {object} p
+ * @param {number} [p.mensal] quanto fatura num mês comum (sem ele, usa a média do que já entrou)
+ * @param {number} [p.mesAbertura] mês da abertura no ano (null: antes do ano)
+ * @param {boolean} [p.novo] ainda vai abrir: compara 12 meses com o limite do ano inteiro
+ * @param {number} [p.faturado] o que já entrou no ano até o fim de mesHoje (opcional)
+ * @param {number} p.mesHoje mês de hoje (1 a 12)
+ * @returns {null | {mensal, limite, comTolerancia, projetado, fracao, faixa, mesPassa, jaPassou, mesesAte}}
+ *   mesPassa: mês do ano em que o total passa do limite (null: não passa); no modo novo, o
+ *   número do mês de MEI (1º, 2º…). faixa: folga (até 90%), perto, ate-20, acima-20.
+ */
+export function projecaoMei({ mensal = null, mesAbertura = null, novo = false, faturado = null, mesHoje }) {
+  const abertura = !novo && mesValido(mesAbertura) ? mesAbertura : null;
+  const inicio = abertura ?? 1;
+  const temFaturado = !novo && faturado != null && faturado >= 0;
+  let porMes = mensal;
+  if (!(porMes > 0) && temFaturado) {
+    const mesesAteHoje = Math.max(1, mesHoje - inicio + 1);
+    porMes = faturado / mesesAteHoje;
+  }
+  if (!(porMes > 0)) return null;
+  const limite = novo ? MEI.limiteAnual : limiteMei({ mesAbertura: abertura ?? undefined });
+  let projetado;
+  let mesPassa = null;
+  let jaPassou = false;
+  if (temFaturado) {
+    projetado = faturado + porMes * (12 - mesHoje);
+    if (faturado > limite) jaPassou = true;
+    else {
+      const k = Math.floor((limite - faturado) / porMes) + 1;
+      if (mesHoje + k <= 12) mesPassa = mesHoje + k;
+    }
+  } else {
+    const meses = novo ? 12 : 12 - inicio + 1;
+    projetado = porMes * meses;
+    const k = Math.floor(limite / porMes) + 1;
+    if (k <= meses) mesPassa = novo ? k : inicio + k - 1;
+  }
+  projetado = arredondar(projetado);
+  const fracao = projetado / limite;
+  const faixa = fracao <= 0.9 ? 'folga' : fracao <= 1 ? 'perto' : fracao <= 1 + MEI.tolerancia ? 'ate-20' : 'acima-20';
+  return {
+    mensal: arredondar(porMes),
+    estimouMensal: !(mensal > 0),
+    limite,
+    comTolerancia: arredondar(limite * (1 + MEI.tolerancia)),
+    projetado,
+    fracao,
+    faixa,
+    mesPassa,
+    jaPassou,
+  };
+}
+
 /** Quantos meses de atividade o faturamento informado cobre (de janeiro ou da abertura até mesAte). */
 export function mesesFaturando(mesAbertura, mesAte) {
   const inicio = mesValido(mesAbertura) ? mesAbertura : 1;
