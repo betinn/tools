@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calcularRescisao, calcularDecimo, compararSaidas, parcelaSeguro, parcelasSeguro, diasDeAviso, avos13,
-  avosFerias, lerData, formatarData, mesesTrabalhados, totalNaMao,
+  avosFerias, lerData, formatarData, mesesTrabalhados, dinheiroNovo,
 } from '../rescisao/conta.js';
 
 const d = lerData;
@@ -141,12 +141,13 @@ test('demissão sem justa causa, aviso indenizado, 3 anos de casa, uma férias v
   assert.equal(r.seguro.parcelas, 5);
   assert.equal(r.seguro.parcela, 2166.66);
   assert.equal(r.seguro.total, 10833.3);
-  assert.equal(totalNaMao(r), 43177.47);
+  // Dinheiro novo (sem o saldo do FGTS, que já era seu): 15.370,57 + 4.849,60 + 10.833,30 = 31.053,47.
+  assert.equal(dinheiroNovo(r), 31053.47);
 
-  // Já recebeu a 1ª parcela do 13º em 30/11: metade de 11/12 de 3.000 = 1.375, descontada.
+  // Já recebeu a 1ª parcela do 13º em 30/11: metade do 13º do ano (3.000 ÷ 2) = 1.500, descontada.
   const r2 = calcularRescisao({ tipo: 'sem-justa-causa', salario: 3000, admissao: '2023-03-01', saida: '2026-12-09', aviso: 'indenizado', vencidas: 1, recebeuPrimeira13: true });
-  assert.equal(valor(r2, 'adiantamento'), 1375);
-  assert.equal(r2.liquido, 13995.57);
+  assert.equal(valor(r2, 'adiantamento'), 1500);
+  assert.equal(r2.liquido, 13870.57);
 
   // Aderiu ao saque-aniversário: saca só a multa; o saldo fica na conta do FGTS.
   const r3 = calcularRescisao({ tipo: 'sem-justa-causa', salario: 3000, admissao: '2023-03-01', saida: '2026-12-09', aviso: 'indenizado', saqueAniversario: true });
@@ -213,6 +214,13 @@ test('justa causa: só saldo e férias vencidas; a mais antiga, fora do prazo, e
   assert.equal(valor(r, 'ferias'), undefined);
   assert.equal(r.liquido, 8925);
   assert.equal(r.fgts.saque, 0);
+  // Justa causa em 10/12, com a 1ª parcela do 13º já paga: o 13º se perde e o adiantamento é descontado.
+  //   R$ 3.500, saldo de 10 dias = 1.166,67; INSS 7,5% = 87,50; 1ª parcela = 3.500 ÷ 2 = 1.750.
+  //   1.166,67 − 87,50 − 1.750 < 0 → nada a receber (a empresa não cobra a diferença na rescisão).
+  const j = calcularRescisao({ tipo: 'justa-causa', salario: 3500, admissao: '2020-02-03', saida: '2026-12-10', recebeuPrimeira13: true });
+  assert.equal(valor(j, 'adiantamento'), 1750);
+  assert.equal(j.liquido, 0);
+  assert.ok(j.avisos.some((a) => a.id === 'negativo'));
 });
 
 test('fim do contrato de experiência de 90 dias: saca o FGTS, sem multa nem seguro', () => {
@@ -259,7 +267,7 @@ test('erros de entrada e comparação de saídas', () => {
   const c = compararSaidas({ salario: 3000, admissao: '2023-03-01', saida: '2026-12-09' });
   assert.deepEqual(c.map((x) => x.tipo), ['pedido', 'acordo', 'sem-justa-causa']);
   // Ser mandado embora rende mais que o acordo, que rende mais que pedir demissão.
-  assert.ok(c[2].naMao > c[1].naMao && c[1].naMao > c[0].naMao);
+  assert.ok(c[2].novo > c[1].novo && c[1].novo > c[0].novo);
 });
 
 test('prévia da inicial: o 13º líquido do salário digitado', async () => {

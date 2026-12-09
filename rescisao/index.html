@@ -161,17 +161,21 @@
               <div class="campo">
                 <label for="admissao">Entrei na empresa em</label>
                 <input class="data" id="admissao" type="date" min="1960-01-01" max="2030-12-31" aria-describedby="admissao-ajuda">
+                <p class="data-extenso" id="admissao-extenso" aria-hidden="true"></p>
                 <p class="campo-ajuda" id="admissao-ajuda">A data da carteira.</p>
               </div>
               <div class="campo">
                 <label for="saida">Último dia de trabalho</label>
                 <input class="data" id="saida" type="date" min="1960-01-01" max="2030-12-31" aria-describedby="saida-ajuda">
-                <p class="campo-ajuda" id="saida-ajuda">Com aviso trabalhado, o último dia do aviso. <button type="button" class="link-botao" id="saida-hoje">Usar a data de hoje</button></p>
+                <p class="data-extenso" id="saida-extenso" aria-hidden="true"></p>
+                <p class="campo-ajuda" id="saida-ajuda"><span id="saida-dica">Com aviso trabalhado, o último dia do aviso.</span> <button type="button" class="link-botao" id="saida-hoje">Usar a data de hoje</button></p>
               </div>
               <div class="campo" id="campo-fim-previsto" hidden>
                 <label for="fim-previsto">O contrato acabaria em</label>
                 <input class="data" id="fim-previsto" type="date" min="1960-01-01" max="2032-12-31" aria-describedby="fim-previsto-ajuda">
-                <p class="campo-ajuda" id="fim-previsto-ajuda">A data combinada no contrato. A experiência dura até 90 dias.</p>
+                <p class="data-extenso" id="fim-extenso" aria-hidden="true"></p>
+                <p class="campo-ajuda" id="fim-previsto-ajuda">A data combinada no contrato. A experiência dura até 90 dias. <button type="button" class="link-botao" id="usar-90" hidden></button></p>
+                <p class="campo-ajuda nota-atencao" id="fim-mais-90" hidden>Mais de 90 dias: só vale se for contrato por prazo determinado, não de experiência.</p>
               </div>
             </div>
             <p class="campo-erro" id="datas-erro" role="alert" hidden></p>
@@ -195,7 +199,7 @@
 
           <div class="campo-marcar" id="campo-primeira" hidden>
             <label class="marcar"><input type="checkbox" id="primeira"><span>Já recebi a 1ª parcela do 13º deste ano</span></label>
-            <p class="campo-ajuda">Ela é paga até 30 de novembro e sai do 13º da rescisão.</p>
+            <p class="campo-ajuda">Ela é paga até 30 de novembro e é descontada na rescisão.</p>
           </div>
         </div>
 
@@ -248,6 +252,10 @@
         <output class="resultado-numero" for="salario admissao saida">–</output>
         <p class="resultado-frase">Escolha como foi a saída e preencha o salário e as datas.</p>
         <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
+        <div class="simulacao" id="simulacao" hidden>
+          <p id="simulacao-texto"></p>
+          <button type="button" class="botao botao-secundario botao-pequeno" id="simulacao-voltar">Voltar para o meu caso</button>
+        </div>
 
         <div class="so-com-resultado">
           <!-- Rescisão -->
@@ -340,9 +348,9 @@
 
     <section class="area-comparar" id="comparar" aria-labelledby="comparar-titulo" data-modo="rescisao" hidden>
       <h2 class="secao-titulo" id="comparar-titulo" tabindex="-1">E se eu sair de outro jeito?</h2>
-      <p class="secao-sub" id="comparar-sub">Os mesmos dados, em cada tipo de saída. Somando o que cai na conta, o FGTS que dá para sacar e o seguro-desemprego.</p>
+      <p class="secao-sub" id="comparar-sub">Os mesmos dados em cada tipo de saída. "Dinheiro novo" soma o que cai na conta, a multa do FGTS e o seguro-desemprego. O saldo do FGTS fica de fora: ele já é seu em qualquer caso, só muda quando dá para sacar.</p>
       <ol class="comparar-lista" id="comparar-lista"></ol>
-      <p class="comparar-nota">Ser mandado embora e fazer acordo dependem da empresa. A conta não é conselho para pedir demissão ou não: pese também o emprego novo, a saúde e o tempo até achar outro trabalho.</p>
+      <p class="comparar-nota" id="comparar-nota"></p>
     </section>
 
     <div class="area-extra">
@@ -417,7 +425,7 @@
 
     <div class="barra-acao acoes-barra" id="barra-acao" hidden>
       <p class="barra-resumo" id="barra-resumo" aria-hidden="true"></p>
-      <a class="botao" href="#comparar" data-acao="comparar" data-modo="rescisao">Comparar saídas</a>
+      <a class="botao" href="#comparar" data-acao="comparar" data-modo="rescisao">Comparar</a>
       <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
     </div>
   </main>

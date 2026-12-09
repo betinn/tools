@@ -1,24 +1,10 @@
 /**
- * rescisao.js: a página da calculadora de rescisão e 13º. As contas ficam em ./conta.js (testadas);
- * aqui só a tela.
- *
- * Estado no fragmento da URL (nunca na query string). Valores em reais com ponto decimal, datas
- * aaaa-mm-dd. Chaves com o valor padrão ficam de fora do link.
- *
- *   modo=13         só o 13º                                     (padrão: rescisão)
- *   tipo=acordo     sem-justa-causa, pedido, acordo, justa-causa, fim-contrato,
- *                   antecipada-empresa, antecipada-empregado
- *   sal=3000        salário bruto por mês
- *   adm=2023-03-01  admissão          saida=2026-12-09  último dia de trabalho
- *   fim=2026-12-29  fim combinado do contrato com prazo
- *   aviso=trabalhado   indenizado, trabalhado, nao-cumprido ou dispensado (padrão pelo tipo)
- *   venc=1          períodos de férias vencidas (padrão 0)
- *   prim=1|0        já recebeu a 1ª parcela do 13º (padrão: sim se a saída é depois de 30/11)
- *   var=500         média de variáveis      fgts=12000  saldo do FGTS (padrão: estimar)
- *   aniv=1          aderiu ao saque-aniversário          dep=1  dependentes    vez=2  vezes no seguro
- *   s13, v13, a13, d13: salário, variáveis, admissão em 2026 e dependentes do modo "só o 13º"
- *
- * Exemplo: #tipo=sem-justa-causa&sal=3000&adm=2023-03-01&saida=2026-12-09
+ * rescisao.js: a tela da calculadora de rescisão e 13º (as contas, testadas, ficam em ./conta.js).
+ * Estado no fragmento da URL; chaves com o valor padrão ficam de fora. Valores em reais, datas aaaa-mm-dd.
+ *   modo=13 (só o 13º) · tipo (chave de TIPOS) · sal · adm · saida (último dia) · fim (contrato com prazo)
+ *   aviso (indenizado|trabalhado|nao-cumprido|dispensado) · venc · prim (1ª parcela do 13º paga)
+ *   var · fgts (vazio = estimar) · aniv (saque-aniversário) · dep · vez (vezes no seguro)
+ *   s13, v13, a13, d13: salário, variáveis, admissão e dependentes do modo 13º
  */
 
 import { ligarCampoDinheiro } from '/js/campo-dinheiro.js';
@@ -29,7 +15,7 @@ import { formatarReal } from '/js/dinheiro.js';
 import { animar, encaixar, crescer, pulsar, semMovimento, DURACAO, CURVA } from '/js/animacao.js';
 import { RESCISAO } from '/js/fiscal-2026.js';
 import {
-  TIPOS, calcularRescisao, calcularDecimo, compararSaidas, totalNaMao, lerData, formatarData, partes, diaDaSemana,
+  TIPOS, calcularRescisao, calcularDecimo, compararSaidas, dinheiroNovo, somarMeses, lerData, formatarData, partes, diaDaSemana,
   anosCompletos,
 } from './conta.js';
 
@@ -40,6 +26,15 @@ const realC = (v) => formatarReal(v);
 const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const dataLonga = (dias) => `${DIAS_SEMANA[diaDaSemana(dias)]}, ${formatarData(dias)}`;
 const dataCurta = (dias) => formatarData(dias).slice(0, 5);
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const extenso = (dias) => {
+  const { a, m, d } = partes(dias);
+  return `${d} de ${MESES[m - 1]} de ${a}`;
+};
+const dataISO = (dias) => {
+  const { a, m, d } = partes(dias);
+  return `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
 
 function hojeTexto() {
   const h = new Date();
@@ -53,7 +48,7 @@ const TIPOS_ESTADO = {
   s13: 'numero', v13: 'numero', a13: 'texto', d13: 'numero',
 };
 
-// ---- Campos ------------------------------------------------------------------------------------
+// ---- Campos
 const dinheiro = {};
 for (const id of ['salario', 'variaveis', 'fgts', 'salario13', 'variaveis13']) {
   dinheiro[id] = ligarCampoDinheiro($(`#${id}`), { aoMudar: () => atualizar() });
@@ -102,12 +97,19 @@ $('#campos').addEventListener('submit', (e) => e.preventDefault());
 $('#campos').addEventListener('change', (e) => {
   const nome = e.target.name;
   if (nome === 'tipo') {
+    tipoDaPessoa = null;
     montarAviso();
     atualizar({ mudouTipo: true });
   } else if (['aviso', 'vencidas', 'desde'].includes(nome)) atualizar();
 });
 for (const r of $$('input[name="vez"]')) r.addEventListener('change', () => atualizar());
 for (const r of $$('input[name="modo"]')) r.addEventListener('change', () => trocarModo({ animar: true }));
+$('#usar-90').addEventListener('click', () => {
+  const adm = lerData(campo.admissao.value);
+  if (adm == null) return;
+  campo.fim.value = dataISO(adm + 89);
+  atualizar();
+});
 $('#saida-hoje').addEventListener('click', () => {
   campo.saida.value = hojeTexto();
   atualizar();
@@ -119,7 +121,7 @@ $('#salario').addEventListener('keydown', (e) => {
   }
 });
 
-// ---- Aviso prévio: as opções dependem do tipo de saída --------------------------------------------
+// ---- Aviso prévio: as opções dependem do tipo de saída
 const OPCOES_AVISO = {
   empresa: [
     { valor: 'indenizado', nome: 'Indenizado', ajuda: 'A empresa paga o aviso e você para de trabalhar já. É o mais comum.' },
@@ -170,7 +172,7 @@ function textoAjudaAviso() {
   $('#aviso-ajuda').textContent = texto;
 }
 
-// ---- Modo ------------------------------------------------------------------------------------------
+// ---- Modo
 function modoAtual() {
   return escolhido('modo') === 'decimo' ? 'decimo' : 'rescisao';
 }
@@ -187,7 +189,7 @@ function trocarModo({ animar: comAnimacao = false } = {}) {
   if (comAnimacao) encaixar($(`.passos-form[data-modo="${modo}"]`));
 }
 
-// ---- Resultado -------------------------------------------------------------------------------------
+// ---- Resultado
 const raizResultado = $('#resultado');
 const resultado = criarResultado(raizResultado);
 // O anúncio do leitor de tela é desta página (uma vez, já com a frase certa).
@@ -226,7 +228,7 @@ function lerEntradasRescisao() {
 function ajustarPrimeira(tipo, saida) {
   const s = lerData(saida);
   let mostrar = false;
-  if (s != null && TIPOS[tipo]?.decimo) {
+  if (s != null && TIPOS[tipo]) {
     const { a } = partes(s);
     mostrar = s >= lerData(`${a}-11-30`);
   }
@@ -274,17 +276,34 @@ function atualizarRescisao({ mudouTipo }) {
   textoAjudaAviso();
   const adm = lerData(campo.admissao.value);
   const sai = lerData(campo.saida.value);
+  let anos = 2;
   if (adm != null && sai != null && sai >= adm) {
-    const anos = anosCompletos(adm, sai);
-    $('#vencidas-ajuda').textContent = `A cada 12 meses de casa você ganha 30 dias de férias. Pelas datas, você completou ${anos === 0 ? 'nenhum período ainda' : anos === 1 ? '1 período' : `${anos} períodos`}: quantos ainda não tirou?`;
+    anos = anosCompletos(adm, sai);
+    $('#vencidas-ajuda').textContent = anos === 0
+      ? 'Pelas datas, você ainda não fez 12 meses de casa: não tem férias vencidas.'
+      : `A cada 12 meses de casa você ganha 30 dias de férias. Pelas datas, você fez ${anos === 1 ? '1 período' : `${anos} períodos`}: quantos ainda não tirou?`;
   }
-
+  for (const r of $$('input[name="vencidas"]')) {
+    r.disabled = Number(r.value) > anos;
+    if (r.disabled && r.checked) marcar('vencidas', Math.min(2, anos));
+  }
+  $('#saida-dica').textContent = grupoAviso ? 'Com aviso trabalhado, o último dia do aviso.' : 'O último dia em que você trabalhou.';
+  for (const [input, alvo] of [[campo.admissao, '#admissao-extenso'], [campo.saida, '#saida-extenso'], [campo.fim, '#fim-extenso']]) {
+    const d = lerData(input.value);
+    $(alvo).textContent = d == null ? '' : extenso(d);
+  }
+  const noventa = adm != null ? adm + 89 : null;
+  $('#usar-90').hidden = noventa == null || campo.fim.value === dataISO(noventa);
+  if (noventa != null) $('#usar-90').textContent = `Experiência de 90 dias: usar ${formatarData(noventa)}`;
   const e = lerEntradasRescisao();
   const falta = faltando(e);
   let erroDatas = '';
   if (adm != null && sai != null && sai < adm) erroDatas = 'O último dia de trabalho está antes da data em que você entrou. Confira as datas.';
   const fim = lerData(e.fimPrevisto);
-  if (!erroDatas && fim != null && sai != null && fim <= sai && !$('#campo-fim-previsto').hidden) erroDatas = 'A data combinada para o contrato acabar precisa ser depois do último dia de trabalho.';
+  const comFim = !$('#campo-fim-previsto').hidden;
+  if (!erroDatas && comFim && fim != null && sai != null && fim <= sai) erroDatas = 'A data combinada para o contrato acabar precisa ser depois do último dia de trabalho.';
+  if (!erroDatas && comFim && fim != null && adm != null && fim > somarMeses(adm, 24)) erroDatas = 'Contrato com data para acabar dura no máximo 2 anos (CLT, art. 445). Confira a data combinada.';
+  $('#fim-mais-90').hidden = !(comFim && fim != null && adm != null && fim - adm + 1 > 90 && !erroDatas);
   mostrarErroDatas(erroDatas);
 
   if (falta.length || erroDatas) {
@@ -312,7 +331,7 @@ function limparResultado(mensagem) {
 }
 
 function fraseRescisao(r) {
-  if (r.liquido <= 0) return 'Nesta conta, o desconto do aviso come tudo o que você teria a receber.';
+  if (r.liquido <= 0) return 'Nesta conta, os descontos levam tudo o que você teria a receber. Veja a lista abaixo.';
   if (r.prazo < HOJE) return `O prazo para pagar acabou em ${formatarData(r.prazo)}. Se a empresa não pagou, ela deve também uma multa de um salário.`;
   return `A empresa tem até ${dataLonga(r.prazo)} para pagar: ${RESCISAO.prazoPagamentoDias} dias corridos depois do fim do contrato.`;
 }
@@ -363,6 +382,7 @@ function desenharRescisao(r, { mudouTipo }) {
   $('[data-bloco="seguro"]').toggleAttribute('data-apagado', !(s.parcelas > 0));
 
   desenharAvisos(r);
+  desenharSimulacao();
   desenharVerbas([...r.verbas.map((v) => ({ ...v, sinal: '+' })), ...r.descontos.map((d) => ({ ...d, sinal: '−' }))], r.liquido);
 
   $('#barra-resumo').textContent = r.liquido > 0 ? `Cai na conta: ${real(r.liquido)} · até ${dataCurta(r.prazo)}` : `Cai na conta: ${real(0)}`;
@@ -380,7 +400,7 @@ function desenharRescisao(r, { mudouTipo }) {
 
 const TEXTO_AVISO = {
   art480: (a) => `Quem encerra antes o contrato de experiência pode ter que pagar o prejuízo que causou à empresa, até ${real(a.valor)} (metade do que ganharia até o fim, CLT, art. 480). Só se a empresa provar o prejuízo; a conta não desconta.`,
-  negativo: () => 'O desconto do aviso não pode passar do que você tem a receber: a empresa não pode cobrar a diferença na rescisão.',
+  negativo: (a) => `Os descontos passam do que você tem a receber em ${real(a.valor)}. Na rescisão, a empresa não pode cobrar essa diferença.`,
   'abaixo-minimo': () => 'O salário ficou abaixo do mínimo de 2026 (R$ 1.621). Confira se digitou o número inteiro, como 2.500 ou 2500.',
 };
 function desenharAvisos(r) {
@@ -420,40 +440,50 @@ function desenharVerbas(itens, total) {
   $('#verbas-total').textContent = realC(total);
 }
 
-// ---- "E se?": tipos de saída lado a lado -------------------------------------------------------------
+// ---- "E se?": tipos de saída lado a lado
 const EXPERIENCIA = ['fim-contrato', 'antecipada-empresa', 'antecipada-empregado'];
 function desenharComparacao(r, { entrar }) {
   const e = lerEntradasRescisao();
   const tipos = EXPERIENCIA.includes(r.tipo) ? EXPERIENCIA : ['pedido', 'acordo', 'sem-justa-causa'];
-  const itens = compararSaidas(e, tipos).filter((x) => !x.erro).sort((a, b) => b.naMao - a.naMao);
+  const itens = compararSaidas(e, tipos).filter((x) => !x.erro).sort((a, b) => b.novo - a.novo);
   if (!itens.length) return;
   const lista = $('#comparar-lista');
-  const maior = Math.max(...itens.map((x) => x.naMao), 1);
+  const maior = Math.max(...itens.map((x) => x.novo), 1);
+  $('#comparar-nota').textContent = EXPERIENCIA.includes(r.tipo)
+    ? 'Quem encerra antes, a empresa ou você, muda a conta. Se o contrato tem cláusula de aviso prévio, as regras mudam: confira o contrato.'
+    : 'Ser mandado embora e fazer acordo dependem da empresa. A conta não é conselho para pedir demissão ou não: pese também o emprego novo, a saúde e o tempo até achar outro trabalho.';
 
   // FLIP: guarda onde cada cartão estava, reordena e anima do lugar antigo até o novo.
   const antes = new Map($$('.saida', lista).map((el) => [el.dataset.tipo, el.getBoundingClientRect()]));
   const atual = r.tipo;
-  const naMaoAtual = totalNaMao(r);
+  const novoAtual = dinheiroNovo(r);
 
-  const cartoes = itens.map(({ tipo, r: rr, naMao }) => {
+  const cartoes = itens.map(({ tipo, r: rr, novo }) => {
     let li = $(`.saida[data-tipo="${tipo}"]`, lista);
     if (!li) li = criarCartao(tipo);
     const info = TIPOS[tipo];
     $('.saida-nome', li).textContent = info.curto;
     $('.saida-como', li).textContent = tipo === 'pedido' ? 'Pedido de demissão, cumprindo o aviso' : info.aviso ? `${info.nome}, com aviso indenizado` : info.nome;
-    $('.saida-valor', li).textContent = real(naMao);
+    $('.saida-valor', li).textContent = real(novo);
     $('[data-parte="conta"] dd', li).textContent = real(rr.liquido);
-    $('[data-parte="fgts"] dd', li).textContent = rr.fgts.taxaSaque === 0 ? 'não saca' : real(rr.fgts.saque);
+    $('[data-parte="multa"] dd', li).textContent = rr.fgts.multa > 0 ? real(rr.fgts.multa) : 'não tem';
     $('[data-parte="seguro"] dd', li).textContent = rr.seguro.parcelas > 0 ? `${rr.seguro.parcelas} × ${real(rr.seguro.parcela)}` : 'não tem';
-    const dif = naMao - naMaoAtual;
+    const fgts = rr.fgts;
+    $('.saida-fgts', li).textContent = fgts.taxaSaque === 0 || fgts.presoAniversario
+      ? `O saldo do FGTS (${real(fgts.baseMulta)}) continua seu, guardado na conta do FGTS.`
+      : `E libera o saque do FGTS que já é seu: ${real(fgts.saque - fgts.multa)}.`;
+    const dif = novo - novoAtual;
     const eh = tipo === atual;
     li.toggleAttribute('data-atual', eh);
-    $('.saida-selo', li).hidden = !eh;
+    const selo = $('.saida-selo', li);
+    selo.hidden = !eh;
+    selo.textContent = tipoDaPessoa ? 'Na tela' : 'O seu caso';
+    const ref = tipoDaPessoa ? 'a conta na tela' : 'o seu caso';
     const comparacao = $('.saida-dif', li);
-    comparacao.textContent = eh ? 'É a saída que você escolheu.' : Math.abs(dif) < 1 ? 'O mesmo que a sua escolha.' : `${real(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que a sua escolha.`;
+    comparacao.textContent = eh ? (tipoDaPessoa ? 'É a simulação que está na tela.' : 'É o seu caso, com os dados de cima.') : Math.abs(dif) < 1 ? `O mesmo que ${ref}.` : `${real(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que ${ref}.`;
     comparacao.toggleAttribute('data-mais', !eh && dif >= 1);
     $('.saida-ver', li).hidden = eh;
-    crescer($('.saida-barra-cheia', li), naMao / maior);
+    crescer($('.saida-barra-cheia', li), novo / maior);
     return li;
   });
   lista.replaceChildren(...cartoes);
@@ -486,32 +516,68 @@ function criarCartao(tipo) {
   li.dataset.tipo = tipo;
   const id = `saida-${tipo}`;
   li.innerHTML = `
-    <p class="saida-topo"><span class="saida-nome" id="${id}"></span> <span class="selo saida-selo" hidden>Sua escolha</span></p>
+    <p class="saida-topo"><span class="saida-nome" id="${id}"></span> <span class="selo saida-selo" hidden>O seu caso</span></p>
     <p class="saida-como"></p>
-    <p class="saida-valor-linha"><span class="so-leitor">Dinheiro na mão: </span><strong class="saida-valor"></strong></p>
+    <p class="saida-valor-linha"><span class="saida-rotulo">Dinheiro novo</span> <strong class="saida-valor"></strong></p>
     <div class="saida-barra" aria-hidden="true"><div class="saida-barra-cheia"></div></div>
     <dl class="saida-partes">
       <div data-parte="conta"><dt>Na conta</dt><dd></dd></div>
-      <div data-parte="fgts"><dt>FGTS</dt><dd></dd></div>
+      <div data-parte="multa"><dt>Multa do FGTS</dt><dd></dd></div>
       <div data-parte="seguro"><dt>Seguro</dt><dd></dd></div>
     </dl>
+    <p class="saida-fgts"></p>
     <p class="saida-dif"></p>
     <button type="button" class="botao botao-secundario botao-pequeno saida-ver" aria-describedby="${id}">Ver esta conta</button>`;
-  $('.saida-ver', li).addEventListener('click', () => {
-    marcar('tipo', tipo);
-    montarAviso();
-    if (tipo !== 'pedido' && TIPOS[tipo].aviso) marcar('aviso', 'indenizado');
-    if (tipo === 'pedido') marcar('aviso', 'trabalhado');
-    atualizar({ mudouTipo: true });
-    const alvo = matchMedia('(min-width: 900px)').matches ? $(`input[name="tipo"][value="${tipo}"]`) : raizResultado;
-    alvo.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'center' });
-    if (alvo === raizResultado) raizResultado.focus({ preventScroll: true });
-  });
+  $('.saida-ver', li).addEventListener('click', () => simular(tipo));
   return li;
 }
 raizResultado.tabIndex = -1;
 
-// ---- Só o 13º ------------------------------------------------------------------------------------------
+// "Ver esta conta": mostra a conta de outro tipo de saída, com uma faixa que diz que é simulação e
+// leva de volta ao caso da pessoa.
+let tipoDaPessoa = null;
+let avisoDaPessoa = null;
+function simular(tipo) {
+  if (!tipoDaPessoa) {
+    tipoDaPessoa = escolhido('tipo');
+    avisoDaPessoa = escolhido('aviso');
+  }
+  trocarTipo(tipo, tipo === 'pedido' ? 'trabalhado' : 'indenizado');
+  irParaResultado();
+}
+function trocarTipo(tipo, aviso) {
+  marcar('tipo', tipo);
+  montarAviso();
+  if (aviso) marcar('aviso', aviso);
+  atualizar({ mudouTipo: true });
+}
+function irParaResultado() {
+  const comportamento = semMovimento() ? 'auto' : 'smooth';
+  if (matchMedia('(min-width: 900px)').matches) {
+    $('.area-saida').scrollTo({ top: 0, behavior: comportamento });
+    if (raizResultado.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: comportamento });
+  } else raizResultado.scrollIntoView({ behavior: comportamento, block: 'start' });
+  raizResultado.focus({ preventScroll: true });
+}
+function desenharSimulacao() {
+  const faixa = $('#simulacao');
+  const tipo = escolhido('tipo');
+  if (!tipoDaPessoa || tipoDaPessoa === tipo) {
+    tipoDaPessoa = null;
+    faixa.hidden = true;
+    return;
+  }
+  $('#simulacao-texto').textContent = `Simulação: ${TIPOS[tipo].nome.toLowerCase()}. O seu caso é ${TIPOS[tipoDaPessoa].nome.toLowerCase()}.`;
+  faixa.hidden = false;
+}
+$('#simulacao-voltar').addEventListener('click', () => {
+  const tipo = tipoDaPessoa;
+  tipoDaPessoa = null;
+  trocarTipo(tipo, avisoDaPessoa);
+  irParaResultado();
+});
+
+// ---- Só o 13º
 function atualizarDecimo() {
   const salario = dinheiro.salario13.valor;
   const desde = escolhido('desde');
@@ -552,13 +618,13 @@ function atualizarDecimo() {
     { nome: 'Imposto de renda sobre o 13º', explica: explicaIr, valor: r.ir, sinal: '−' },
   ], r.liquido);
   $('#avisos').replaceChildren();
-  $('#barra-resumo').textContent = `13º: ${real(r.liquido)} · 2ª parcela ${real(r.segunda)}`;
+  $('#barra-resumo').textContent = `2ª parcela: ${real(r.segunda)} · 13º todo: ${real(r.liquido)}`;
   barraAcao.hidden = false;
   if (novo) encaixar($('.so-com-resultado', raizResultado));
   anunciar(`Seu 13º, já com os descontos: ${real(r.liquido)}. ${frase}`);
 }
 
-// ---- Estado no link ------------------------------------------------------------------------------------
+// ---- Estado no link
 function salvarEstado() {
   if (montando) return;
   const decimo = modoAtual() === 'decimo';
@@ -630,7 +696,7 @@ aoMudarEstado((s) => {
   trocarModo();
 }, TIPOS_ESTADO);
 
-// ---- Ações ------------------------------------------------------------------------------------------------
+// ---- Ações
 for (const botao of $$('[data-acao="compartilhar"]')) {
   ligarCompartilhar(botao, {
     titulo: 'Quanto vou receber se sair do emprego?',

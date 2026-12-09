@@ -1,24 +1,9 @@
 /**
- * conta.js: as contas da calculadora de rescisão e 13º. Funções puras (sem DOM), testadas em
- * tests/rescisao.test.mjs. Números oficiais em /js/fiscal-2026.js; INSS e IR em /js/impostos.js.
- *
- *   import { calcularRescisao, calcularDecimo, compararSaidas, TIPOS } from './conta.js';
- *
- *   calcularRescisao({ tipo: 'sem-justa-causa', salario: 3000, admissao: '2023-03-01',
- *                      saida: '2026-12-09', aviso: 'indenizado' })
- *   // { liquido, verbas: [...], prazo, fgts: {...}, seguro: {...}, ... }
- *   calcularDecimo({ salario: 3000, admissao: '2020-01-01', ano: 2026 })
- *   // { bruto, primeira, segunda, inss, ir, liquido, avos }
- *
- * Datas entram como texto 'aaaa-mm-dd' e viram dias desde 1970 (UTC), para não ter fuso no meio.
- * A data de saída é o último dia de trabalho. Valores em real, arredondados para centavos.
- *
- * Como cada verba é tributada (Receita Federal e Lei 8.212/1991, art. 28, §9º):
- *   - saldo de salário: INSS e IR do mês (tabela mensal com a redução de 2026);
- *   - 13º: INSS e IR à parte (tributação exclusiva na fonte), também com a redução de 2026
- *     (Lei 9.250/1995, art. 3º-A, §3º, incluído pela Lei 15.270/2025);
- *   - aviso prévio indenizado, férias indenizadas + 1/3 e indenização do art. 479: sem INSS e sem IR
- *     (verbas indenizatórias; STJ, Súmula 386, para as férias).
+ * conta.js: as contas da rescisão e do 13º, sem DOM (tests/rescisao.test.mjs). Datas 'aaaa-mm-dd'
+ * viram dias desde 1970 (UTC); a saída é o último dia de trabalho; valores em centavos arredondados.
+ * Tributação (Receita Federal; Lei 8.212/1991, art. 28, §9º): saldo de salário com INSS e IR do mês;
+ * 13º com INSS e IR à parte, com a redução de 2026 (Lei 9.250/1995, art. 3º-A, §3º); aviso
+ * indenizado, férias indenizadas + 1/3 e art. 479 sem INSS e sem IR (STJ, Súmula 386).
  */
 
 import { RESCISAO, SEGURO_DESEMPREGO, FGTS, SALARIO_MINIMO } from '../js/fiscal-2026.js';
@@ -36,7 +21,7 @@ export const TIPOS = Object.freeze({
   'antecipada-empregado': { nome: 'Você encerrou o contrato de experiência antes', curto: 'Você encerrou antes', aviso: false, decimo: true, feriasProp: true, multa: 0, saque: 0, seguro: false, art480: true },
 });
 
-// ---- Datas ----------------------------------------------------------------------------------------
+// ---- Datas
 const DIA = 86400000;
 
 /** 'aaaa-mm-dd' → dias desde 01/01/1970 (ou null se inválida). */
@@ -132,7 +117,7 @@ export function mesesTrabalhados(admissao, ultimo) {
   return meses;
 }
 
-// ---- Seguro-desemprego -------------------------------------------------------------------------------
+// ---- Seguro-desemprego
 
 /** Valor de cada parcela pela média dos últimos salários (tabela de 2026). */
 export function parcelaSeguro(media) {
@@ -157,7 +142,7 @@ export function parcelasSeguro(meses, vez = 1) {
   return { parcelas, minimo: regra.minimo };
 }
 
-// ---- 13º sozinho ---------------------------------------------------------------------------------------
+// ---- 13º sozinho
 
 /**
  * 13º do ano. 1ª parcela (até 30/11): metade, sem desconto. 2ª (até 20/12): o resto, com INSS e IR
@@ -183,7 +168,7 @@ export function calcularDecimo({ salario, variaveis = 0, admissao = null, ano = 
   };
 }
 
-// ---- Rescisão ------------------------------------------------------------------------------------------
+// ---- Rescisão
 
 /**
  * Rescisão. p: { tipo (chave de TIPOS), salario, variaveis (média mensal), admissao, saida (último dia
@@ -267,14 +252,14 @@ export function calcularRescisao(p) {
     avos = avosAno + avosProximo;
     valor13 = (remuneracao * avos) / 12;
     const avosAviso = avos - avos13(inicioAno, saida, anoSaida);
-    const fracao = avosProximo > 0 ? `${avosAno}/12 de ${anoSaida} e ${avosProximo}/12 de ${anoSaida + 1}` : `${avos}/12`;
-    const explica = `${fracao}: cada mês com 15 dias ou mais de trabalho${avosAviso > 0 ? `, ${avosAviso === 1 ? 'um deles' : `${avosAviso} deles`} pelo tempo do aviso` : ''}.`;
+    const meses = avosProximo > 0 ? `${avos} meses (${avosAno} de ${anoSaida} e ${avosProximo} de ${anoSaida + 1})` : `${avos} ${avos === 1 ? 'mês' : 'meses'}`;
+    const doAviso = avosAviso > 0 ? ` O aviso indenizado conta como tempo de trabalho: ${avosAviso === 1 ? '1 desses meses entra' : `${avosAviso} desses meses entram`} por causa dele.` : '';
+    const explica = `1/12 do salário por mês com 15 dias ou mais de trabalho: ${meses}.${doAviso}`;
     if (avos > 0) somar({ id: 'decimo', nome: '13º salário proporcional', explica, valor: valor13, tributo: 'decimo' });
-    if (p.recebeuPrimeira13) {
-      const avosNov = avos13(inicioAno, Math.min(projecao, dataDe(anoSaida, 11, 30)), anoSaida);
-      adiantamento13 = arredondar(Math.min(valor13, (remuneracao * avosNov) / 12 / 2));
-    }
   }
+  // 1ª parcela do 13º já paga (até 30/11): metade do 13º do ano (Lei 4.749/1965, art. 2º). Sai da
+  // rescisão; na justa causa, que perde o 13º, sai inteira das outras verbas.
+  if (p.recebeuPrimeira13) adiantamento13 = arredondar((remuneracao * avos13(inicioAno, dataDe(anoSaida, 12, 31), anoSaida)) / 12 / 2);
 
   // 4. Férias vencidas (+1/3), em dobro se passaram do prazo de concessão (CLT, art. 137)
   const anos = anosCompletos(admissao, saida);
@@ -315,7 +300,7 @@ export function calcularRescisao(p) {
   descontar({ id: 'ir', nome: 'Imposto de renda sobre o salário', explica: 'Tabela do mês, com a redução de 2026.', valor: irSaldo });
   descontar({ id: 'inss13', nome: 'INSS sobre o 13º', explica: 'Calculado à parte, só sobre o 13º.', valor: inss13 });
   descontar({ id: 'ir13', nome: 'Imposto de renda sobre o 13º', explica: 'Calculado à parte do salário (tributação exclusiva), com a redução de 2026.', valor: ir13 });
-  descontar({ id: 'adiantamento', nome: '1ª parcela do 13º, já paga', explica: 'Você já recebeu essa parte; ela sai do 13º.', valor: adiantamento13 });
+  descontar({ id: 'adiantamento', nome: '1ª parcela do 13º, já paga', explica: tipo.decimo ? 'Metade do 13º do ano, que você já recebeu até 30/11; ela sai do 13º.' : 'Metade do 13º do ano, paga até 30/11. Na justa causa o 13º se perde, então a empresa desconta o que adiantou.', valor: adiantamento13 });
   if (aviso === 'nao-cumprido') {
     descontar({ id: 'aviso-desconto', nome: 'Aviso prévio não cumprido', explica: 'Quem pede demissão e não cumpre os 30 dias pode ter um salário descontado (CLT, art. 487, §2º).', valor: remuneracao });
   }
@@ -377,9 +362,12 @@ export function estimarFgts(admissao, saida, remuneracao) {
   return arredondar(FGTS * remuneracao * (meses + avos / 12));
 }
 
-/** "Dinheiro na mão": o que cai na conta, mais o FGTS que dá para sacar, mais o seguro estimado. */
-export function totalNaMao(r) {
-  return arredondar(r.liquido + r.fgts.saque + r.seguro.total);
+/**
+ * Dinheiro novo da saída: o que cai na conta, a multa do FGTS e o seguro-desemprego. O saldo do FGTS
+ * fica de fora: ele já é seu, e só muda quando dá para sacar.
+ */
+export function dinheiroNovo(r) {
+  return arredondar(r.liquido + r.fgts.multa + r.seguro.total);
 }
 
 /**
@@ -390,6 +378,6 @@ export function compararSaidas(p, tipos = ['pedido', 'acordo', 'sem-justa-causa'
   return tipos.map((tipo) => {
     const aviso = tipo === 'pedido' ? 'trabalhado' : 'indenizado';
     const r = calcularRescisao({ ...p, tipo, aviso });
-    return r.erro ? { tipo, erro: r.erro } : { tipo, aviso, r, naMao: totalNaMao(r) };
+    return r.erro ? { tipo, erro: r.erro } : { tipo, aviso, r, novo: dinheiroNovo(r) };
   });
 }
