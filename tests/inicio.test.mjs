@@ -115,7 +115,7 @@ test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD',
   }
   for (const f of [...SIMPLES.anexos.III, ...SIMPLES.anexos.V].filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `Simples ${f.deduzir}`);
   assert.ok(texto.includes(CONFERIDO_EM_TEXTO));
-  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/', '/salario-liquido/']) assert.ok(html.includes(`href="${link}"`), link);
+  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/', '/salario-liquido/', '/rescisao/']) assert.ok(html.includes(`href="${link}"`), link);
   const [ld] = jsonLd(html);
   const tipos = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(tipos, ['Article', 'BreadcrumbList', 'FAQPage']);
@@ -143,6 +143,7 @@ test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e
     assert.doesNotMatch(veja, new RegExp(`href="/${nome}/"`), `${nome}: Veja também não aponta para si`);
     assert.match(veja, /href="\/tabelas-2026\/"/);
     assert.match(veja, /href="\/salario-liquido\/"/);
+    assert.match(veja, /href="\/rescisao\/"/);
   }
 });
 
@@ -159,4 +160,20 @@ test('tabelas 2026: cada exemplo do IR bate com a conta de js/impostos.js', asyn
     const achado = [...celulas.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
     assert.deepEqual(achado, esperado, `exemplo de ${s}`);
   }
+});
+
+test('tabelas 2026: seguro-desemprego e rescisão vêm de js/fiscal-2026.js', async () => {
+  const { SEGURO_DESEMPREGO: sd, RESCISAO: r } = await import('../js/fiscal-2026.js');
+  const texto = semTags(ler('tabelas-2026/index.html')).replace(/ ([,.;:])/g, '$1');
+  for (const v of [sd.faixa1Ate, sd.faixa1Ate + 0.01, sd.faixa2Ate, sd.faixa2Base, sd.teto, sd.piso]) {
+    assert.ok(texto.includes(formatarReal(v)), `seguro-desemprego ${v}`);
+  }
+  assert.ok(texto.includes(`Média × ${String(sd.faixa1Fator).replace('.', ',')}`));
+  assert.ok(texto.includes(`${sd.faixa2Fator * 100}% do que passar`));
+  assert.ok(texto.includes(`do ${sd.pedirDoDia}º ao ${sd.pedirAteDia}º dia`));
+  assert.ok(texto.includes(`multa de ${r.multaFgts * 100}%`));
+  assert.ok(texto.includes(`multa é de ${r.multaFgtsAcordo * 100}%`) && texto.includes(`até ${r.saqueFgtsAcordo * 100}% do saldo`));
+  assert.ok(texto.includes(`${r.avisoBaseDias} dias, mais ${r.avisoPorAno} por ano`) && texto.includes(`até ${r.avisoMaximoDias} dias`));
+  assert.ok(texto.includes(`tem ${r.prazoPagamentoDias} dias`));
+  assert.ok(texto.includes(`até ${r.primeiraParcela13.dia} de novembro`) && texto.includes(`até ${r.segundaParcela13.dia} de dezembro`));
 });

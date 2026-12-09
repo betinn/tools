@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tabelas 2026: INSS, IR, salário mínimo, MEI e FGTS</title>
-  <meta name="description" content="Tabela do INSS 2026, tabela do imposto de renda com a isenção até R$ 5.000, salário mínimo de R$ 1.621,00, teto do INSS, DAS e limite do MEI e FGTS. Com a fonte oficial de cada número.">
+  <meta name="description" content="Tabelas 2026 com fonte: INSS, imposto de renda com isenção até R$ 5.000, salário mínimo, MEI, FGTS, seguro-desemprego e prazos da rescisão.">
   <link rel="canonical" href="https://tools.rascunhos.app/tabelas-2026/">
   <meta name="theme-color" content="#0c0e11">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -113,6 +113,14 @@
               "@type": "Answer",
               "text": "R$ 81.000,00 no ano. Quem abriu o MEI em 2026 tem R$ 6.750,00 por mês, contando do mês da abertura até dezembro."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "Qual é o valor máximo do seguro-desemprego em 2026?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "R$ 2.518,65 por parcela, para quem teve média salarial acima de R$ 3.703,99 nos 3 últimos meses. Nenhuma parcela é menor que o salário mínimo, R$ 1.621,00. São de 3 a 5 parcelas."
+            }
           }
         ]
       }
@@ -148,6 +156,9 @@
       <div><dt><a href="#mei">DAS do MEI por mês</a></dt><dd>R$ 82,05 a R$ 87,05</dd></div>
       <div><dt><a href="#mei">Limite do MEI no ano</a></dt><dd>R$ 81.000,00</dd></div>
       <div><dt><a href="#fgts">FGTS</a></dt><dd>8% do salário</dd></div>
+      <div><dt><a href="#seguro-desemprego">Teto do seguro-desemprego</a></dt><dd>R$ 2.518,65</dd></div>
+      <div><dt><a href="#rescisao">Multa do FGTS na demissão</a></dt><dd>40%</dd></div>
+      <div><dt><a href="#rescisao">Aviso prévio</a></dt><dd>30 a 90 dias</dd></div>
     </dl>
 
     <div class="tabelas-grade">
@@ -256,8 +267,62 @@
         <h2 id="fgts-titulo">FGTS</h2>
         <p class="tabela-destaque">8% <span>do salário, todo mês</span></p>
         <p>Depositado pela empresa, sem desconto no salário, também sobre as férias e o 13º. Num salário de R$ 5.000,00, são R$ 400,00 por mês.</p>
-        <p class="tabela-fonte">Fonte: Lei 8.036/1990, art. 15 (Planalto). Consultado em 08/12/2026.</p>
-        <a class="botao botao-secundario" href="/clt-x-pj/">Ver o FGTS na conta CLT x PJ</a>
+        <ul class="tabela-notas">
+          <li>Na demissão sem justa causa, a empresa paga multa de <strong>40%</strong> sobre o FGTS do contrato, e você saca o saldo.</li>
+          <li>No acordo (art. 484-A), a multa é de <strong>20%</strong> e o saque, de até <strong>80%</strong> do saldo.</li>
+        </ul>
+        <p class="tabela-fonte">Fontes: Lei 8.036/1990, art. 15 e art. 18, §1º, e CLT, art. 484-A (Planalto). Consultados em 08/12/2026 e 09/12/2026.</p>
+        <div class="breve-acoes">
+          <a class="botao ferramenta-rescisao" href="/rescisao/">Calcular a rescisão com o FGTS</a>
+          <a class="botao botao-secundario" href="/clt-x-pj/">Ver o FGTS na conta CLT x PJ</a>
+        </div>
+      </section>
+
+      <section class="tabela-bloco ferramenta-rescisao" id="seguro-desemprego" aria-labelledby="seguro-titulo">
+        <h2 id="seguro-titulo">Seguro-desemprego 2026</h2>
+        <p>O valor de cada parcela sai da média dos salários dos 3 últimos meses antes da demissão sem justa causa. Nenhuma parcela é menor que o salário mínimo.</p>
+        <div class="tabela-caixa">
+          <table>
+            <caption class="so-leitor">Valor da parcela do seguro-desemprego em 2026</caption>
+            <thead><tr><th scope="col">Média dos 3 últimos salários</th><th scope="col">Valor da parcela</th></tr></thead>
+            <tbody>
+              <tr><td data-rotulo="Média dos salários">Até R$ 2.222,17</td><td class="frase" data-rotulo="Parcela">Média × 0,8 (no mínimo R$ 1.621,00)</td></tr>
+              <tr><td data-rotulo="Média dos salários">De R$ 2.222,18 a R$ 3.703,99</td><td class="frase" data-rotulo="Parcela">R$ 1.777,74 + 50% do que passar de R$ 2.222,17</td></tr>
+              <tr><td data-rotulo="Média dos salários">Acima de R$ 3.703,99</td><td class="frase" data-rotulo="Parcela">R$ 2.518,65 (teto)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="tabela-notas">
+          <li>Teto da parcela: <strong>R$ 2.518,65</strong>. Piso: o salário mínimo, <strong>R$ 1.621,00</strong>.</li>
+          <li>De 3 a 5 parcelas, pelos meses de carteira nos últimos 36. Na 1ª vez, precisa de 12 meses nos últimos 18; na 2ª, de 9 nos últimos 12; da 3ª em diante, de 6 meses seguidos antes da demissão.</li>
+          <li>Peça do 7º ao 120º dia depois da demissão. Quem pede demissão, sai por justa causa ou faz acordo não tem direito.</li>
+        </ul>
+        <p class="tabela-fonte">Fontes: Ministério do Trabalho e Emprego, reajuste de 12/01/2026 (faixas corrigidas pelo INPC de 2025); Lei 7.998/1990, arts. 3º a 5º (Planalto). Consultados em 09/12/2026.</p>
+        <a class="botao ferramenta-rescisao" href="/rescisao/">Calcular a rescisão e o seguro-desemprego</a>
+      </section>
+
+      <section class="tabela-bloco ferramenta-rescisao" id="rescisao" aria-labelledby="rescisao-titulo">
+        <h2 id="rescisao-titulo">Rescisão e 13º: prazos e regras</h2>
+        <div class="tabela-caixa">
+          <table>
+            <caption class="so-leitor">O que cada jeito de sair do emprego garante</caption>
+            <thead><tr><th scope="col">Jeito de sair</th><th scope="col">Multa do FGTS</th><th scope="col">Seguro</th></tr></thead>
+            <tbody>
+              <tr><td data-rotulo="Jeito de sair">Demissão sem justa causa</td><td data-rotulo="Multa do FGTS">40%</td><td data-rotulo="Seguro">Sim</td></tr>
+              <tr><td data-rotulo="Jeito de sair">Acordo (art. 484-A)</td><td data-rotulo="Multa do FGTS">20%</td><td data-rotulo="Seguro">Não</td></tr>
+              <tr><td data-rotulo="Jeito de sair">Pedido de demissão</td><td data-rotulo="Multa do FGTS">—</td><td data-rotulo="Seguro">Não</td></tr>
+              <tr><td data-rotulo="Jeito de sair">Justa causa</td><td data-rotulo="Multa do FGTS">—</td><td data-rotulo="Seguro">Não</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="tabela-notas">
+          <li>Aviso prévio: <strong>30 dias</strong>, mais 3 por ano completo na empresa, até <strong>90 dias</strong>.</li>
+          <li>A empresa tem <strong>10 dias</strong> depois do fim do contrato para pagar a rescisão; atrasou, deve multa de um salário.</li>
+          <li>13º salário: 1ª parcela até <strong>30 de novembro</strong> e 2ª até <strong>20 de dezembro</strong>. Mês com 15 dias ou mais de trabalho conta inteiro.</li>
+          <li>Férias vencidas e proporcionais saem na rescisão com mais 1/3 (menos na justa causa, que perde as proporcionais).</li>
+        </ul>
+        <p class="tabela-fonte">Fontes: CLT, arts. 477, 484-A e 487; Lei 12.506/2011; Lei 4.090/1962; Lei 4.749/1965 (Planalto). Consultados em 09/12/2026.</p>
+        <a class="botao ferramenta-rescisao" href="/rescisao/">Calcular quanto vou receber se sair</a>
       </section>
 
       <section class="tabela-bloco ferramenta-preco-de-freela" id="simples-nacional" aria-labelledby="simples-titulo">
@@ -319,6 +384,10 @@
           <summary>Qual é o limite do MEI em 2026?</summary>
           <p>R$ 81.000,00 no ano. Quem abriu o MEI em 2026 tem R$ 6.750,00 por mês, contando do mês da abertura até dezembro.</p>
         </details>
+        <details>
+          <summary>Qual é o valor máximo do seguro-desemprego em 2026?</summary>
+          <p>R$ 2.518,65 por parcela, para quem teve média salarial acima de R$ 3.703,99 nos 3 últimos meses. Nenhuma parcela é menor que o salário mínimo, R$ 1.621,00. São de 3 a 5 parcelas.</p>
+        </details>
       </div>
     </section>
   </main>
@@ -327,6 +396,7 @@
   <aside class="moldura veja" aria-labelledby="veja-titulo">
     <h2 class="veja-titulo" id="veja-titulo">Calcule com estes números</h2>
     <ul class="veja-lista">
+      <li class="ferramenta-rescisao"><a class="veja-cartao" href="/rescisao/"><strong>Quanto vou receber se sair do emprego?</strong> <span>A rescisão de cada jeito de sair, com FGTS, 13º e seguro-desemprego.</span></a></li>
       <li class="ferramenta-salario-liquido"><a class="veja-cartao" href="/salario-liquido/"><strong>Quanto cai na minha conta?</strong> <span>O salário líquido do mês, com o INSS e o IR de 2026.</span></a></li>
       <li class="ferramenta-clt-x-pj"><a class="veja-cartao" href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong> <span>Compare a proposta PJ com a carteira e veja quanto pedir.</span></a></li>
       <li class="ferramenta-mei"><a class="veja-cartao" href="/mei/"><strong>Quanto custa ser MEI?</strong> <span>O DAS de 2026, o limite do ano e o que acontece se passar.</span></a></li>

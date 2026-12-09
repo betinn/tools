@@ -176,11 +176,15 @@ td:not(:first-child),
 .tabela-exemplos td {
   white-space: nowrap;
 }
+td.frase {
+  white-space: normal;
+}
 
 /* Letra grande ou zoom de 150% a 200%: cada linha vira um cartão com o nome da coluna. */
 @media (max-width: 19em) {
+  /* clip, não visible: o cabeçalho escondido (thead) não alarga a página. */
   .tabela-caixa {
-    overflow-x: visible;
+    overflow-x: clip;
   }
   thead {
     position: absolute;
