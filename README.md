@@ -104,8 +104,13 @@ sitemap.xml, robots.txt, favicon.ico
      antes de o JS chegar (internet lenta), o que ela digitou vale: os `definir()` da montagem da página
      não apagam o texto, e o campo chama `aoMudar` logo depois. Para isso funcionar, ligue os campos e
      monte o estado do link no mesmo passo síncrono do módulo (sem `await` no meio).
-   - `estado-url.js`: `lerEstado`, `escreverEstado`. O estado vai no fragmento (`#salario=5000`), com
-     `history.replaceState`. Nunca na query string.
+   - `estado-url.js`: `lerEstado`, `escreverEstado`, `aoMudarEstado`. O estado vai no fragmento
+     (`#salario=5000`), com `history.replaceState`. Nunca na query string. Só fragmento com "=" é estado:
+     links de âncora da página (`#resultado`, `#conteudo`, "Pular para…", "ver a conta") rolam até o
+     alvo e põem o foco nele sem trocar o endereço, então o link continua com os números, o
+     Compartilhar leva a conta e nada zera. Se o `#` virar uma âncora mesmo assim (digitada no
+     endereço), os números voltam sozinhos e o `aoMudarEstado` não é chamado. A ferramenta não precisa
+     fazer nada para isso; um clique que ela já trata com `preventDefault()` fica como está.
    - `compartilhar.js`: `ligarCompartilhar(botao, { titulo, texto, url })`. `texto` é uma frase curta com
      o resultado, texto ou função (`() => 'O PJ rende R$ 7.738 a mais por ano nesta conta. Veja:'`), sem
      o link. Vai para a conversa a frase e, na linha de baixo, o link: na folha do Web Share (celular) e

@@ -200,6 +200,11 @@ textarea {
 .pular:focus {
   top: var(--e-3);
 }
+/* Alvo de âncora que recebeu o foco só para o "Pular para…" (js/estado-url.js): um bloco inteiro
+   (o <main>, o resultado) não ganha contorno; o foco serve ao teclado e ao leitor de tela. */
+[data-foco-ancora]:focus {
+  outline: none;
+}
 
 /* ---- Moldura: topo, conteúdo e rodapé, com a mesma margem dos dois lados ------------------- */
 /*
