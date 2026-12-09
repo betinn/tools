@@ -450,8 +450,6 @@
 @media (hover: hover) and (pointer: fine) {
   .so-toque { display: none; }
 }
-/* No computador largo, a página usa a largura toda, sem sobra à direita do cabeçalho e do conteúdo. */
-.ferramenta-clt-x-pj { --largura-max: 1680px; }
 .topo-link { white-space: nowrap; }
 
 /* O trilho isola as camadas das barras: o z-index delas não pode passar por cima da barra presa. */
@@ -462,7 +460,7 @@
 .oque summary {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   color: var(--cor);
   font-weight: 600;
   cursor: pointer;

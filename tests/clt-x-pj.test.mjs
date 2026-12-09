@@ -231,3 +231,10 @@ test('proposta que cabe no MEI: a conta como MEI vai junto (CLT de R$ 3.000 x PJ
   assert.equal(compararCltPj({ clt: 6500, pj: 9000 }).comoMei, null);
   assert.equal(compararCltPj({ clt: 3000, pj: 3800, regime: 'mei' }).comoMei, null);
 });
+
+test('MEI: o DAS vai inteiro nas barras, com o INSS dentro (R$ 86,05 × 12)', () => {
+  const pj = contaPj({ valor: 3800, regime: 'mei' });
+  assert.equal(pj.das, 1032.6);
+  assert.equal(pj.partes.ir, 1032.6);
+  assert.equal(pj.partes.inss, 0);
+});
