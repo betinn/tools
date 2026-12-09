@@ -72,6 +72,7 @@
 /* ---- Lista de ferramentas ------------------------------------------------------------------ */
 .lista {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-3);
   margin: 0;
   padding: 0;
@@ -181,6 +182,350 @@ a.cartao:hover .cartao-seta {
 }
 .lista > li:nth-child(4) {
   animation-delay: 120ms;
+}
+.lista > li:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+/* ---- Página central (index.html, js/inicio.js) ------------------------------------------------ */
+/*
+ * Celular: título, o campo "Comece pelo seu salário", as situações e os cartões, numa coluna.
+ * Computador (≥ 900px): à esquerda o painel (título e campo), preso enquanto a página rola; à direita
+ * as situações e os cartões, em duas colunas a partir de 1200px. A prévia de cada cartão aparece ao
+ * lado do campo, sem rolar.
+ */
+.central {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-6);
+  padding-block: var(--e-6) 0;
+}
+.central > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .central {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--e-7);
+    padding-block: var(--e-7) 0;
+    align-items: start;
+  }
+  .central-painel {
+    position: sticky;
+    top: var(--e-6);
+  }
+}
+@media (min-width: 1200px) {
+  .central {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--e-8);
+  }
+  .central .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .central .cartao {
+    height: 100%;
+    align-content: start;
+  }
+}
+
+.central-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+  align-content: start;
+}
+.central-painel .inicio-sub {
+  max-width: 40ch;
+}
+.central-campo {
+  padding: var(--e-5);
+  border-radius: var(--raio-g);
+  background: var(--fundo-2);
+  box-shadow: var(--sombra-2);
+}
+.central-campo label {
+  font-size: var(--texto-g);
+}
+.central-campo .campo-caixa {
+  background: var(--fundo);
+}
+.central-campo .campo-caixa input {
+  font-size: 1.5rem;
+}
+/* Zoom de 150% a 200% ou letra grande: o campo usa a largura toda e o número volta ao tamanho comum. */
+@media (max-width: 19em) {
+  .central-campo {
+    padding: var(--e-3);
+  }
+  .central-campo .campo-caixa {
+    padding-inline: var(--e-3);
+  }
+  .central-campo .campo-caixa input {
+    font-size: var(--texto-g);
+  }
+}
+.inicio-promessas li {
+  min-width: 0;
+}
+/* Retorno visível do campo: quantas calculadoras responderam. */
+.central-status {
+  color: var(--ok);
+  font-weight: 600;
+}
+/* No celular, o atalho até as respostas, logo abaixo do campo; no computador elas já estão ao lado. */
+.central-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--toque);
+  justify-self: start;
+  font-weight: 600;
+}
+.central-ver::after {
+  content: "↓";
+}
+@media (min-width: 900px) {
+  .central-ver {
+    display: none;
+  }
+}
+
+.central-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+  align-content: start;
+}
+.situacoes-bloco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-3);
+}
+.situacoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.situacoes li {
+  min-width: 0;
+  max-width: 100%;
+}
+.situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--toque);
+  max-width: 100%;
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--raio-total);
+  background: var(--fundo-2);
+  box-shadow: inset 0 0 0 1px var(--fio-forte);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--dur-rapida) var(--curva-encaixe), background-color var(--dur-rapida) ease;
+}
+.situacao::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+.situacao:hover {
+  background: var(--fundo-3);
+  text-decoration: none;
+}
+.situacao:active {
+  transform: scale(0.97);
+}
+
+.lista-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3) var(--e-5);
+}
+.lista-cabeca .lista-titulo {
+  margin: 0;
+}
+.busca {
+  flex: 1 1 16rem;
+  max-width: 26rem;
+  min-width: 0;
+}
+.busca input {
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0 var(--e-4);
+  border: 0;
+  border-radius: var(--raio-total);
+  background: var(--fundo-2);
+  box-shadow: inset 0 0 0 1px var(--fio-forte);
+  outline: none;
+  transition: box-shadow var(--dur-rapida) ease;
+}
+.busca input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--texto-1);
+}
+.busca input::placeholder,
+.central-campo input::placeholder {
+  color: var(--texto-3);
+  opacity: 1;
+}
+.busca-vazia {
+  color: var(--texto-2);
+}
+.lista > li.fora {
+  display: none;
+}
+.lista > li {
+  min-width: 0;
+}
+/* A situação sob o mouse ou o foco acende o cartão dela. */
+.lista > li.acesa .cartao {
+  background: var(--fundo-3);
+  transform: translateY(-2px);
+}
+
+/* Prévia viva: a resposta de cada calculadora para o número digitado. */
+.cartao-previa {
+  grid-column: 2;
+  margin-top: var(--e-2);
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--fio);
+  color: var(--texto-2);
+}
+.previa-valor {
+  display: block;
+  margin-block: var(--e-1);
+  font-family: var(--fonte-numero);
+  font-size: var(--titulo-m);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor);
+}
+.cartao .cartao-seta {
+  align-self: center;
+}
+
+/* ---- Números de 2026 e perguntas frequentes ---------------------------------------------------- */
+.central-numeros,
+.central-perguntas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+  margin-top: var(--e-8);
+}
+.central-secao {
+  font-size: var(--titulo-m);
+  letter-spacing: -0.02em;
+}
+.numeros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-3);
+  margin: 0;
+}
+@media (min-width: 560px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.numeros > div {
+  display: grid;
+  gap: var(--e-1);
+  align-content: start;
+  padding: var(--e-4) var(--e-5);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+}
+.numeros dt {
+  color: var(--texto-2);
+}
+.numeros dd {
+  margin: 0;
+  font-family: var(--fonte-numero);
+  font-size: var(--texto-g);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.numeros small {
+  display: block;
+  font-family: var(--fonte);
+  font-size: var(--texto-p);
+  font-weight: 400;
+  color: var(--texto-3);
+}
+.numeros-link {
+  justify-self: start;
+}
+.numeros-fonte {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+  max-width: 72ch;
+}
+
+.perguntas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--e-7);
+}
+@media (min-width: 900px) {
+  .perguntas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.perguntas details {
+  border-top: 1px solid var(--fio);
+}
+.perguntas summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  min-height: var(--toque);
+  padding-block: var(--e-3);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.perguntas summary::-webkit-details-marker {
+  display: none;
+}
+.perguntas summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-media) var(--curva-encaixe);
+}
+.perguntas details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.perguntas details p {
+  padding-bottom: var(--e-4);
+  color: var(--texto-2);
+  max-width: 62ch;
+}
+.perguntas details[open] p {
+  animation: entrar var(--dur-media) var(--curva-saida) both;
 }
 
 /* ---- Como funciona (inicial) -------------------------------------------------------------- */

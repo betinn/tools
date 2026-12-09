@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/inicio.css">
   <script type="module" src="/js/rodape.js"></script>
+  <script type="module" src="/js/nao-encontrada.js"></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -27,22 +28,27 @@
       <div class="inicio-texto">
         <p class="breve-codigo">erro 404</p>
         <h1 class="inicio-titulo">Esta página não existe.</h1>
-        <p class="inicio-sub">O link pode estar quebrado ou incompleto. Abaixo estão todas as ferramentas do site.</p>
+        <p class="inicio-sub">O link pode estar quebrado ou incompleto. Abaixo estão todas as calculadoras do site, com os valores de 2026.</p>
         <div class="breve-acoes">
           <a class="botao" href="/">Ir para o início</a>
+          <a class="botao botao-secundario" href="/tabelas-2026/">Tabelas de 2026</a>
         </div>
       </div>
 
       <section aria-labelledby="lista-titulo">
         <h2 class="lista-titulo" id="lista-titulo">Escolha a sua dúvida</h2>
         <ul class="lista">
+<!-- ferramenta: clt-x-pj -->
           <li class="ferramenta-clt-x-pj">
             <a class="cartao" href="/clt-x-pj/">
               <h3 class="cartao-pergunta">Vale mais CLT ou PJ?</h3>
-              <p class="cartao-texto">Compare a proposta PJ com o salário de carteira: o que sobra no mês, com férias, 13º e FGTS na conta.</p>
+              <p class="cartao-texto">Compare a proposta PJ com o salário de carteira: quem rende mais no ano, com férias, 13º e FGTS na conta.</p>
               <span class="cartao-seta" aria-hidden="true">→</span>
             </a>
           </li>
+<!-- /ferramenta: clt-x-pj -->
+
+<!-- ferramenta: mei -->
           <li class="ferramenta-mei">
             <a class="cartao" href="/mei/">
               <h3 class="cartao-pergunta">Quanto custa ser MEI?</h3>
@@ -50,6 +56,9 @@
               <span class="cartao-seta" aria-hidden="true">→</span>
             </a>
           </li>
+<!-- /ferramenta: mei -->
+
+<!-- ferramenta: preco-de-freela -->
           <li class="ferramenta-preco-de-freela">
             <a class="cartao" href="/preco-de-freela/">
               <h3 class="cartao-pergunta">Quanto cobrar pelo meu freela?</h3>
@@ -57,6 +66,27 @@
               <span class="cartao-seta" aria-hidden="true">→</span>
             </a>
           </li>
+<!-- /ferramenta: preco-de-freela -->
+
+<!-- ferramenta: rescisao -->
+          <li class="ferramenta-rescisao" hidden>
+            <a class="cartao" href="/rescisao/">
+              <h3 class="cartao-pergunta">Quanto vou receber se sair do emprego? E o 13º?</h3>
+              <p class="cartao-texto">A rescisão de cada jeito de sair, com aviso, férias, 13º e FGTS, e as parcelas do 13º salário.</p>
+              <span class="cartao-seta" aria-hidden="true">→</span>
+            </a>
+          </li>
+<!-- /ferramenta: rescisao -->
+
+<!-- ferramenta: salario-liquido -->
+          <li class="ferramenta-salario-liquido" hidden>
+            <a class="cartao" href="/salario-liquido/">
+              <h3 class="cartao-pergunta">Quanto cai na minha conta?</h3>
+              <p class="cartao-texto">O salário líquido do mês: o bruto menos INSS e imposto de renda, com a isenção até R$ 5.000 de 2026.</p>
+              <span class="cartao-seta" aria-hidden="true">→</span>
+            </a>
+          </li>
+<!-- /ferramenta: salario-liquido -->
         </ul>
       </section>
     </div>
