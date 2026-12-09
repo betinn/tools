@@ -141,7 +141,8 @@ export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regim
     return {
       valor: v, dias, meses, faturamento, regime: 'mei', regimePedido: regime, avisos,
       das, imposto, inss, ir: 0, contador: contadorAno, custos: custosAno, proLabore: null, bolso,
-      partes: { bolso, ir: imposto, inss, fgts: 0, beneficios: 0, custos: arredondar(contadorAno + custosAno) },
+      // Nas barras o DAS vai inteiro numa camada só: ele é um boleto por mês com o INSS e o ISS dentro.
+      partes: { bolso, ir: das, inss: 0, fgts: 0, beneficios: 0, custos: arredondar(contadorAno + custosAno) },
     };
   }
 

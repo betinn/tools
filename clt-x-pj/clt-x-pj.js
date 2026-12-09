@@ -137,7 +137,7 @@ function desenharBarras(r) {
       ...ORDEM.filter((p) => partes[p] > 0.5).map((p) => {
         const li = document.createElement('li');
         li.dataset.parte = p;
-        let nome = p === 'ir' && lado === 'pj' && r.pj.regime === 'mei' ? 'DAS' : p === 'ir' && lado === 'clt' ? 'IR' : NOMES[p];
+        let nome = p === 'ir' && lado === 'pj' && r.pj.regime === 'mei' ? 'DAS do MEI (INSS + ISS)' : p === 'ir' && lado === 'clt' ? 'IR' : NOMES[p];
         if (p === 'custos' && r.pj.custos > 0) nome = r.pj.contador > 0 ? 'Contador e custos' : 'Custos do trabalho';
         li.append(`${nome} `);
         const b = document.createElement('b');
@@ -411,10 +411,11 @@ function atualizar({ soNegociar = false } = {}) {
       const forte = document.createElement('strong');
       forte.textContent = `${real(r.equilibrio)} por mês`;
       $('#equilibrio').append('Ponto de equilíbrio: abaixo de ', forte, ', a CLT ganha.');
+      // Uma frase só: se o equilíbrio já é no Simples, a CLT ganha em toda a faixa do MEI e a "volta" logo
+      // acima do limite fica dentro do "abaixo de", então não se repete.
       if (r.tetoMei != null && r.equilibrio > r.tetoMei) {
-        $('#equilibrio').append(` No MEI não dá para empatar: até ${real(r.tetoMei)} por mês, o limite do MEI, o PJ fica abaixo da CLT. O equilíbrio já é no Simples, com contador.`);
-      }
-      if (r.volta) {
+        $('#equilibrio').append(' No MEI o PJ não chega à CLT: o equilíbrio já é no Simples, com contador.');
+      } else if (r.volta) {
         const faixa = r.volta.ate == null ? `acima de ${real(r.volta.de)}` : `entre ${real(r.volta.de)} e ${real(r.volta.ate)}`;
         $('#equilibrio').append(` Mas ${faixa} por mês a CLT volta a ganhar: o faturamento passa do limite do MEI e a conta vai para o Simples, com mais imposto e contador.`);
       }
