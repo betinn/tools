@@ -1,0 +1,333 @@
+/*
+ * menu.css: o menu de ferramentas da inicial (index.html) e da 404.
+ *
+ * Um bloco inteiro tocável por calculadora (<li class="ferramenta-<nome>"> com <a class="menu-item">):
+ * ícone na cor da ferramenta, nome curto, uma frase de até 7 palavras e uma seta. Depois da grade, as
+ * Tabelas 2026 num bloco largo e baixo, só com contorno: referência, não calculadora.
+ *
+ * Grade, com 5 calculadoras (e certo para outras quantidades):
+ *   - celular: 2 colunas de blocos quase quadrados; se sobrar um sozinho, ele ocupa a linha inteira;
+ *   - tablet (≥ 640px): 3 colunas; a última linha incompleta divide a largura entre os que sobraram;
+ *   - computador (≥ 1100px): todas numa linha só.
+ * Animação: entrada em cascata (40 ms entre blocos), encolhida leve no toque e subida no hover.
+ * Só transform e opacity; prefers-reduced-motion desliga o movimento.
+ */
+
+.menu-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start; /* a página pode ser mais alta que o conteúdo: nada de esticar as linhas */
+  gap: var(--e-2);
+  padding-block: var(--e-5) 0;
+}
+@media (min-width: 900px) {
+  .menu-pagina {
+    padding-block: var(--e-7) 0;
+  }
+}
+
+.menu-titulo {
+  font-size: var(--titulo-p);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+@media (min-width: 900px) {
+  .menu-titulo {
+    font-size: var(--titulo-m);
+  }
+}
+.menu-sub {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+
+/* ---- A grade -------------------------------------------------------------------------------- */
+.menu-bloco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-3);
+  margin-top: var(--e-4);
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* o bloco segue a coluna, e não a própria altura */
+  min-width: 0;
+}
+/* Sobrou um sozinho na última linha: ele ocupa a linha inteira, deitado. */
+.menu > li:nth-child(odd):last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .menu {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--e-4);
+  }
+  .menu > li,
+  .menu > li:nth-child(odd):last-child {
+    grid-column: span 2;
+  }
+  /* Última linha com dois: cada um fica com metade. Com um: a linha inteira. */
+  .menu > li:nth-child(3n + 1):nth-last-child(2),
+  .menu > li:nth-child(3n + 1):nth-last-child(2) + li {
+    grid-column: span 3;
+  }
+  .menu > li:nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+  .menu-bloco {
+    gap: var(--e-4);
+  }
+}
+
+@media (min-width: 1100px) {
+  .menu {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .menu > li,
+  .menu > li:nth-child(odd):last-child,
+  .menu > li:nth-child(3n + 1):nth-last-child(2),
+  .menu > li:nth-child(3n + 1):nth-last-child(2) + li,
+  .menu > li:nth-child(3n + 1):last-child {
+    grid-column: auto;
+  }
+}
+
+/* ---- Cada bloco ------------------------------------------------------------------------------- */
+.menu-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(var(--e-3), 1fr) auto auto;
+  grid-template-areas:
+    "icone seta"
+    ". ."
+    "nome nome"
+    "frase frase";
+  row-gap: var(--e-1);
+  width: 100%;
+  aspect-ratio: 1 / 0.92; /* mínimo: se o texto não couber (letra grande), o bloco cresce */
+  padding: var(--e-4);
+  border: 1px solid var(--fio);
+  border-radius: var(--raio-g);
+  background: var(--fundo-2);
+  color: var(--texto-1);
+  text-decoration: none;
+  box-shadow: var(--sombra-1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-rapida) var(--curva-padrao),
+    border-color var(--dur-rapida) var(--curva-padrao),
+    background-color var(--dur-rapida) var(--curva-padrao);
+  animation: menu-entra 230ms var(--curva-saida) backwards;
+}
+/* Fio de cor no alto do bloco: a cor da ferramenta, como nas páginas delas. */
+.menu-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--e-5) auto;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--cor, var(--fio-forte));
+  opacity: 0.85;
+}
+.menu-icone {
+  grid-area: icone;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.6rem;
+  border-radius: var(--raio-m);
+  color: var(--cor, var(--texto-2));
+  background: color-mix(in srgb, var(--cor, var(--texto-2)) 14%, transparent);
+}
+.menu-seta {
+  grid-area: seta;
+  align-self: start;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--cor, var(--texto-2));
+  transition: transform var(--dur-rapida) var(--curva-padrao);
+}
+.menu-nome {
+  grid-area: nome;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.menu-frase {
+  grid-area: frase;
+  color: var(--texto-2);
+  font-size: var(--texto-p);
+  line-height: 1.3;
+}
+
+.menu-item:hover {
+  border-color: color-mix(in srgb, var(--cor, var(--texto-2)) 55%, transparent);
+  background: var(--fundo-3);
+}
+.menu-item:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-item:hover {
+    transform: translateY(-3px);
+  }
+  .menu-item:hover .menu-seta {
+    transform: translateX(3px);
+  }
+  .menu-item:active {
+    transform: translateY(-3px) scale(0.97);
+  }
+}
+.menu-item:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Deitado: o que sobrou sozinho na linha (celular) e as Tabelas. Ícone, texto e seta numa linha. */
+.menu > li:nth-child(odd):last-child .menu-item,
+.menu-referencia {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "icone nome seta"
+    "icone frase seta";
+  column-gap: var(--e-4);
+  align-items: center;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.menu > li:nth-child(odd):last-child .menu-item .menu-nome,
+.menu-referencia .menu-nome {
+  align-self: end;
+}
+.menu > li:nth-child(odd):last-child .menu-item .menu-frase,
+.menu-referencia .menu-frase {
+  align-self: start;
+}
+.menu > li:nth-child(odd):last-child .menu-seta,
+.menu-referencia .menu-seta {
+  align-self: center;
+}
+@media (min-width: 640px) {
+  .menu > li:nth-child(odd):last-child .menu-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "icone seta"
+      ". ."
+      "nome nome"
+      "frase frase";
+    align-items: stretch;
+    aspect-ratio: 1 / 0.92;
+  }
+  .menu > li:nth-child(odd):last-child .menu-seta {
+    align-self: start;
+  }
+}
+/* Em 3 colunas, os blocos que dividem a última linha ficam mais largos: não precisam ser quadrados. */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .menu > li:nth-child(3n + 1):nth-last-child(2) .menu-item,
+  .menu > li:nth-child(3n + 1):nth-last-child(2) + li .menu-item {
+    aspect-ratio: auto;
+  }
+}
+
+/* Computador: todos numa linha, um pouco mais baixos que quadrados. */
+@media (min-width: 1100px) {
+  .menu > li .menu-item,
+  .menu > li:nth-child(odd):last-child .menu-item {
+    aspect-ratio: 1 / 0.8;
+  }
+}
+
+/* Tabelas 2026: referência. Só contorno, sem fundo, mais baixo. */
+.menu-referencia {
+  padding-block: var(--e-3);
+  border-style: dashed;
+  border-color: var(--fio-forte);
+  background: transparent;
+  box-shadow: none;
+}
+.menu-referencia::before {
+  content: none;
+}
+.menu-referencia .menu-nome {
+  font-size: var(--texto-g);
+}
+.menu-referencia .menu-icone {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.55rem;
+}
+
+/* ---- Entrada em cascata ------------------------------------------------------------------------- */
+@keyframes menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.menu > li:nth-child(2) .menu-item { animation-delay: 40ms; }
+.menu > li:nth-child(3) .menu-item { animation-delay: 80ms; }
+.menu > li:nth-child(4) .menu-item { animation-delay: 120ms; }
+.menu > li:nth-child(5) .menu-item { animation-delay: 160ms; }
+.menu > li:nth-child(6) .menu-item { animation-delay: 200ms; }
+.menu > li:nth-child(n + 7) .menu-item { animation-delay: 240ms; }
+.menu-referencia { animation-delay: 220ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item {
+    animation: none;
+  }
+  .menu-item:hover,
+  .menu-item:active,
+  .menu-item:hover .menu-seta {
+    transform: none;
+  }
+}
+
+/* Letra grande ou zoom de 200%: uma coluna; em cada bloco, ícone em cima, nome e frase embaixo. */
+@media (max-width: 19em) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .menu > li .menu-item,
+  .menu > li:nth-child(odd):last-child .menu-item,
+  .menu-referencia {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "icone"
+      "nome"
+      "frase";
+    row-gap: var(--e-2);
+    align-items: start;
+    aspect-ratio: auto;
+    padding: var(--e-3);
+  }
+  .menu-seta,
+  .menu > li:nth-child(odd):last-child .menu-seta,
+  .menu-referencia .menu-seta {
+    display: none;
+  }
+}
+
+/* ---- Rodapé ------------------------------------------------------------------------------------ */
+.menu-rodape {
+  margin-top: var(--e-7);
+}
+.menu-seo {
+  flex-basis: 100%;
+  color: var(--texto-3);
+}

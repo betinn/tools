@@ -66,18 +66,18 @@ para o servidor.
 ## Estrutura
 
 ```
-index.html          página central: situações, busca, "comece pelo seu salário" e os cartões
-404.html            página de "não encontrada" (leva /MEI e /Clt-X-Pj para o endereço certo)
+index.html          página central: o menu de ferramentas (um bloco por calculadora e as Tabelas 2026)
+404.html            página de "não encontrada", com o mesmo menu (leva /MEI e /Clt-X-Pj para o endereço certo)
 clt-x-pj/           uma pasta por ferramenta, com index.html (e o CSS e JS só dela)
 mei/
 preco-de-freela/
 rescisao/
 css/base.css        tokens (cores, espaço, tipografia, raios, sombras, movimento) e peças visuais comuns
-css/inicio.css      só da inicial, das páginas provisórias e da 404
+css/menu.css        o menu da inicial e da 404
+css/inicio.css      peças de texto da página /tabelas-2026/ (título, números, perguntas)
 css/veja-tambem.css o bloco "Veja também" no fim de cada ferramenta
 tabelas-2026/       página de referência com as tabelas oficiais de 2026 (INSS, IR, MEI, FGTS, Simples)
 js/                 peças comuns (módulos ES), cada uma documentada no topo do arquivo
-js/inicio.js        só da página central; js/busca.js (a busca) e js/previas/ (as prévias dos cartões)
 img/                favicon, ícone e imagem de prévia (og.png, 1200x630)
 tests/              testes (node --test)
 sitemap.xml, robots.txt, favicon.ico
@@ -152,33 +152,36 @@ sitemap.xml, robots.txt, favicon.ico
    Cada arquivo tem no topo um exemplo de uso.
 5. **Testes.** Toda conta nova ganha um teste em `tests/<ferramenta>.test.mjs` com um exemplo feito à mão,
    os números no comentário.
-6. **Pôr a ferramenta na inicial.** A inicial (`index.html`) e a 404 (`404.html`) já têm um cartão para
-   cada ferramenta, entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`. O cartão de
-   quem ainda não está no ar tem o atributo `hidden` no `<li>` e não aparece. Quando a ferramenta for ao
-   ar, troque **só o seu bloco**, nos dois arquivos:
-   - tire o `hidden` do `<li>` (e ajuste o texto, se quiser);
+6. **Pôr a ferramenta no menu.** A inicial (`index.html`) e a 404 (`404.html`) são um menu: um bloco
+   tocável por calculadora, entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`, e as
+   Tabelas 2026 num bloco à parte, depois da grade. Quando a ferramenta for ao ar, nos dois arquivos:
+   - copie um bloco e troque o nome, o `href`, o ícone e os textos:
+     ```html
+     <!-- ferramenta: <nome> -->
+     <li class="ferramenta-<nome>">
+       <a class="menu-item" href="/<nome>/">
+         <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">…</svg>
+         <span class="menu-nome">Nome curto</span>
+         <span class="menu-frase">Até 7 palavras, com o termo de busca</span>
+         <svg class="menu-seta" …><path d="M9 6l6 6-6 6"/></svg>
+       </a>
+     </li>
+     <!-- /ferramenta: <nome> -->
+     ```
+     O ícone é SVG no próprio HTML, de 24 × 24, só com traço (`stroke="currentColor"`) e atributos de
+     apresentação: a CSP barra `style=` e `<style>`. A cor vem de `--cor-<nome>` em `css/base.css`
+     (acrescente lá as duas variáveis e a classe `.ferramenta-<nome>`, como as outras).
+   - nada de pergunta nem parágrafo no bloco: nome curto e uma frase. A grade se arruma sozinha para
+     qualquer quantidade (2 colunas no celular, 3 no tablet, uma linha no computador).
    - na tabela deste README, "em breve" vira "no ar";
    - acrescente a linha da ferramenta no `sitemap.xml`, com o `lastmod` do dia
      (`<url><loc>https://tools.rascunhos.app/<nome>/</loc><lastmod>AAAA-MM-DD</lastmod></url>`);
-   - no JSON-LD do `<head>` da inicial, acrescente um `ListItem` no `ItemList` (próxima `position`).
-     O teste `tests/inicio.test.mjs` confere que o cartão visível, o sitemap e o `ItemList` batem.
+   - no JSON-LD do `<head>` da inicial, acrescente um `ListItem` no `ItemList`, na mesma posição do menu
+     (as Tabelas 2026 ficam por último).
+   - em `tests/inicio.test.mjs`, ponha o nome na lista `ORDEM`. O teste confere que o menu (inicial e
+     404), o sitemap e o `ItemList` têm as mesmas páginas, na mesma ordem, nos dois sentidos.
 
-   Não mexa nos blocos das outras ferramentas nem nas linhas entre eles; assim os merges não brigam.
-
-   Atributos do `<li>` na inicial (o `js/inicio.js` lê; sem JS, o cartão continua sendo só um link):
-   - `data-situacoes="Vou sair do emprego|Chegou o 13º"`: as situações que aparecem em "Qual é a sua
-     situação?" e levam direto à ferramenta. Separe com `|`. Frase da pessoa, não nome de ferramenta.
-   - `data-busca="rescisao demissao aviso previo …"`: sinônimos para a busca, sem acento. A busca já olha a
-     pergunta, o texto e as situações; ponha aqui as palavras que a pessoa digitaria e não estão lá.
-   - `data-previa="<nome>"` (opcional): a prévia viva do "Comece pelo seu salário". A inicial carrega
-     `js/previas/<nome>.js`, que exporta por padrão `previa(valor)` e devolve
-     `{ antes, valor, depois, href, formato?: 'real' | 'porcentagem', centavos?: true }` ou `null`.
-     `valor` é o número grande (rola com animação), `antes` e `depois` são o texto curto em volta, e
-     `href` é o link com o `#` já preenchido (`/rescisao/#salario=5000`). O valor digitado é "por mês":
-     salário, faturamento ou o que a pessoa quer ganhar; comece `antes` dizendo como a ferramenta usou
-     o número ("Se for salário de carteira, …"). Use imports relativos (`../../<nome>/conta.js`) para o
-     teste rodar no Node, e ponha um teste em `tests/inicio.test.mjs` ou no da ferramenta.
-   - A cor do cartão vem de `--cor-<nome>` em `css/base.css` (sem ela, o cartão fica na cor neutra).
+   Ferramenta que ainda não está no ar não entra no menu (nem com `hidden`).
 
 7. **SEO de cada ferramenta.** `<title>` e `meta description` próprios, `<link rel="canonical">` com a
    barra no fim (`https://tools.rascunhos.app/mei/`), Open Graph e Twitter card (pode usar
