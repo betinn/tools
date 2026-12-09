@@ -10,12 +10,13 @@
 
 /* ---- Topo: título de uma linha e uma linha embaixo ---------------------------------------------- */
 .mei-titulo {
-  padding-top: var(--e-5);
+  padding-top: var(--e-4);
   font-size: var(--titulo-m);
   letter-spacing: -0.03em;
 }
 .mei-sub {
   color: var(--texto-2);
+  font-size: var(--texto-p);
 }
 
 /* ---- Entradas ----------------------------------------------------------------------------------- */
@@ -125,11 +126,24 @@
   }
   .opcoes-atividade .opcao-caixa {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     column-gap: var(--e-3);
-    padding-block: var(--e-3);
+    min-height: var(--toque);
+    padding-block: var(--e-2);
+  }
+  /* O exemplo fica na mesma linha; se não couber, some (o nome já basta). */
+  .opcoes-atividade .opcao-detalhe {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@container atividade (max-width: 22em) {
+  .opcoes-atividade .opcao-detalhe {
+    display: none;
   }
 }
 .mei-entradas fieldset.campo {
@@ -387,6 +401,16 @@
 
 @media (max-width: 899px) {
   .layout-ferramenta {
-    gap: var(--e-5);
+    gap: var(--e-4);
+    padding-top: var(--e-4);
+  }
+  .mei-entradas {
+    gap: var(--e-4);
+  }
+  .mei-ajustes {
+    padding-top: 0;
+  }
+  .mei-resposta {
+    padding-top: var(--e-4);
   }
 }
