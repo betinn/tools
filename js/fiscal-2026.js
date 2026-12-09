@@ -191,6 +191,24 @@ export const MEI = Object.freeze({
 });
 
 /*
+ * PLR (participação nos lucros ou resultados): tributação exclusiva na fonte, tabela anual própria,
+ * separada do salário. Fonte: Receita Federal, "Tributação de 2026", seção "Participação nos Lucros
+ * ou Resultados", tabela "PLR anual" com vigência "a partir de maio de 2025" (a mais recente da
+ * página; não há tabela de PLR com título 2026). Sobre a PLR não há INSS nem FGTS.
+ * https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026
+ * (consultado em 08/12/2026). Acrescentado pela ferramenta /clt-x-pj.
+ */
+export const PLR = Object.freeze({
+  faixas: Object.freeze([
+    { ate: 8214.4, aliquota: 0, deduzir: 0 }, // até R$ 8.214,40: isento
+    { ate: 9922.28, aliquota: 0.075, deduzir: 616.08 },
+    { ate: 13167.0, aliquota: 0.15, deduzir: 1360.25 },
+    { ate: 16380.38, aliquota: 0.225, deduzir: 2347.78 },
+    { ate: Infinity, aliquota: 0.275, deduzir: 3166.8 },
+  ]),
+});
+
+/*
  * Simples Nacional: anexos I (comércio) e II (indústria) da LC 123/2006, redação da LC 155/2016.
  * Fonte: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp155.htm (anexos I e II), consultado em
  * 08/12/2026. Mesma regra de alíquota efetiva dos anexos III e V (SIMPLES, acima).
