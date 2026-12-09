@@ -24,7 +24,9 @@ const pct = (v, casas = 1) => formatarPorcentagem(v, { casas });
 const TIPOS = { a: 'texto', ab: 'numero', f: 'numero', ate: 'numero', x: 'numero', m: 'numero', c: 'numero' };
 const CONTADOR_PADRAO = 300;
 const hoje = new Date();
-const ATE_PADRAO = hoje.getFullYear() > ANO ? 12 : Math.max(1, hoje.getMonth()); // o último mês fechado
+const NO_ANO = hoje.getFullYear() === ANO;
+const MES_HOJE = NO_ANO ? hoje.getMonth() + 1 : hoje.getFullYear() > ANO ? 12 : 1;
+const ATE_PADRAO = MES_HOJE; // conta até hoje
 const meses = (n) => `${n} ${n === 1 ? 'mês' : 'meses'}`;
 const lista = (el, itens) =>
   el.replaceChildren(...itens.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
@@ -82,8 +84,8 @@ function aplicarEstado(e) {
 let custoAtual = null;
 const EXPLICA = {
   inss: 'sua aposentadoria e auxílios (5% do salário mínimo)',
-  icms: 'imposto do estado, para quem vende',
-  iss: 'imposto da cidade, para quem presta serviço',
+  icms: 'imposto sobre venda de mercadorias, do estado',
+  iss: 'imposto sobre serviços, da prefeitura',
 };
 
 function desenharCusto(e) {
@@ -170,7 +172,7 @@ function desenharResultado(t, e) {
     if (t.restante >= 0) {
       rotulo.textContent = `Você ainda pode faturar em ${ANO}`;
       frase =
-        t.mesesRestantes === 0 ? `Esse é o espaço que sobra no limite de ${inteiro(t.limite)}.`
+        t.mesesRestantes === 0 ? `É o que sobra para faturar até o fim do ano, no limite de ${inteiro(t.limite)}.`
         : t.restante === 0 ? 'Você está exatamente no limite.'
         : t.extra > 0
           ? `Depois do trabalho em vista, sobram ${inteiro(t.restante)} para faturar até o fim do ano.`
@@ -268,7 +270,7 @@ function desenharMe(entrada, t) {
       : `Com esse faturamento, a ME sairia ${real(-r.diferenca)} mais barata por mês.`;
   const fatorR =
     r.anexo === 'III'
-      ? ` Para usar a tabela de serviços mais barata, a regra (o "fator R") pede que o pró-labore seja pelo menos 28% do faturamento; por isso ele é de ${inteiro(r.proLabore)}.`
+      ? ` Para usar a tabela de serviços mais barata, a regra do "fator R" pede pró-labore de pelo menos 28% do faturamento (${inteiro(r.mediaMensal * 0.28)})${r.mediaMensal * 0.28 < r.proLabore ? `, e o INSS não aceita pró-labore menor que um salário mínimo (${inteiro(r.proLabore)}); por isso ele é de ${inteiro(r.proLabore)}` : `; por isso ele é de ${inteiro(r.proLabore)}`}.`
       : r.anexo === 'V' ? ' Com pró-labore de um salário mínimo, o serviço cai na tabela mais cara, mas o INSS é menor.' : '';
   const base = r.mesesBase
     ? `uma média de ${real(r.mediaMensal)} por mês nos ${meses(r.mesesBase)} ${entrada.extra > 0 ? `de MEI em ${ANO} (${MESES[(entrada.mesAbertura ?? 1) - 1]} a dezembro), somando o trabalho em vista` : 'que você informou'}. ${entrada.mesAbertura ? `Para achar a porcentagem, o Simples usa essa média vezes 12 (${inteiro(r.rbt12)}), como faz com empresa nova` : `Em 12 meses, isso dá ${inteiro(r.rbt12)}, a base que o Simples usa para achar a porcentagem`}`
@@ -317,10 +319,11 @@ $('#baixar-ics').addEventListener('click', () => {
 function ajustarTela(e) {
   document.querySelectorAll('[data-modo]').forEach((el) => (el.hidden = el.dataset.modo !== (e.novo ? 'novo' : 'ja')));
   const ab = e.mesAbertura ?? 0;
-  document.querySelectorAll('input[name="ate"]').forEach((r) => (r.disabled = Number(r.value) < ab));
-  if (radio('ate')?.disabled) marcar('ate', ab);
+  document.querySelectorAll('input[name="ate"]').forEach((r) => (r.disabled = Number(r.value) < ab || Number(r.value) > MES_HOJE));
+  if (radio('ate')?.disabled) marcar('ate', Math.min(Math.max(ab, Number(radio('ate').value)), MES_HOJE));
   const ate = Number(radio('ate')?.value ?? ATE_PADRAO);
-  $('#faturado-rotulo').textContent = `Quanto entrou no CNPJ ${ab ? `de ${MESES[ab - 1]}` : 'de janeiro'} até o fim de ${MESES[ate - 1]} de ${ANO}`;
+  const ateQuando = NO_ANO && ate === MES_HOJE ? `até hoje (${hoje.getDate()} de ${MESES[ate - 1]})` : `até o fim de ${MESES[ate - 1]}`;
+  $('#faturado-rotulo').textContent = `Quanto entrou como MEI ${ab ? `de ${MESES[ab - 1]}` : 'de janeiro'} de ${ANO} ${ateQuando}`;
 }
 
 function calcular() {
