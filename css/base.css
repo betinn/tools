@@ -271,6 +271,17 @@ textarea {
   border-radius: 4px;
   background: var(--cor);
 }
+/* Celular (até 480px): só "ferramentas" à vista, para a marca e "Todas as calculadoras" caberem numa
+   linha. "do rascunhos" continua no nome do link para o leitor de tela. */
+@media (max-width: 30em) {
+  .topo-marca span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .topo-link {
   display: inline-flex;
   align-items: center;
