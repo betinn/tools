@@ -12,8 +12,8 @@
  *   - 11 meses de salário normal: bruto − INSS − IRRF do mês (regra de 2026, com a redução).
  *   - 1 mês de férias: salário + 1/3, com INSS e IRRF sobre o total no mês (simplificação: a empresa
  *     costuma pagar as férias à parte, mas o valor do ano fica o mesmo para quem ganha um salário fixo).
- *   - 13º salário: INSS à parte e IRRF exclusivo na fonte, só com as deduções legais (INSS e dependentes),
- *     com a redução de 2026 (Lei 15.270/2025, art. 3º-A, §3º, da Lei 9.250).
+ *   - 13º salário: INSS à parte e IRRF exclusivo na fonte (irrf13): a dedução que der menos imposto e a
+ *     redução de 2026 medida no 13º bruto (Lei 9.250, art. 3º-A, §3º, incluído pela Lei 15.270/2025).
  *   - FGTS: 8% de tudo isso (salários, férias com 1/3 e 13º). Conta como dinheiro seu, porque é.
  *   - VR/VA: valor mensal × 11 (no mês de férias não vem). Plano de saúde: × 12. PLR: anual, com a
  *     tabela exclusiva da PLR.
@@ -31,7 +31,7 @@
  * o PJ alcança a CLT, e `volta` diz a faixa acima dele em que a CLT volta a ganhar, se houver.
  */
 
-import { inssEmpregado, inssProLabore, irrfMensal, simplesNacional, dasMei } from '../js/impostos.js';
+import { inssEmpregado, inssProLabore, irrfMensal, irrf13, simplesNacional, dasMei } from '../js/impostos.js';
 import { FGTS, MEI, PLR, SALARIO_MINIMO, SIMPLES } from '../js/fiscal-2026.js';
 import { arredondar } from '../js/dinheiro.js';
 
@@ -79,7 +79,7 @@ export function contaClt({ salario, vr = 0, saude = 0, plr = 0, dependentes = 0 
   const feriasLiquido = arredondar(feriasBruto - feriasInss - feriasIr);
 
   const decimoInss = inssEmpregado(s).valor;
-  const decimoIr = irrfMensal({ rendimento: s, inss: decimoInss, dependentes: dep, deducao: 'legal' }).imposto;
+  const decimoIr = irrf13({ valor: s, inss: decimoInss, dependentes: dep }).imposto;
   const decimoLiquido = arredondar(s - decimoInss - decimoIr);
 
   const plrBruto = num(plr);

@@ -180,21 +180,22 @@ test('aumento: quanto fica com a pessoa', () => {
 
 test('ano inteiro: 13º em duas parcelas e férias com 1/3', () => {
   // R$ 5.000. 13º: 1ª parcela 2.500 sem desconto. INSS do 13º 501,51.
-  //   IR do 13º só com deduções legais: base 4.498,49; 1.012,16 − 675,49 = 336,67; redução 312,89 → R$ 23,78.
-  //   2ª parcela: 2.500 − 501,51 − 23,78 = R$ 1.974,71. 13º líquido R$ 4.474,71.
+  //   IR do 13º (irrf13): 13º bruto de R$ 5.000 está na faixa da redução total de 2026 → R$ 0.
+  //     (Antes, só com as deduções legais e a redução medida na base, sobravam R$ 23,78.)
+  //   2ª parcela: 2.500 − 501,51 − 0 = R$ 1.998,49. 13º líquido R$ 4.498,49.
   // Férias: 5.000 × 4/3 = 6.666,67. INSS 121,575 + 115,3656 + 174,1716 + 2.312,40 × 14% = 323,736 → 734,85.
   //   IR: base 5.931,82; 1.631,25 − 908,73 = 722,52; redução 978,62 − 887,63 = 90,99 → R$ 631,53.
   //   Líquido 6.666,67 − 734,85 − 631,53 = R$ 5.300,29.
-  // Ano: 11 × 4.498,49 + 5.300,29 + 4.474,71 = 49.483,39 + 9.775,00 = R$ 59.258,39.
+  // Ano: 11 × 4.498,49 + 5.300,29 + 4.498,49 = 49.483,39 + 9.798,78 = R$ 59.282,17.
   // FGTS: 8% × (11 × 5.000 + 6.666,67 + 5.000) = 8% × 66.666,67 = R$ 5.333,33.
   const a = anoInteiro({ salario: 5000 });
   assert.equal(a.decimo.primeira, 2500);
-  assert.equal(a.decimo.ir, 23.78);
-  assert.equal(a.decimo.segunda, 1974.71);
+  assert.equal(a.decimo.ir, 0);
+  assert.equal(a.decimo.segunda, 1998.49);
   assert.equal(a.ferias.inss, 734.85);
   assert.equal(a.ferias.ir, 631.53);
   assert.equal(a.ferias.liquido, 5300.29);
-  assert.equal(a.bolso, 59258.39);
+  assert.equal(a.bolso, 59282.17);
   assert.equal(a.fgts, 5333.33);
   // No mês de férias o vale-transporte não sai; o plano de saúde sai.
   const b = anoInteiro({ salario: 5000, vt: true, saude: 100 });

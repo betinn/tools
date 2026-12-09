@@ -238,3 +238,12 @@ test('MEI: o DAS vai inteiro nas barras, com o INSS dentro (R$ 86,05 × 12)', ()
   assert.equal(pj.partes.ir, 1032.6);
   assert.equal(pj.partes.inss, 0);
 });
+
+test('IR do 13º com irrf13: R$ 5.000 não paga, R$ 6.000 paga como no mês', () => {
+  // 13º de R$ 5.000: redução total de 2026 medida no 13º bruto → IR R$ 0 (antes saíam R$ 23,78).
+  const a = contaClt({ salario: 5000 });
+  assert.equal(a.decimo.ir, 0);
+  assert.equal(a.decimo.liquido, 4498.49);
+  // 13º de R$ 6.000: deduções legais (INSS 641,51 > 607,20 do simplificado), base 5.358,49, tabela 564,85, redução 179,75 → R$ 385,10.
+  assert.equal(contaClt({ salario: 6000 }).decimo.ir, 385.1);
+});

@@ -19,7 +19,7 @@
  * Fora da conta: horas extras, adicionais, faltas, comissões e regras de convenção coletiva.
  */
 
-import { inssEmpregado, irrfMensal } from '../js/impostos.js';
+import { inssEmpregado, irrfMensal, irrf13 } from '../js/impostos.js';
 import { FGTS, VALE_TRANSPORTE_MAXIMO, ENCARGOS_EMPRESA } from '../js/fiscal-2026.js';
 import { arredondar } from '../js/dinheiro.js';
 
@@ -147,8 +147,9 @@ export function comAumento(entradas, { valor = null, porcentagem = null } = {}) 
  * O ano: 13º em duas parcelas e férias de 30 dias com 1/3, para quem trabalhou o ano inteiro.
  * - 13º: a 1ª parcela (até 30 de novembro) é metade do salário, sem desconto. A 2ª (até 20 de
  *   dezembro) leva o resto menos o INSS e o IR do 13º inteiro. O IR do 13º é exclusivo na fonte,
- *   separado do salário, com as deduções legais (INSS e dependentes) e a redução de 2026 (Lei
- *   15.270/2025, art. 3º-A, §3º, da Lei 9.250). Pensão e descontos opcionais ficam fora.
+ *   separado do salário (irrf13): a dedução que der menos imposto (legais ou simplificado) e a
+ *   redução de 2026 medida no 13º bruto (Lei 9.250, art. 3º-A, §3º, incluído pela Lei 15.270/2025).
+ *   Com isso, 13º de até R$ 5.000 não paga IR. Pensão e descontos opcionais ficam fora.
  * - Férias: salário + 1/3, com INSS e IR do mês sobre esse valor e a pensão, se houver. Os outros
  *   descontos opcionais seguem saindo como num mês normal.
  * - Ano no bolso: 11 meses normais + mês de férias + 13º.
@@ -159,7 +160,7 @@ export function anoInteiro(entradas) {
   const o = mes.opcoes;
 
   const inss13 = inssEmpregado(s).valor;
-  const ir13 = irrfMensal({ rendimento: s, inss: inss13, dependentes: o.dependentes, deducao: 'legal' }).imposto;
+  const ir13 = irrf13({ valor: s, inss: inss13, dependentes: o.dependentes }).imposto;
   const primeira = arredondar(s / 2);
   const segunda = arredondar(s - primeira - inss13 - ir13);
 
