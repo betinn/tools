@@ -1,0 +1,711 @@
+/*
+ * mei.css: só da página /mei. Tokens e peças comuns em /css/base.css.
+ * Animação só com transform e opacity; o base.css zera tudo com prefers-reduced-motion.
+ */
+
+.mei-cabeca {
+  display: grid;
+  gap: var(--e-2);
+  padding-top: var(--e-5);
+}
+.mei-titulo {
+  font-size: var(--titulo-g);
+  letter-spacing: -0.03em;
+}
+.mei-titulo span {
+  color: var(--cor);
+}
+.mei-sub {
+  color: var(--texto-2);
+  font-size: var(--texto-g);
+  max-width: 46ch;
+}
+
+/* O atributo hidden vence o display das peças (.campo, .grupo e .situacao usam grid). */
+[hidden] {
+  display: none !important;
+}
+
+/* ---- Blocos de entrada ------------------------------------------------------------------------- */
+.bloco {
+  display: grid;
+  gap: var(--e-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.bloco-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-3);
+  font-size: var(--titulo-p);
+  letter-spacing: -0.02em;
+}
+.bloco-titulo::before {
+  content: attr(data-n);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--cor);
+  color: var(--cor-tinta);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transform: translateY(-3px);
+}
+.grupo {
+  display: grid;
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.grupo legend {
+  padding: 0;
+  margin-bottom: var(--e-3);
+  font-weight: 600;
+}
+.grupo-ajuda {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+  margin-top: calc(-1 * var(--e-1));
+}
+
+/* ---- Opções grandes de tocar (rádios por baixo, para teclado e leitor de tela) ------------------ */
+.opcoes {
+  display: grid;
+  gap: var(--e-2);
+}
+.opcao {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.opcao input {
+  /* Escondido, mas no teclado e no leitor de tela; o toque vai no rótulo inteiro. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.opcao-caixa {
+  display: grid;
+  gap: 2px;
+  min-height: var(--toque);
+  height: 100%;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+  box-shadow: inset 0 0 0 1px var(--fio-forte);
+  transition: transform var(--dur-media) var(--curva-encaixe), background-color var(--dur-rapida) ease, box-shadow var(--dur-rapida) ease;
+}
+.opcao:hover .opcao-caixa {
+  background: var(--fundo-3);
+}
+.opcao:active .opcao-caixa {
+  transform: scale(0.97);
+}
+.opcao input:checked + .opcao-caixa {
+  background: var(--cor);
+  color: var(--cor-tinta);
+  box-shadow: none;
+  animation: opcao-encaixa var(--dur-lenta) var(--curva-encaixe);
+}
+.opcao input:focus-visible + .opcao-caixa {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+@keyframes opcao-encaixa {
+  from {
+    transform: scale(0.94);
+  }
+}
+.opcao-nome {
+  font-weight: 700;
+  font-size: var(--texto-g);
+  line-height: 1.2;
+}
+.opcao-detalhe {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+.opcao input:checked + .opcao-caixa .opcao-detalhe {
+  color: inherit;
+  opacity: 0.8;
+}
+.opcao-preco {
+  font-family: var(--fonte-numero);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.opcoes-atividade {
+  grid-template-columns: 1fr;
+}
+.opcoes-atividade .opcao-caixa {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--e-3);
+  padding-block: var(--e-4);
+}
+.opcoes-atividade .opcao-preco {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-size: var(--texto-g);
+}
+@media (min-width: 560px) {
+  .opcoes-atividade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .opcoes-atividade .opcao-caixa {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .opcoes-atividade .opcao-preco {
+    grid-row: auto;
+    grid-column: auto;
+    margin-top: var(--e-2);
+  }
+}
+
+/* Meses: 4 por linha no celular, 6 no computador. */
+.opcoes-meses {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 560px) {
+  .opcoes-meses {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.opcoes-meses .opcao-caixa {
+  place-items: center;
+  padding: var(--e-2);
+  font-weight: 600;
+}
+.opcoes-meses .opcao-largo {
+  grid-column: span 2;
+}
+@media (min-width: 560px) {
+  .opcoes-meses .opcao-largo {
+    grid-column: span 3;
+  }
+}
+.opcoes-meses .opcao-largo .opcao-caixa {
+  justify-items: start;
+  padding-inline: var(--e-4);
+}
+.opcao input:disabled + .opcao-caixa {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ---- Quanto custa: o DAS e o que compõe ------------------------------------------------------- */
+.custo {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-5);
+  border-radius: var(--raio-g);
+  background: var(--fundo-2);
+  box-shadow: var(--sombra-1);
+}
+.custo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-1) var(--e-3);
+}
+.custo-numero {
+  font-family: var(--fonte-numero);
+  font-size: var(--titulo-m);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor);
+  line-height: 1;
+}
+.custo-por {
+  color: var(--texto-2);
+}
+.partes {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parte {
+  display: grid;
+  grid-template-columns: 4.2em 1fr auto;
+  gap: var(--e-3);
+  align-items: center;
+  font-size: var(--texto-p);
+  color: var(--texto-2);
+}
+.parte-nome {
+  font-weight: 700;
+  color: var(--texto-1);
+}
+.parte-trilho {
+  display: block;
+  height: 10px;
+  border-radius: var(--raio-total);
+  background: var(--fundo-3);
+  overflow: hidden;
+}
+.parte-barra {
+  display: block;
+  height: 100%;
+  border-radius: var(--raio-total);
+  background: var(--cor);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.parte-valor {
+  font-family: var(--fonte-numero);
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-1);
+  font-weight: 600;
+}
+.parte-explica {
+  grid-column: 2 / -1;
+  color: var(--texto-3);
+  margin-top: -4px;
+}
+.custo-ano {
+  border-top: 1px solid var(--fio);
+  padding-top: var(--e-3);
+  color: var(--texto-2);
+}
+.custo-ano strong {
+  color: var(--texto-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Termômetro do limite ---------------------------------------------------------------------- */
+/* Escala fixa: o trilho vai até 130% do limite; o limite fica em 100/130 e o +20% em 120/130. */
+.termo {
+  --termo-cor: var(--ok);
+  display: grid;
+  gap: var(--e-2);
+  padding-block: var(--e-2) var(--e-1);
+}
+.termo[data-faixa="perto"] {
+  --termo-cor: var(--cor);
+}
+.termo[data-faixa="ate-20"] {
+  --termo-cor: #ff9f4a;
+}
+.termo[data-faixa="acima-20"] {
+  --termo-cor: var(--erro);
+}
+.termo-trilho {
+  position: relative;
+  height: 28px;
+  border-radius: var(--raio-total);
+  background: var(--fundo-3);
+  box-shadow: inset 0 0 0 1px var(--fio);
+  overflow: hidden;
+}
+.termo-cheio,
+.termo-extra {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-total);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.termo-cheio {
+  background: var(--termo-cor);
+  transition: background-color var(--dur-media) ease;
+}
+.termo-extra {
+  background: repeating-linear-gradient(-45deg, var(--termo-cor) 0 6px, transparent 6px 12px);
+  opacity: 0.55;
+}
+.termo-marca {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--texto-1);
+}
+.termo-marca-limite {
+  left: 76.923%;
+}
+.termo-marca-20 {
+  left: 92.308%;
+  background: var(--texto-3);
+}
+.termo-escala {
+  position: relative;
+  height: 2.6em;
+  font-size: 0.8125rem;
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.termo-escala span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.termo-escala .termo-rotulo-0 {
+  left: 0;
+}
+.termo-escala .termo-rotulo-limite {
+  right: 23.077%;
+  text-align: right;
+  color: var(--texto-1);
+  font-weight: 600;
+}
+.termo-escala .termo-rotulo-20 {
+  right: 0;
+  text-align: right;
+  top: 1.3em;
+}
+.termo-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-4);
+  font-size: var(--texto-p);
+  color: var(--texto-2);
+}
+.termo-legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--termo-cor);
+}
+.termo-legenda .legenda-extra::before {
+  background: repeating-linear-gradient(-45deg, var(--termo-cor) 0 3px, transparent 3px 6px);
+}
+
+/* ---- O que acontece (situação) ----------------------------------------------------------------- */
+.situacao {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo);
+  box-shadow: inset 4px 0 0 var(--ok);
+}
+.situacao[data-situacao="perto"] {
+  box-shadow: inset 4px 0 0 var(--cor);
+}
+.situacao[data-situacao="ate-20"] {
+  box-shadow: inset 4px 0 0 #ff9f4a;
+}
+.situacao[data-situacao="acima-20"] {
+  box-shadow: inset 4px 0 0 var(--erro);
+}
+.situacao h3 {
+  font-size: var(--texto-g);
+}
+.situacao p,
+.situacao li {
+  color: var(--texto-2);
+}
+.situacao ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: var(--e-1);
+}
+.situacao strong {
+  color: var(--texto-1);
+}
+.mei-2027 {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+
+/* ---- Barra do polegar (só no celular) ----------------------------------------------------------- */
+.barra-mei {
+  align-items: center;
+  margin-inline: calc(-1 * var(--margem));
+  padding-inline: var(--margem);
+  background: var(--fundo);
+  box-shadow: 0 -1px 0 var(--fio);
+}
+.barra-mei-resumo {
+  flex: 1;
+  display: grid;
+  line-height: 1.2;
+  font-size: var(--texto-p);
+  color: var(--texto-2);
+  text-decoration: none;
+  min-height: var(--toque);
+  align-content: center;
+}
+.barra-mei-resumo strong {
+  font-family: var(--fonte-numero);
+  font-size: var(--texto-g);
+  color: var(--texto-1);
+  font-variant-numeric: tabular-nums;
+}
+.barra-mei .botao {
+  flex: none;
+}
+@media (min-width: 900px) {
+  .barra-mei {
+    display: none;
+  }
+}
+/* Enquanto a pessoa digita, a barra some (o teclado já ocupa metade da tela) e a rolagem deixa
+   espaço para ela não cobrir o campo. */
+html {
+  scroll-padding-bottom: 104px;
+}
+body:has(.layout-entradas input:focus, .mei-mais input:focus) .barra-mei {
+  display: none;
+}
+
+/* ---- Seções de baixo: MEI ou ME, calendário, perguntas ----------------------------------------- */
+.mei-mais {
+  display: grid;
+  gap: var(--e-7);
+  padding-top: var(--e-6);
+}
+@media (min-width: 900px) {
+  .mei-mais {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--e-7) var(--e-7);
+  }
+  .mei-faq {
+    grid-column: 1 / -1;
+  }
+}
+.secao {
+  display: grid;
+  gap: var(--e-4);
+  align-content: start;
+}
+.secao > h2 {
+  font-size: var(--titulo-m);
+  letter-spacing: -0.025em;
+}
+.secao-sub {
+  color: var(--texto-2);
+}
+
+.versus {
+  display: grid;
+  gap: var(--e-3);
+}
+@media (min-width: 480px) {
+  .versus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.versus-lado {
+  display: grid;
+  gap: var(--e-1);
+  align-content: start;
+  padding: var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+}
+.versus-lado[data-melhor] {
+  box-shadow: inset 0 0 0 2px var(--cor);
+}
+.versus-nome {
+  font-weight: 700;
+}
+.versus-valor {
+  font-family: var(--fonte-numero);
+  font-size: var(--titulo-p);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.versus-por {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+.versus-lista {
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  color: var(--texto-2);
+  font-size: var(--texto-p);
+}
+.me-conclusao {
+  font-size: var(--texto-g);
+}
+.me-vazio {
+  color: var(--texto-3);
+}
+
+.prazos {
+  display: grid;
+  gap: var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 560px) {
+  .prazos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.prazo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e-1) var(--e-4);
+  align-items: start;
+  padding: var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+}
+.prazo-dia {
+  grid-row: 1 / span 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--raio-m);
+  background: var(--cor);
+  color: var(--cor-tinta);
+  line-height: 1;
+  text-align: center;
+}
+.prazo-dia strong {
+  font-family: var(--fonte-numero);
+  font-size: 1.75rem;
+}
+.prazo-dia small {
+  font-size: 0.6875rem;
+  line-height: 1.1;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.prazo-nome {
+  font-weight: 700;
+}
+.prazo-texto {
+  color: var(--texto-2);
+  font-size: var(--texto-p);
+}
+.agenda-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3);
+}
+.agenda-plano-b {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+.agenda-plano-b a {
+  color: var(--texto-2);
+}
+
+.faq {
+  display: grid;
+  gap: var(--e-2);
+}
+@media (min-width: 900px) {
+  .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.faq details {
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--toque);
+  padding: var(--e-3) var(--e-4);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--cor);
+  transition: transform var(--dur-media) var(--curva-encaixe);
+}
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq details > p {
+  padding: 0 var(--e-4) var(--e-4);
+  color: var(--texto-2);
+}
+.faq a,
+.fonte a {
+  color: var(--texto-1);
+}
+.fonte {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+
+/* ---- Veredito do trabalho em vista, ganhos do MEI, links da agenda ----------------------------- */
+.veredito {
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo);
+  font-weight: 700;
+  font-size: var(--texto-g);
+}
+.veredito[data-cabe="sim"] {
+  color: var(--ok);
+}
+.veredito[data-cabe="nao"] {
+  color: var(--erro);
+}
+.ganhos {
+  padding: var(--e-4);
+  border-radius: var(--raio-m);
+  background: var(--fundo-2);
+  color: var(--texto-2);
+}
+.ganhos strong {
+  color: var(--texto-1);
+}
+.agenda-links {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
+.agenda-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  color: var(--texto-1);
+}
+/* O aviso ("Arquivo baixado") fica acima da barra do polegar no celular. */
+@media (max-width: 899px) {
+  .aviso {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

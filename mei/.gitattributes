@@ -1,0 +1,2 @@
+# O .ics precisa das quebras de linha CRLF da RFC 5545: o Git não pode convertê-las.
+*.ics -text
