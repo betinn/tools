@@ -8,14 +8,15 @@ import {
   orcarProjeto,
   cltEquivalente,
   converterMoeda,
+  lerNumero,
   SEMANAS_NO_ANO,
   PADRAO,
 } from './conta.js';
 import { MEI } from '/js/fiscal-2026.js';
 import { formatarReal, formatarPorcentagem, arredondar } from '/js/dinheiro.js';
 import { ligarCampoDinheiro } from '/js/campo-dinheiro.js';
-import { lerEstado, escreverEstado, montarFragmento } from '/js/estado-url.js';
-import { ligarCompartilhar, avisar } from '/js/compartilhar.js';
+import { lerEstado, escreverEstado, montarFragmento, aoMudarEstado } from '/js/estado-url.js';
+import { ligarCompartilhar, avisar, copiarTexto } from '/js/compartilhar.js';
 import { criarResultado } from '/js/resultado.js';
 import { crescer, encaixar, contar, pulsar } from '/js/animacao.js';
 
@@ -125,26 +126,56 @@ function ligarDinheiro(id, campo, centavos = true) {
   return c;
 }
 
+/** Campos numéricos (horas, dias, %): aceitam vírgula; fora da faixa, a conta usa o limite e avisa. */
+const numeros = {};
 function ligarNumero(id, campo, { porcento = false } = {}) {
   const el = $(id);
-  el.addEventListener('input', () => {
-    const n = el.value === '' ? NaN : Number(el.value.replace(',', '.'));
-    const min = Number(el.min || 0);
-    const max = Number(el.max || Infinity);
-    if (Number.isFinite(n)) {
-      const limitado = Math.min(max, Math.max(min, n));
-      estado[campo] = porcento ? limitado / 100 : limitado;
-      el.closest('.campo')?.removeAttribute('data-erro');
-    } else {
-      el.closest('.campo')?.setAttribute('data-erro', '');
-      return;
+  const caixa = el.closest('.campo');
+  const min = Number(el.dataset.min ?? 0);
+  const max = Number(el.dataset.max ?? Infinity);
+  const erro = document.createElement('p');
+  erro.className = 'campo-erro';
+  erro.id = `${el.id}-erro`;
+  erro.hidden = true;
+  caixa.append(erro);
+  const avisarErro = (texto) => {
+    erro.textContent = texto;
+    erro.hidden = !texto;
+    caixa.toggleAttribute('data-erro', Boolean(texto));
+    const descritos = (el.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== erro.id);
+    if (texto) descritos.push(erro.id);
+    if (descritos.length) el.setAttribute('aria-describedby', descritos.join(' '));
+  };
+  const ler = () => {
+    const n = lerNumero(el.value);
+    if (n == null) {
+      if (el.value.trim() !== '') avisarErro('Use só números, com vírgula para a parte quebrada (como 7,5).');
+      return false;
     }
-    atualizar();
+    const limitado = Math.min(max, Math.max(min, n));
+    avisarErro(limitado !== n ? `Use de ${num(min)} a ${num(max)}. A conta está usando ${num(limitado)}.` : '');
+    estado[campo] = porcento ? limitado / 100 : limitado;
+    return true;
+  };
+  el.addEventListener('input', () => {
+    if (ler()) atualizar();
   });
   el.addEventListener('blur', () => {
-    if (el.value === '') escreverCampos();
-    el.closest('.campo')?.removeAttribute('data-erro');
+    if (el.value.trim() === '') {
+      avisarErro('');
+      escrever();
+    }
   });
+  const escrever = () => {
+    const v = porcento ? arredondar(estado[campo] * 100, 1) : estado[campo];
+    el.value = num(v);
+  };
+  numeros[campo] = {
+    escrever,
+    // Mexeu antes do JS chegar? O valor difere do que veio no HTML.
+    mexido: () => el.value !== el.defaultValue && el.value.trim() !== '',
+    ler,
+  };
 }
 
 function ligarFaixa(id, campo, saidaId) {
@@ -157,26 +188,43 @@ function ligarFaixa(id, campo, saidaId) {
   });
 }
 
+/**
+ * Escreve o estado nos campos. Na montagem (primeira vez), o que a pessoa já mexeu antes de o JS
+ * chegar (número, opção marcada, faixa) vale mais: entra no estado em vez de ser apagado.
+ */
+let montado = false;
 function escreverCampos() {
   dinheiro.liquido.definir(estado.liquido);
   for (const campo of ['equipamento', 'internet', 'programas', 'outros', 'contador']) dinheiro[campo].definir(estado[campo]);
   dinheiro.cotacao.definir(estado.cotacao ?? cotacaoPadrao(estado.moeda));
-  $('#horas-dia').value = estado.horasDia;
-  $('#dias-semana').value = estado.diasSemana;
-  $('#ferias').value = estado.ferias;
-  $('#feriados').value = estado.feriados;
-  $('#doente').value = estado.doente;
-  $('#horas-projeto').value = estado.horasProjeto;
-  $('#rodadas').value = estado.rodadas;
-  $('#perda').value = arredondar(estado.perdaCambio * 100, 1);
-  const naofat = Math.round(estado.naoFaturavel * 100);
-  $('#nao-faturavel').value = naofat;
-  $('#nao-faturavel-valor').textContent = `${naofat}%`;
-  const margem = Math.round(estado.margem * 100);
-  $('#margem').value = margem;
-  $('#margem-valor').textContent = `${margem}%`;
-  for (const r of document.querySelectorAll('input[name="regime"]')) r.checked = r.value === estado.regime;
-  for (const r of document.querySelectorAll('input[name="moeda"]')) r.checked = r.value === estado.moeda;
+  for (const [campo, n] of Object.entries(numeros)) {
+    if (!montado && n.mexido() && n.ler()) continue;
+    n.escrever();
+  }
+  for (const [id, campo, saidaId] of [
+    ['#nao-faturavel', 'naoFaturavel', '#nao-faturavel-valor'],
+    ['#margem', 'margem', '#margem-valor'],
+  ]) {
+    const el = $(id);
+    if (!montado && el.value !== el.defaultValue) estado[campo] = Number(el.value) / 100;
+    const v = Math.round(estado[campo] * 100);
+    el.value = v;
+    $(saidaId).textContent = `${v}%`;
+  }
+  for (const nome of ['regime', 'moeda']) {
+    const radios = [...document.querySelectorAll(`input[name="${nome}"]`)];
+    const marcada = radios.find((r) => r.checked);
+    if (!montado && marcada && !marcada.defaultChecked) {
+      estado[nome] = marcada.value;
+      if (nome === 'moeda' && estado.cotacao == null) {
+        estado.cotacao = cotacaoPadrao(marcada.value);
+        dinheiro.cotacao.definir(estado.cotacao);
+      }
+      continue;
+    }
+    for (const r of radios) r.checked = r.value === estado[nome];
+  }
+  montado = true;
 }
 
 /* ---- Desenho -------------------------------------------------------------------------------- */
@@ -508,28 +556,6 @@ function desenharResumos() {
   $('#resumo-regime').textContent = atual;
 }
 
-/* ---- Copiar --------------------------------------------------------------------------------- */
-
-async function copiarTexto(texto) {
-  try {
-    await navigator.clipboard.writeText(texto);
-    return true;
-  } catch {
-    try {
-      const area = document.createElement('textarea');
-      area.value = texto;
-      area.className = 'so-leitor';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
 /* ---- Início --------------------------------------------------------------------------------- */
 
 lerDaUrl();
@@ -582,10 +608,14 @@ for (const b of document.querySelectorAll('[data-liquido]')) {
   });
 }
 
-const textoCompartilhar = () =>
-  ultimo && !ultimo.erro
-    ? `Para sobrar ${real(ultimo.liquido)} por mês como freela, a hora sai ${realC(ultimo.horaExata)}. Veja a conta:`
-    : 'Quanto cobrar pelo freela? Veja a conta:';
+const textoCompartilhar = () => {
+  if (!ultimo || ultimo.erro) return 'Quanto cobrar pelo freela? Veja a conta:';
+  const hora =
+    estado.moeda === 'BRL'
+      ? realC(ultimo.horaExata)
+      : `${formatarMoeda(emMoeda(ultimo.horaExata), estado.moeda)} (${NOME_MOEDA[estado.moeda]} a ${realC(cotacaoAtual())})`;
+  return `Para sobrar ${real(ultimo.liquido)} por mês como freela, a hora sai ${hora}. Veja a conta:`;
+};
 ligarCompartilhar($('#compartilhar'), { titulo: 'Quanto cobrar pelo meu freela?', texto: textoCompartilhar });
 ligarCompartilhar($('#compartilhar-barra'), { titulo: 'Quanto cobrar pelo meu freela?', texto: textoCompartilhar });
 
@@ -594,13 +624,30 @@ $('#copiar-proposta').addEventListener('click', async () => {
   avisar(ok ? 'Texto copiado. É só colar na proposta.' : 'Não deu para copiar: selecione o texto e copie à mão.');
 });
 
-// A barra de baixo (celular) some quando o resultado já está na tela.
+// A barra de baixo (celular) aparece só depois que a pessoa passou do resultado e do projeto (nos
+// ajustes e na FAQ), para não cobrir o campo de horas no começo nem o "Copiar texto" do projeto.
 const barra = $('#barra');
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([e]) => barra.toggleAttribute('data-escondida', e.isIntersecting), {
-    threshold: 0.25,
-  }).observe($('#resultado'));
+let quadroBarra = 0;
+function conferirBarra() {
+  quadroBarra = 0;
+  // Os dois blocos acabaram acima da tela: a pessoa está nos ajustes ou na FAQ.
+  const passou = (el) => el.getBoundingClientRect().bottom < 0;
+  barra.toggleAttribute('data-escondida', !(passou($('#resultado')) && passou($('.freela-projeto'))));
 }
+const pedirBarra = () => {
+  quadroBarra ||= requestAnimationFrame(conferirBarra);
+};
+addEventListener('scroll', pedirBarra, { passive: true });
+addEventListener('resize', pedirBarra);
+
+// Link com outros números colado na mesma aba: a tela acompanha.
+aoMudarEstado(() => {
+  for (const chave of Object.keys(estado)) estado[chave] = PADRAO[chave] ?? null;
+  lerDaUrl();
+  if (estado.cotacao == null && estado.moeda !== 'BRL') estado.cotacao = cotacaoPadrao(estado.moeda);
+  escreverCampos();
+  atualizar();
+});
 
 if (estado.cotacao == null && estado.moeda !== 'BRL') estado.cotacao = cotacaoPadrao(estado.moeda);
 escreverCampos();

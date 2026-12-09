@@ -259,3 +259,14 @@ export function cltEquivalente(liquidoMes) {
   }
   return Math.ceil(alto);
 }
+
+/**
+ * Lê um número digitado pela pessoa, com vírgula ou ponto como decimal ("7,5", "7.5", " 12 ").
+ * Devolve null se não houver número.
+ */
+export function lerNumero(texto) {
+  const t = String(texto ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  if (t === '' || !/^\d*\.?\d+$|^\d+\.$/.test(t)) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}

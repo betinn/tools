@@ -114,7 +114,7 @@
       </div>
       <div class="campo campo-curto">
         <label for="horas-dia">Horas de trabalho por dia</label>
-        <div class="campo-caixa"><input id="horas-dia" type="number" inputmode="decimal" min="1" max="16" step="0.5" autocomplete="off" aria-describedby="horas-dia-ajuda"><span class="campo-sufixo" aria-hidden="true">h</span></div>
+        <div class="campo-caixa"><input id="horas-dia" value="8" type="text" inputmode="decimal" data-min="1" data-max="16" autocomplete="off" aria-describedby="horas-dia-ajuda"><span class="campo-sufixo" aria-hidden="true">h</span></div>
         <p class="campo-ajuda" id="horas-dia-ajuda">Férias, feriados e o tempo que ninguém paga você ajusta mais abaixo, em “Seu tempo”.</p>
       </div>
     </section>
@@ -147,7 +147,7 @@
           <div class="campo">
             <label for="perda">Perda no câmbio e na remessa</label>
             <div class="campo-caixa">
-              <input id="perda" type="number" inputmode="decimal" min="0" max="20" step="0.5" autocomplete="off" aria-describedby="perda-ajuda">
+              <input id="perda" value="2" type="text" inputmode="decimal" data-min="0" data-max="20" autocomplete="off" aria-describedby="perda-ajuda">
               <span class="campo-sufixo" aria-hidden="true">%</span>
             </div>
             <p class="campo-ajuda" id="perda-ajuda">O que o banco ou o serviço de remessa fica no caminho. O valor em moeda estrangeira já sobe para cobrir isso.</p>
@@ -213,21 +213,21 @@
         <div class="campo">
           <label for="horas-projeto">Horas que você estima</label>
           <div class="campo-caixa">
-            <input id="horas-projeto" type="number" inputmode="numeric" min="0" max="5000" step="1" autocomplete="off" enterkeyhint="done">
+            <input id="horas-projeto" value="40" type="text" inputmode="decimal" data-min="0" data-max="5000" autocomplete="off" enterkeyhint="done">
             <span class="campo-sufixo" aria-hidden="true">horas</span>
           </div>
         </div>
         <div class="campo">
           <label for="rodadas">Rodadas de ajuste incluídas</label>
           <div class="campo-caixa">
-            <input id="rodadas" type="number" inputmode="numeric" min="0" max="20" step="1" autocomplete="off" enterkeyhint="done">
+            <input id="rodadas" value="2" type="text" inputmode="numeric" data-min="0" data-max="20" autocomplete="off" enterkeyhint="done">
             <span class="campo-sufixo" aria-hidden="true">rodadas</span>
           </div>
         </div>
       </div>
       <div class="campo campo-faixa">
         <label for="margem">Margem para imprevistos: <output id="margem-valor" for="margem">20%</output></label>
-        <input id="margem" type="range" min="0" max="50" step="5" aria-describedby="margem-ajuda">
+        <input id="margem" type="range" value="20" min="0" max="50" step="5" aria-describedby="margem-ajuda">
         <p class="campo-ajuda" id="margem-ajuda">Projeto quase sempre leva mais que o previsto: um ajuste a mais, uma reunião, uma parte difícil. 20% é um bom começo; mais se o cliente é novo ou o pedido está vago.</p>
       </div>
 
@@ -254,27 +254,27 @@
           <div class="grade-campos">
             <div class="campo">
               <label for="dias-semana">Dias por semana</label>
-              <div class="campo-caixa"><input id="dias-semana" type="number" inputmode="numeric" min="1" max="7" step="1" autocomplete="off"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
+              <div class="campo-caixa"><input id="dias-semana" value="5" type="text" inputmode="numeric" data-min="1" data-max="7" autocomplete="off"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
             </div>
             <div class="campo">
               <label for="ferias">Férias por ano</label>
-              <div class="campo-caixa"><input id="ferias" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" aria-describedby="ferias-ajuda"><span class="campo-sufixo" aria-hidden="true">dias úteis</span></div>
+              <div class="campo-caixa"><input id="ferias" value="20" type="text" inputmode="numeric" data-min="0" data-max="120" autocomplete="off" aria-describedby="ferias-ajuda"><span class="campo-sufixo" aria-hidden="true">dias úteis</span></div>
               <p class="campo-ajuda" id="ferias-ajuda">Conte só os dias de semana. 4 semanas de folga são 20 dias úteis; um mês inteiro (30 dias corridos) dá de 21 a 22.</p>
             </div>
             <div class="campo">
               <label for="feriados">Feriados em dia útil</label>
-              <div class="campo-caixa"><input id="feriados" type="number" inputmode="numeric" min="0" max="40" step="1" autocomplete="off" aria-describedby="feriados-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
+              <div class="campo-caixa"><input id="feriados" value="10" type="text" inputmode="numeric" data-min="0" data-max="40" autocomplete="off" aria-describedby="feriados-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
               <p class="campo-ajuda" id="feriados-ajuda">Os nacionais que caem de segunda a sexta, mais os da sua cidade.</p>
             </div>
             <div class="campo">
               <label for="doente">Doença e imprevistos</label>
-              <div class="campo-caixa"><input id="doente" type="number" inputmode="numeric" min="0" max="60" step="1" autocomplete="off" aria-describedby="doente-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
+              <div class="campo-caixa"><input id="doente" value="5" type="text" inputmode="numeric" data-min="0" data-max="60" autocomplete="off" aria-describedby="doente-ajuda"><span class="campo-sufixo" aria-hidden="true">dias</span></div>
               <p class="campo-ajuda" id="doente-ajuda">Gripe, filho doente, banco, médico. Ninguém paga esses dias.</p>
             </div>
           </div>
           <div class="campo campo-faixa">
             <label for="nao-faturavel">Tempo de trabalho que ninguém paga: <output id="nao-faturavel-valor" for="nao-faturavel">30%</output></label>
-            <input id="nao-faturavel" type="range" min="0" max="70" step="5" aria-describedby="nao-faturavel-ajuda">
+            <input id="nao-faturavel" type="range" value="30" min="0" max="70" step="5" aria-describedby="nao-faturavel-ajuda">
             <p class="campo-ajuda" id="nao-faturavel-ajuda">Procurar cliente, fazer proposta, responder mensagem, emitir nota, estudar. Para quem está começando, 30% a 50% é comum.</p>
           </div>
         </div>
@@ -358,7 +358,7 @@
     </section>
   </main>
 
-  <div class="barra-acao freela-barra" id="barra" hidden>
+  <div class="barra-acao freela-barra" id="barra" hidden data-escondida>
     <a class="barra-resumo" href="#resultado"><span id="barra-hora">–</span><span class="barra-sub">por hora · ver a conta</span></a>
     <button type="button" class="botao" id="compartilhar-barra">Compartilhar</button>
   </div>
