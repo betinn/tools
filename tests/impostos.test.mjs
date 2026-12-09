@@ -181,3 +181,9 @@ test('MEI: DAS, limite proporcional e tolerância de 20%', () => {
   // Abriu em julho (limite 40.500, com tolerância 48.600): R$ 50.000 passa de 20%
   assert.equal(situacaoMei({ faturamento: 50000, mesAbertura: 7 }).situacao, 'acima-20');
 });
+
+test('redução de 2026 com meio centavo exato arredonda para cima (R$ 7.000)', () => {
+  // 978,62 − 0,133145 × 7.000 = 978,62 − 932,015 = 46,605 → R$ 46,61 (meio centavo para cima, como em
+  // arredondar). Em ponto flutuante a conta dá 46,60499999999998; antes saía R$ 46,60.
+  assert.equal(reducaoIrrf2026(7000), 46.61);
+});

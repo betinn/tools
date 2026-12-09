@@ -94,7 +94,12 @@ const raizResultado = $('#resultado');
 const resultado = criarResultado(raizResultado);
 // O aviso do leitor de tela é desta página: o da peça comum anunciaria o número com a frase de antes,
 // porque aqui a frase só muda quando o número para. Este anuncia uma vez, já com tudo assentado.
-raizResultado.querySelector('.so-leitor[aria-live]:not(#resultado-anuncio)')?.setAttribute('aria-live', 'off');
+{
+  // Desligado e escondido do leitor: no modo de leitura ele ainda seria lido, com o resultado antigo.
+  const anuncioComum = raizResultado.querySelector('.so-leitor[aria-live]:not(#resultado-anuncio)');
+  anuncioComum?.setAttribute('aria-live', 'off');
+  anuncioComum?.setAttribute('aria-hidden', 'true');
+}
 const anuncio = $('#resultado-anuncio');
 let anunciarDepois;
 function anunciar(texto) {
@@ -137,9 +142,13 @@ function desenharBarras(r) {
   for (const [lado, partes] of Object.entries(lados)) {
     const linha = $(`.barra-linha[data-lado="${lado}"]`);
     let acumulado = 0;
+    // A última camada com valor não leva o fio de separação: sem isso, o fim da barra parecia uma fatia vazia.
+    const ultima = ORDEM.filter((p) => partes[p] > 0.5).at(-1);
     for (const parte of ORDEM) {
       acumulado += partes[parte];
-      crescer($(`.barra-parte[data-parte="${parte}"]`, linha), acumulado / maior);
+      const el = $(`.barra-parte[data-parte="${parte}"]`, linha);
+      el.classList.toggle('barra-fim', parte === ultima);
+      crescer(el, acumulado / maior);
     }
     const legenda = $('.barra-legenda', linha);
     legenda.replaceChildren(
@@ -238,7 +247,8 @@ function desenharNegociar(r) {
   $('.pedido-rotulo').textContent = cobre ? 'Pode aceitar' : 'Peça';
   const meta = r.margem > 0 ? `o total da CLT mais ${pct(r.margem)} (${real(r.clt.total * (1 + r.margem))})` : `o total da CLT (${real(r.clt.total)})`;
   $('#pedido-explica').textContent = cobre
-    ? `A proposta de ${real(r.entradas.pj)} por mês já passa d${meta}: sobram ${real(r.pj.bolso)} por ano no PJ. Não precisa pedir mais.`
+    ? `A proposta de ${real(r.entradas.pj)} por mês já passa d${meta}: sobram ${real(r.pj.bolso)} por ano no PJ. Não precisa pedir mais.` +
+      (r.equilibrio != null ? ` O piso: abaixo de ${real(r.equilibrio)} por mês, o PJ não compensa.` : '')
     : `Com ${real(r.pedido)} por mês, sobram ${real(r.pedidoBolso)} por ano no PJ, pelo menos ${meta}. São ${real(r.pedido - r.entradas.pj)} a mais por mês que a proposta.`;
   $('#texto-pronto').value = textoPronto(r, cobre);
 }
@@ -381,6 +391,7 @@ function atualizar({ soNegociar = false } = {}) {
   if (!r || !r.pj || baixo) {
     ultimo = null;
     clearTimeout(assentar);
+    raizResultado.classList.remove('assentando');
     raizResultado.removeAttribute('data-vencedor');
     rotulo.textContent = 'Quem rende mais no ano';
     const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : baixo ? `Confira os valores: ${e.clt < SALARIO_MINIMO ? `salário de ${realC(e.clt)}` : `proposta de ${realC(e.pj)}`} é menos que um salário mínimo (${real(SALARIO_MINIMO)}).` : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
@@ -404,14 +415,21 @@ function atualizar({ soNegociar = false } = {}) {
     } else {
       const lado = r.vencedor === 'pj' ? 'PJ' : 'CLT';
       novoRotulo = `A mais por ano na ${lado === 'PJ' ? 'proposta PJ' : 'CLT'}`;
-      frase = `${lado} rende ${quanto} a mais por ano (${pct(r.porcentagem)} a mais que ${lado === 'PJ' ? 'a CLT' : 'o PJ'}).`;
+      // Com um valor abaixo do mínimo aceito de propósito, a porcentagem vira absurdo (ex.: 128.985%): fica só o valor.
+      const comPct = e.clt >= SALARIO_MINIMO && e.pj >= SALARIO_MINIMO;
+      frase = comPct
+        ? `${lado} rende ${quanto} a mais por ano (${pct(r.porcentagem)} a mais que ${lado === 'PJ' ? 'a CLT' : 'o PJ'}).`
+        : `${lado} rende ${quanto} a mais por ano.`;
     }
     // O número rola por DURACAO.lenta; rótulo, cor e frase só mudam quando ele para, para os dois
     // nunca dizerem coisas diferentes na tela.
     const fraseEl = $('.resultado-frase');
+    // Enquanto o número rola, rótulo e frase ficam apagados: nada na tela pode ser lido pela metade.
+    if (!semMovimento()) raizResultado.classList.add('assentando');
     resultado.mostrar({ valor: Math.abs(r.diferenca), frase: primeira ? '' : fraseEl.textContent, passos: passos(r) });
     clearTimeout(assentar);
     const aplicarFrase = () => {
+      raizResultado.classList.remove('assentando');
       raizResultado.dataset.vencedor = r.vencedor;
       rotulo.textContent = novoRotulo;
       fraseEl.textContent = frase;

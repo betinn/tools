@@ -291,14 +291,13 @@ test('IR do 13º em 2026 (irrf13): simplificado quando dá menos imposto e a red
   assert.equal(r5.imposto, 0);
   // 13º de R$ 7.000: INSS 121,575 + 115,3656 + 174,1716 + 2.645,73 × 14% = 370,4022 → 781,51 (> 607,20).
   //   Base 6.218,49 × 27,5% = 1.710,08 − 908,73 = 801,35. Redução: 978,62 − 0,133145 × 7.000 = 46,605.
-  //   À mão, 46,61 e IR de 754,74. A reducaoIrrf2026 de hoje dá 46,60 (no ponto flutuante, 932,015 vira
-  //   932,01500…01 e a sobra 46,6049…): IR de 754,75, um centavo a mais. Fica anotado para corrigir lá.
+  //   O meio centavo arredonda para cima: 46,61, e IR de 801,35 − 46,61 = 754,74.
   const inss7 = inssEmpregado(7000).valor;
   assert.equal(inss7, 781.51);
-  assert.equal(irrf13({ valor: 7000, inss: inss7 }).imposto, 754.75);
+  assert.equal(irrf13({ valor: 7000, inss: inss7 }).imposto, 754.74);
   // Acima de R$ 7.350, sem redução: 13º de R$ 8.000, INSS 121,575 + 115,3656 + 174,1716 + 3.645,73 × 14% = 510,4022
   //   → 921,51; base 7.078,49 × 27,5% = 1.946,58 − 908,73 = 1.037,85.
   assert.equal(irrf13({ valor: 8000, inss: inssEmpregado(8000).valor }).imposto, 1037.85);
-  // Dependentes: 2 × 189,59 = 379,18 + INSS 781,51 = 1.160,69 → base 5.839,31 × 27,5% = 1.605,81 − 908,73 = 697,08 − 46,60 = 650,48.
-  assert.equal(irrf13({ valor: 7000, inss: inss7, dependentes: 2 }).imposto, 650.48);
+  // Dependentes: 2 × 189,59 = 379,18 + INSS 781,51 = 1.160,69 → base 5.839,31 × 27,5% = 1.605,81 − 908,73 = 697,08 − 46,61 = 650,47.
+  assert.equal(irrf13({ valor: 7000, inss: inss7, dependentes: 2 }).imposto, 650.47);
 });

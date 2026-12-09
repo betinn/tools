@@ -115,7 +115,7 @@ test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD',
   }
   for (const f of [...SIMPLES.anexos.III, ...SIMPLES.anexos.V].filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `Simples ${f.deduzir}`);
   assert.ok(texto.includes(CONFERIDO_EM_TEXTO));
-  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/']) assert.ok(html.includes(`href="${link}"`), link);
+  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/', '/salario-liquido/']) assert.ok(html.includes(`href="${link}"`), link);
   const [ld] = jsonLd(html);
   const tipos = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(tipos, ['Article', 'BreadcrumbList', 'FAQPage']);
@@ -142,5 +142,21 @@ test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e
     assert.ok(veja.length > 100, `${nome}: tem Veja também`);
     assert.doesNotMatch(veja, new RegExp(`href="/${nome}/"`), `${nome}: Veja também não aponta para si`);
     assert.match(veja, /href="\/tabelas-2026\/"/);
+    assert.match(veja, /href="\/salario-liquido\/"/);
+  }
+});
+
+test('tabelas 2026: cada exemplo do IR bate com a conta de js/impostos.js', async () => {
+  const { inssEmpregado, irrfMensal } = await import('../js/impostos.js');
+  const html = ler('tabelas-2026/index.html');
+  const linhas = [...html.matchAll(/#salario=(\d+)">[^<]+<\/a><\/td>((?:<td[^>]*>[^<]*<\/td>){5})/g)];
+  assert.equal(linhas.length, 5);
+  for (const [, bruto, celulas] of linhas) {
+    const s = Number(bruto);
+    const inss = inssEmpregado(s).valor;
+    const ir = irrfMensal({ rendimento: s, inss });
+    const esperado = [inss, ir.impostoTabela, ir.reducao, ir.imposto, s - inss - ir.imposto].map((v) => formatarReal(v));
+    const achado = [...celulas.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+    assert.deepEqual(achado, esperado, `exemplo de ${s}`);
   }
 });

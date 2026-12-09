@@ -33,6 +33,9 @@ São arquivos estáticos, sem build e sem dependências.
 <!-- ferramenta: rescisao -->
 <tr><td><code>/rescisao</code></td><td>Quanto vou receber se sair do emprego? E o 13º?</td><td>no ar</td></tr>
 <!-- /ferramenta: rescisao -->
+<!-- ferramenta: salario-liquido -->
+<tr><td><code>/salario-liquido</code></td><td>Quanto cai na minha conta?</td><td>no ar</td></tr>
+<!-- /ferramenta: salario-liquido -->
 
 </tbody>
 </table>

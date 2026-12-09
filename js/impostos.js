@@ -65,7 +65,9 @@ export function irrfPelaTabela(base) {
 export function reducaoIrrf2026(rendimento) {
   const r = IRRF.reducao;
   if (rendimento <= r.isencaoAte) return r.maximaAteIsencao;
-  if (rendimento <= r.fimDaReducao) return Math.max(0, arredondar(r.constante - r.fator * rendimento));
+  // toFixed(10) tira o resto de ponto flutuante antes de arredondar: com R$ 7.000, 978,62 − 0,133145 × 7.000
+  // dá 46,605 exatos, mas 46,60499999999998 em binário, e viraria R$ 46,60 em vez de R$ 46,61.
+  if (rendimento <= r.fimDaReducao) return Math.max(0, arredondar(Number((r.constante - r.fator * rendimento).toFixed(10))));
   return 0;
 }
 

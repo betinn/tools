@@ -7,6 +7,8 @@ import {
   calcularPreco,
   orcarProjeto,
   cltEquivalente,
+  liquidoMesClt,
+  rotuloImposto,
   converterMoeda,
   lerNumero,
   SEMANAS_NO_ANO,
@@ -250,7 +252,7 @@ function camadas(barra, fracoes) {
 
 function textoRegime(r) {
   if (r.tipo === 'mei') return `MEI: ${realC(r.das)} por mês`;
-  return `Simples, anexo ${r.anexo}: ${real(r.imposto)} por mês`;
+  return `${rotuloImposto(r)}: ${real(r.imposto)} por mês`;
 }
 
 function cotacaoAtual() {
@@ -341,8 +343,9 @@ function atualizar() {
   const clt = cltEquivalente(r.liquido);
   mostrar($('#clt'), true);
   $('#clt-valor').textContent = real(clt);
-  $('#clt-valor-2').textContent = real(clt);
-  $('#clt-ano').textContent = `${real(r.liquido * 12)} no ano`;
+  $('#clt-liquido').textContent = real(liquidoMesClt(clt));
+  $('#clt-quer').textContent = real(r.liquido);
+  $('#clt-ano').textContent = real(r.liquido * 12);
   // Para o /clt-x-pj chegar à mesma conta: o preço daqui já cobra os 12 meses (as férias estão na
   // hora), então lá vão 0 dias sem faturar; o mesmo regime; e os custos do trabalho e o
   // contador, cada um na sua chave.

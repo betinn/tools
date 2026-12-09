@@ -106,6 +106,16 @@ export function impostoSimples(faturamento, anexo) {
 }
 
 /**
+ * Nome do que entra no imposto do mês, para o resumo. No Simples o total soma o DAS com o INSS
+ * (e o IR, quando há) do pró-labore, e o nome diz isso.
+ */
+export function rotuloImposto(regime) {
+  if (regime.tipo === 'mei') return 'MEI';
+  const extra = regime.irrf > 0 ? 'INSS e IR do pró-labore' : 'INSS do pró-labore';
+  return `Simples (anexo ${regime.anexo}) + ${extra}`;
+}
+
+/**
  * Acha o menor faturamento F (em centavos) em que F − gastos(F) ≥ alvo, por bisseção.
  * gastos(F) cresce mais devagar que F (nenhuma alíquota marginal chega a 100%), então a sobra cresce com F.
  */
@@ -241,6 +251,11 @@ export function anoClt(salario) {
   const decimo = liquidoClt(salario);
   const fgts = FGTS * salario * (12 + 1 + 1 / 3);
   return arredondar(meses + ferias + decimo + fgts);
+}
+
+/** O que um salário CLT bruto deixa num mês comum, já sem INSS e IR (sem 13º, férias e FGTS). */
+export function liquidoMesClt(salario) {
+  return arredondar(liquidoClt(salario));
 }
 
 /**
