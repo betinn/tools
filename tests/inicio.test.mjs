@@ -115,7 +115,7 @@ test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD',
   }
   for (const f of [...SIMPLES.anexos.III, ...SIMPLES.anexos.V].filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `Simples ${f.deduzir}`);
   assert.ok(texto.includes(CONFERIDO_EM_TEXTO));
-  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/']) assert.ok(html.includes(`href="${link}"`), link);
+  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/', '/salario-liquido/']) assert.ok(html.includes(`href="${link}"`), link);
   const [ld] = jsonLd(html);
   const tipos = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(tipos, ['Article', 'BreadcrumbList', 'FAQPage']);
@@ -142,5 +142,6 @@ test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e
     assert.ok(veja.length > 100, `${nome}: tem Veja também`);
     assert.doesNotMatch(veja, new RegExp(`href="/${nome}/"`), `${nome}: Veja também não aponta para si`);
     assert.match(veja, /href="\/tabelas-2026\/"/);
+    assert.match(veja, /href="\/salario-liquido\/"/);
   }
 });
