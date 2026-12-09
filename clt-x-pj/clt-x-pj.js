@@ -154,6 +154,7 @@ const TEXTO_AVISO = {
   'caiu-no-v': (r) => `Com esse pró-labore, o fator R fica em ${pct(r.pj.fatorR)}, abaixo de ${pct(SIMPLES.fatorRMinimo)}: a empresa cai no anexo V, que cobra mais imposto. Deixe o pró-labore vazio para o automático.`,
   'ficou-no-iii': (r) => `Com pró-labore de ${real(r.pj.proLabore)}, o fator R já fica em ${pct(r.pj.fatorR)} (${pct(SIMPLES.fatorRMinimo)} ou mais): a empresa fica no anexo III mesmo, que cobra menos.`,
   'mei-atividade': () => 'Confira na lista oficial se a sua atividade pode ser MEI: muitas profissões intelectuais e regulamentadas não podem. Se não puder, use o Simples.',
+  'valor-baixo': () => `Algum valor ficou abaixo de um salário mínimo (${real(SALARIO_MINIMO)}). Confira se digitou o número inteiro, como 3.200 ou 3200.`,
   'pro-labore-baixo': () => `O pró-labore não pode ser menor que um salário mínimo (${real(SALARIO_MINIMO)}).`,
 };
 
@@ -221,8 +222,10 @@ function desenharNegociar(r) {
 
 function desenharAvisos(r) {
   const ul = $('#avisos');
+  const avisos = [...r.pj.avisos];
+  if (r.entradas.clt < SALARIO_MINIMO || r.entradas.pj < SALARIO_MINIMO) avisos.unshift('valor-baixo');
   ul.replaceChildren(
-    ...r.pj.avisos.map((a) => {
+    ...avisos.map((a) => {
       const li = document.createElement('li');
       li.textContent = TEXTO_AVISO[a]?.(r) ?? '';
       return li;
