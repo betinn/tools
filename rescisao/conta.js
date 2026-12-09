@@ -22,7 +22,7 @@
  */
 
 import { RESCISAO, SEGURO_DESEMPREGO, FGTS, SALARIO_MINIMO } from '../js/fiscal-2026.js';
-import { inssEmpregado, irrfMensal } from '../js/impostos.js';
+import { inssEmpregado, irrfMensal, irrf13 } from '../js/impostos.js';
 import { arredondar } from '../js/dinheiro.js';
 
 /** Os tipos de saída, com o que cada um dá. */
@@ -174,7 +174,7 @@ export function calcularDecimo({ salario, variaveis = 0, admissao = null, ano = 
   const bruto = arredondar((remuneracao * avos) / 12);
   const primeira = arredondar(bruto / 2);
   const inss = inssEmpregado(bruto).valor;
-  const ir = irrfMensal({ rendimento: bruto, inss, dependentes, deducao: 'legal' });
+  const ir = irrf13({ valor: bruto, inss, dependentes });
   const segunda = arredondar(bruto - primeira - inss - ir.imposto);
   return {
     remuneracao, avos, bruto, primeira, segunda, inss, ir: ir.imposto, irDetalhe: ir,
@@ -308,7 +308,7 @@ export function calcularRescisao(p) {
   const irSaldo = irrfMensal({ rendimento: saldoV, inss: inssSaldo, dependentes }).imposto;
   const decimoV = verbas.find((v) => v.id === 'decimo')?.valor ?? 0;
   const inss13 = decimoV > 0 ? inssEmpregado(decimoV).valor : 0;
-  const ir13 = decimoV > 0 ? irrfMensal({ rendimento: decimoV, inss: inss13, dependentes, deducao: 'legal' }).imposto : 0;
+  const ir13 = decimoV > 0 ? irrf13({ valor: decimoV, inss: inss13, dependentes }).imposto : 0;
   const descontos = [];
   const descontar = (d) => d.valor > 0 && descontos.push({ ...d, valor: arredondar(d.valor) });
   descontar({ id: 'inss', nome: 'INSS sobre o salário', explica: 'Pela tabela de 2026, só sobre o saldo de salário.', valor: inssSaldo });
