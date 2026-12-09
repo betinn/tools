@@ -40,7 +40,7 @@ export const PADRAO = Object.freeze({
   liquido: null,
   horasDia: 8,
   diasSemana: 5,
-  ferias: 20, // dias úteis: 4 semanas de folga (um mês inteiro, 30 dias corridos, dá uns 22)
+  ferias: 20, // dias úteis: 4 semanas de folga (um mês inteiro, 30 dias corridos, dá de 21 a 22)
   feriados: 10, // feriados que caem em dia útil no ano, contando os da cidade
   doente: 5, // dias de doença e imprevistos
   naoFaturavel: 0.3, // 30% do tempo vai em prospecção, propostas, reuniões e administração

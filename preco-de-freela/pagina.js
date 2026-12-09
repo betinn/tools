@@ -253,7 +253,7 @@ function atualizar() {
     frase = `Com essas horas e custos, sua hora fica perto de ${ingenua}.`;
   }
   if (moeda !== 'BRL') {
-    frase = `${formatarMoeda(hora, moeda)} por hora para chegar ${realC(r.horaExata)} na sua conta, com ${NOME_MOEDA[moeda]} a ${realC(cotacaoAtual())} e ${formatarPorcentagem(estado.perdaCambio)} de perda na remessa. É o seu piso, não o teto. ${frase}`;
+    frase = `${formatarMoeda(hora, moeda)} por hora para chegarem ${realC(r.horaExata)} na sua conta, com ${NOME_MOEDA[moeda]} a ${realC(cotacaoAtual())} e ${formatarPorcentagem(estado.perdaCambio)} de perda na remessa. É o seu piso, não o teto. ${frase}`;
   }
 
   desenharJaConta();
@@ -479,14 +479,16 @@ function desenharProjeto(r) {
 
   const horasMargem = num(arredondar(p.horasComMargem, 1));
   const margem = formatarPorcentagem(estado.margem);
-  let conta = `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${realC(r.horaExata)} por hora ≈ ${real(p.exato)}, arredondado para cima.`;
-  if (moeda !== 'BRL') conta += ` Em ${NOME_MOEDA[moeda]}, já com a perda no câmbio.`;
+  const conta =
+    moeda === 'BRL'
+      ? `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${realC(r.horaExata)} por hora ≈ ${real(p.exato)}, arredondado para cima.`
+      : `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${formatarMoeda(emMoeda(r.horaExata), moeda)} por hora ≈ ${formatarMoeda(emMoeda(p.exato), moeda)}, arredondado para cima de 10 em 10 (chegam cerca de ${real(p.exato)} na sua conta).`;
   $('#projeto-conta').textContent = conta;
 
   const rodadas = estado.rodadas;
   const textoRodadas =
     rodadas === 0 ? 'a entrega do que foi combinado' : rodadas === 1 ? 'até 1 rodada de ajustes' : `até ${rodadas} rodadas de ajustes`;
-  const horaTxt = moeda === 'BRL' ? real(Math.ceil(r.horaExata)) : formatarMoeda(Math.ceil(emMoeda(r.horaExata)), moeda, false);
+  const horaTxt = moeda === 'BRL' ? real(Math.ceil(r.horaExata)) : formatarMoeda(emMoeda(r.horaExata), moeda);
   $('#proposta-texto').textContent =
     `Valor do projeto: ${formatar(preco)}. ` +
     `O valor inclui todo o trabalho combinado no escopo, ${textoRodadas}, as reuniões de alinhamento e a nota fiscal. ` +
