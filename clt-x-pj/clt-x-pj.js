@@ -8,8 +8,8 @@
  * Estado no fragmento da URL (nunca na query string). Valores em reais, número simples com ponto
  * decimal, sem milhar. Chaves com o valor padrão ficam de fora do link.
  *
- *   clt=6500.50     salário CLT bruto por mês                  (contrato com /preco-de-freela)
- *   pj=9000         valor mensal da proposta PJ                (contrato com /preco-de-freela)
+ *   clt=6500.50     salário CLT bruto por mês
+ *   pj=9000         valor mensal da proposta PJ
  *   vr=800          VR + VA por mês                            (padrão 0)
  *   saude=600       plano de saúde por mês                     (padrão 0)
  *   plr=12000       PLR ou bônus por ano, bruto                (padrão 0)

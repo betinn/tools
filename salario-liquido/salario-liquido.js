@@ -507,7 +507,7 @@ function desenharAno(e) {
 // ---- Compartilhar --------------------------------------------------------------------------------
 for (const b of $$('[data-acao="compartilhar"]')) {
   ligarCompartilhar(b, {
-    titulo: 'Quanto cai na minha conta?',
+    titulo: 'Calculadora de salário líquido 2026',
     texto: () => {
       if (!ultimo) return 'Calculadora de salário líquido 2026, com INSS e IR:';
       let t = `Com salário bruto de ${real(ultimo.bruto)}, caem ${realC(Math.max(0, ultimo.liquido))} na conta por mês em 2026.`;

@@ -36,8 +36,6 @@
   --cor-clt-x-pj-tinta: #07121e;
   --cor-mei: #ffcb5c;
   --cor-mei-tinta: #1d1400;
-  --cor-preco-de-freela: #86e3b0;
-  --cor-preco-de-freela-tinta: #05200f;
   --cor-rescisao: #ff9fcf;
   --cor-rescisao-tinta: #2a0618;
   --cor-salario-liquido: #c4b5ff;
@@ -99,10 +97,6 @@
 .ferramenta-mei {
   --cor: var(--cor-mei);
   --cor-tinta: var(--cor-mei-tinta);
-}
-.ferramenta-preco-de-freela {
-  --cor: var(--cor-preco-de-freela);
-  --cor-tinta: var(--cor-preco-de-freela-tinta);
 }
 .ferramenta-rescisao {
   --cor: var(--cor-rescisao);

@@ -1,6 +1,6 @@
 /**
  * nao-encontrada.js: na página 404, um endereço que só erra na maiúscula, no acento ou na barra do
- * fim (/MEI, /Clt-x-PJ/, /preço-de-freela) leva direto à página certa. O servidor diferencia
+ * fim (/MEI, /Clt-x-PJ/, /salário-líquido) leva direto à página certa. O servidor diferencia
  * maiúscula de minúscula; este arquivo resolve para quem digitou ou recebeu o link assim.
  *
  * A lista vem do menu da própria 404 (calculadoras e Tabelas 2026).
