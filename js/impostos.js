@@ -171,3 +171,29 @@ export function situacaoMei({ faturamento, mesAbertura } = {}) {
   else if (faturamento > limite) situacao = 'ate-20';
   return { limite, comTolerancia, excesso, situacao };
 }
+
+/**
+ * IR do 13º salário em 2026 (acrescentado pela calculadora de rescisão, /rescisao).
+ *
+ * Regra, com as fontes (Planalto, consultado em 09/12/2026):
+ * - O 13º é tributado à parte, só na fonte, sobre o valor inteiro, no mês da quitação (Lei 8.134/1990,
+ *   art. 16, II e III), pela tabela progressiva mensal (Lei 7.713/1988, art. 26).
+ *   https://www.planalto.gov.br/ccivil_03/leis/l8134.htm
+ * - Deduções: as do art. 7º da Lei 8.134/1990 (art. 16, IV): INSS, dependentes, pensão e "as demais
+ *   deduções admitidas na legislação em vigor" (art. 7º, III). Entre elas está o desconto simplificado
+ *   mensal (Lei 9.250/1995, art. 4º, §2º, R$ 607,20), usado no lugar das outras quando dá menos imposto.
+ *   A lei não proíbe o simplificado no 13º e os sistemas de folha o aplicam; é o que faz este cálculo.
+ * - A redução de 2026 também vale para o 13º: "também será aplicada no cálculo do imposto cobrado
+ *   exclusivamente na fonte no pagamento do décimo terceiro salário" (Lei 9.250/1995, art. 3º-A, §3º,
+ *   incluído pela Lei 15.270/2025). O limite (R$ 5.000 e R$ 7.350) é medido no 13º bruto, o "valor
+ *   integral" tributado. https://www.planalto.gov.br/ccivil_03/leis/l9250.htm
+ * Resultado: 13º de até R$ 5.000 não paga IR; de R$ 5.000,01 a R$ 7.350, paga menos que pela tabela.
+ *
+ *   irrf13({ valor: 5000, inss: 501.51 })   // { imposto: 0, ... } (só com o INSS daria R$ 23,78)
+ *
+ * @param {{valor: number, inss?: number, dependentes?: number, pensao?: number}} p valor: o 13º bruto
+ * @returns o mesmo objeto de irrfMensal ({ imposto, impostoTabela, reducao, base, usouSimplificado, … })
+ */
+export function irrf13({ valor, inss = 0, dependentes = 0, pensao = 0 }) {
+  return irrfMensal({ rendimento: valor, inss, dependentes, pensao, deducao: 'auto' });
+}
