@@ -208,3 +208,12 @@ test('entradas vazias ou estranhas não quebram a conta', () => {
   assert.equal(r.aliquotaEfetiva, 0);
   assert.equal(contaLiquido({}).bruto, 0);
 });
+
+test('prévia da inicial: o líquido do salário digitado, com o link já preenchido', async () => {
+  const { default: previa } = await import('../js/previas/salario-liquido.js');
+  // R$ 5.000: líquido R$ 4.498,49 (caso acima).
+  const p = previa(5000);
+  assert.equal(p.valor, 4498.49);
+  assert.equal(p.href, '/salario-liquido/#salario=5000');
+  assert.equal(previa(0), null);
+});

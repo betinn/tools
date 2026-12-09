@@ -6,11 +6,6 @@
  * Computador (≥ 900px): tudo à esquerda e a resposta fixa à direita.
  */
 
-/* A cor desta ferramenta (lilás) e a tinta legível sobre ela (contraste ≥ 7:1 nos dois sentidos). */
-.ferramenta-salario-liquido {
-  --cor: #c4b5ff;
-  --cor-tinta: #150d33;
-}
 :root {
   --parte-inss: #f5c26b;
   --parte-ir: #ff8f7d;
