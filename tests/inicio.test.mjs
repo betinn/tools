@@ -10,23 +10,30 @@ const inicio = ler('index.html');
 const semTags = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
-const ORDEM = ['salario-liquido', 'rescisao', 'clt-x-pj', 'mei', 'preco-de-freela', 'tabelas-2026'];
+const ORDEM = ['salario-liquido', 'rescisao', 'clt-x-pj', 'mei', 'tabelas-2026'];
+// O nome diz o que a ferramenta é (nunca uma pergunta) e é o mesmo em todo lugar: menu, 404, ItemList e "Veja também".
+const NOMES = {
+  'salario-liquido': ['Salário líquido', 'Quanto sobra do salário CLT depois do INSS e do IR'],
+  rescisao: ['Rescisão e 13º', 'Quanto você recebe ao sair do emprego e no 13º'],
+  'clt-x-pj': ['CLT x PJ', 'Qual paga mais: carteira assinada ou PJ'],
+  mei: ['MEI: DAS e limite', 'Valor do boleto do mês e quanto falta para o limite'],
+  'tabelas-2026': ['Tabelas INSS e IR 2026', 'Faixas e valores oficiais de 2026, com fonte'],
+};
 const url = (nome) => `https://tools.rascunhos.app/${nome}/`;
 const menuDe = (html) => [...html.matchAll(/<a class="menu-item[^"]*" href="\/([a-z0-9-]+)\/">/g)].map((m) => m[1]);
 
-test('inicial e 404: o menu tem as 6 páginas, nesta ordem, cada calculadora com ícone, nome e frase curta', () => {
+test('inicial e 404: o menu tem as páginas nesta ordem, cada calculadora com ícone, o nome e a linha de apoio', () => {
   for (const html of [inicio, ler('404.html')]) {
     assert.deepEqual(menuDe(html), ORDEM);
-    for (const nome of ORDEM.slice(0, 5)) {
+    const nomes = [...html.matchAll(/<span class="menu-nome">([^<]+)<\/span>\s*<span class="menu-frase">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(nomes, ORDEM.map((n) => NOMES[n]));
+    for (const nome of ORDEM.slice(0, -1)) {
       const i = html.indexOf(`<!-- ferramenta: ${nome} -->`);
       const f = html.indexOf(`<!-- /ferramenta: ${nome} -->`);
       assert.ok(i > 0 && f > i, `bloco ${nome}`);
       const bloco = html.slice(i, f);
       assert.match(bloco, new RegExp(`<li class="ferramenta-${nome}">`));
       assert.match(bloco, /<svg class="menu-icone"[^>]*aria-hidden="true"/);
-      const frase = bloco.match(/<span class="menu-frase">([^<]+)<\/span>/)[1];
-      assert.ok(frase.split(' ').length <= 7, `${nome}: frase com mais de 7 palavras`);
-      assert.match(bloco, /<span class="menu-nome">[^<]{2,20}<\/span>/);
     }
   }
 });
@@ -37,6 +44,7 @@ test('menu, sitemap e ItemList: as mesmas páginas, nos dois sentidos', () => {
   const lista = ld['@graph'].find((n) => n['@type'] === 'ItemList').itemListElement;
   lista.forEach((item, i) => assert.equal(item.position, i + 1));
   assert.deepEqual(lista.map((i) => i.url), ORDEM.map(url), 'ItemList na ordem do menu');
+  assert.deepEqual(lista.map((i) => i.name), ORDEM.map((n) => NOMES[n][0]), 'ItemList com os nomes do menu');
   assert.deepEqual([...noSitemap].sort(), ORDEM.map(url).sort(), 'sitemap = menu');
 });
 
@@ -86,7 +94,7 @@ test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD',
   }
   for (const f of [...SIMPLES.anexos.III, ...SIMPLES.anexos.V].filter((x) => x.deduzir)) assert.ok(texto.includes(formatarReal(f.deduzir)), `Simples ${f.deduzir}`);
   assert.ok(texto.includes(CONFERIDO_EM_TEXTO));
-  for (const link of ['/clt-x-pj/', '/mei/', '/preco-de-freela/', '/salario-liquido/', '/rescisao/']) assert.ok(html.includes(`href="${link}"`), link);
+  for (const link of ['/clt-x-pj/', '/mei/', '/salario-liquido/', '/rescisao/']) assert.ok(html.includes(`href="${link}"`), link);
   const [ld] = jsonLd(html);
   const tipos = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(tipos, ['Article', 'BreadcrumbList', 'FAQPage']);
@@ -95,7 +103,7 @@ test('tabelas 2026: os números vêm de js/fiscal-2026.js, com fonte e JSON-LD',
 });
 
 test('ferramentas: canonical, OG próprio, JSON-LD com WebApplication, FAQPage e BreadcrumbList, e "Veja também"', () => {
-  for (const nome of ['clt-x-pj', 'mei', 'preco-de-freela']) {
+  for (const nome of ['clt-x-pj', 'mei']) {
     const html = ler(`${nome}/index.html`);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://tools\.rascunhos\.app/${nome}/">`));
     assert.match(html, new RegExp(`<meta property="og:image" content="https://tools\.rascunhos\.app/img/og-${nome}\.png">`));
@@ -147,4 +155,27 @@ test('tabelas 2026: seguro-desemprego e rescisão vêm de js/fiscal-2026.js', as
   assert.ok(texto.includes(`${r.avisoBaseDias} dias, mais ${r.avisoPorAno} por ano`) && texto.includes(`até ${r.avisoMaximoDias} dias`));
   assert.ok(texto.includes(`tem ${r.prazoPagamentoDias} dias`));
   assert.ok(texto.includes(`até ${r.primeiraParcela13.dia} de novembro`) && texto.includes(`até ${r.segundaParcela13.dia} de dezembro`));
+});
+
+test('"Veja também" de todas as páginas: os nomes e as linhas de apoio do menu, e nada do Preço de freela', () => {
+  for (const pagina of ['salario-liquido', 'rescisao', 'clt-x-pj', 'mei', 'tabelas-2026']) {
+    const html = ler(`${pagina}/index.html`);
+    const veja = html.slice(html.indexOf('<!-- veja-tambem -->'), html.indexOf('<!-- /veja-tambem -->'));
+    for (const [, alvo, nome, frase] of veja.matchAll(/href="\/([a-z0-9-]+)\/"><strong>([^<]+)<\/strong> <span>([^<]+)<\/span>/g)) {
+      assert.deepEqual([nome, frase], [NOMES[alvo][0], `${NOMES[alvo][1]}.`], `${pagina} → ${alvo}`);
+    }
+  }
+  for (const arquivo of ['index.html', '404.html', 'sitemap.xml', 'tabelas-2026/index.html', 'salario-liquido/index.html', 'rescisao/index.html', 'clt-x-pj/index.html', 'mei/index.html']) {
+    assert.doesNotMatch(ler(arquivo), /preco-de-freela/, arquivo);
+  }
+});
+
+test('salário líquido e rescisão: H1 diz o que a ferramenta é, e o title começa por ele', () => {
+  for (const [pagina, h1] of [['salario-liquido', 'Calculadora de salário líquido 2026'], ['rescisao', 'Calculadora de rescisão e 13º 2026']]) {
+    const html = ler(`${pagina}/index.html`);
+    assert.match(html, new RegExp(`<h1 class="titulo" id="titulo">${h1}</h1>`));
+    const titulo = html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(titulo.startsWith(h1) && titulo.length <= 65, titulo);
+    assert.match(html, new RegExp(`<meta property="og:title" content="${h1}">`));
+  }
 });

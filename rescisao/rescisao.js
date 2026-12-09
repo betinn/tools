@@ -187,7 +187,7 @@ function textoAjudaAviso() {
 }
 
 // ---- Modo
-const TITULOS = { rescisao: 'Quanto vou receber se sair do emprego?', decimo: 'Quanto vou receber de 13º?' };
+const TITULOS = { rescisao: 'Calculadora de rescisão e 13º 2026', decimo: 'Calculadora do 13º salário 2026' };
 const SUB_RESCISAO = $('#sub').textContent;
 const SUB_DECIMO = 'Calculadora do 13º salário de 2026: as duas parcelas, o INSS e o imposto de renda, e quanto ainda falta cair.';
 /** Ao trocar de modo, o salário (e a média de variáveis) já digitado vai junto se o outro estiver vazio. */
@@ -751,7 +751,7 @@ aoMudarEstado((s) => {
 // ---- Ações
 for (const botao of $$('[data-acao="compartilhar"]')) {
   ligarCompartilhar(botao, {
-    titulo: 'Quanto vou receber se sair do emprego?',
+    titulo: 'Calculadora de rescisão e 13º 2026',
     texto: () => {
       if (modoAtual() === 'decimo' && ultimoDecimo) return `Meu 13º de 2026 dá ${real(ultimoDecimo.liquido)} já com os descontos. Veja a conta:`;
       if (ultimoRescisao) {

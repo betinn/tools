@@ -22,7 +22,7 @@ test('a folga da barra presa só vale quando a barra está presa (condição com
 });
 
 test('ferramenta que repete a condição da barra solta usa a mesma do base.css', () => {
-  for (const css of ['clt-x-pj/clt-x-pj.css', 'mei/mei.css', 'preco-de-freela/preco-de-freela.css']) {
+  for (const css of ['clt-x-pj/clt-x-pj.css', 'mei/mei.css']) {
     for (const [condicao] of ler(css).matchAll(/@media \(max-height: [^{]+/g)) {
       assert.equal(condicao.trim(), BARRA_SOLTA, css);
     }

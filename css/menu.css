@@ -5,9 +5,9 @@
  * ícone na cor da ferramenta, nome curto, uma frase de até 7 palavras e uma seta. Depois da grade, as
  * Tabelas 2026 num bloco largo e baixo, só com contorno: referência, não calculadora.
  *
- * Grade, com 5 calculadoras (e certo para outras quantidades):
- *   - celular: 2 colunas de blocos quase quadrados; se sobrar um sozinho, ele ocupa a linha inteira;
- *   - tablet (≥ 640px): 3 colunas; a última linha incompleta divide a largura entre os que sobraram;
+ * Grade (certa para qualquer quantidade; hoje são 4 calculadoras):
+ *   - celular e tablet: 2 colunas; se sobrar um sozinho, ele ocupa a linha inteira, deitado.
+ *     No celular os blocos são quase quadrados; do tablet para cima, mais baixos;
  *   - computador (≥ 1100px): todas numa linha só.
  * Animação: entrada em cascata (40 ms entre blocos), encolhida leve no toque e subida no hover.
  * Só transform e opacity; prefers-reduced-motion desliga o movimento.
@@ -51,6 +51,7 @@
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* todas as linhas com a altura da mais alta */
   gap: var(--e-3);
   margin: 0;
   padding: 0;
@@ -67,38 +68,18 @@
 }
 
 @media (min-width: 640px) {
-  .menu {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--e-4);
-  }
-  .menu > li,
-  .menu > li:nth-child(odd):last-child {
-    grid-column: span 2;
-  }
-  /* Última linha com dois: cada um fica com metade. Com um: a linha inteira. */
-  .menu > li:nth-child(3n + 1):nth-last-child(2),
-  .menu > li:nth-child(3n + 1):nth-last-child(2) + li {
-    grid-column: span 3;
-  }
-  .menu > li:nth-child(3n + 1):last-child {
-    grid-column: 1 / -1;
-  }
+  .menu,
   .menu-bloco {
     gap: var(--e-4);
   }
 }
-
 @media (min-width: 1100px) {
   .menu {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
-  .menu > li,
-  .menu > li:nth-child(odd):last-child,
-  .menu > li:nth-child(3n + 1):nth-last-child(2),
-  .menu > li:nth-child(3n + 1):nth-last-child(2) + li,
-  .menu > li:nth-child(3n + 1):last-child {
+  .menu > li:nth-child(odd):last-child {
     grid-column: auto;
   }
 }
@@ -117,6 +98,7 @@
   row-gap: var(--e-1);
   width: 100%;
   aspect-ratio: 1 / 0.92; /* mínimo: se o texto não couber (letra grande), o bloco cresce */
+  align-self: stretch; /* blocos da mesma linha com a mesma altura */
   padding: var(--e-4);
   border: 1px solid var(--fio);
   border-radius: var(--raio-g);
@@ -168,7 +150,7 @@
 .menu-frase {
   grid-area: frase;
   color: var(--texto-2);
-  font-size: var(--texto-p);
+  font-size: max(0.875rem, var(--texto-p) * 0.95); /* nunca abaixo de 14px */
   line-height: 1.3;
 }
 
@@ -219,35 +201,12 @@
 .menu-referencia .menu-seta {
   align-self: center;
 }
+/* Tablet e computador: blocos mais baixos, sem o vazio entre o ícone e o nome. */
 @media (min-width: 640px) {
-  .menu > li:nth-child(odd):last-child .menu-item {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr auto auto;
-    grid-template-areas:
-      "icone seta"
-      ". ."
-      "nome nome"
-      "frase frase";
-    align-items: stretch;
-    aspect-ratio: 1 / 0.92;
-  }
-  .menu > li:nth-child(odd):last-child .menu-seta {
-    align-self: start;
-  }
-}
-/* Em 3 colunas, os blocos que dividem a última linha ficam mais largos: não precisam ser quadrados. */
-@media (min-width: 640px) and (max-width: 1099px) {
-  .menu > li:nth-child(3n + 1):nth-last-child(2) .menu-item,
-  .menu > li:nth-child(3n + 1):nth-last-child(2) + li .menu-item {
+  .menu > li .menu-item {
+    grid-template-rows: auto var(--e-5) auto 1fr; /* sobra vai para baixo: nomes alinhados */
     aspect-ratio: auto;
-  }
-}
-
-/* Computador: todos numa linha, um pouco mais baixos que quadrados. */
-@media (min-width: 1100px) {
-  .menu > li .menu-item,
-  .menu > li:nth-child(odd):last-child .menu-item {
-    aspect-ratio: 1 / 0.8;
+    padding: var(--e-5);
   }
 }
 
