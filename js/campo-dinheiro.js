@@ -1,0 +1,135 @@
+/**
+ * campo-dinheiro.js: máscara de real num <input>, feita para o teclado numérico do celular.
+ *
+ * HTML (o rótulo e o "R$" ficam no HTML, ver css/base.css, bloco .campo):
+ *   <label for="salario">Salário bruto por mês</label>
+ *   <div class="campo-caixa">
+ *     <span class="campo-prefixo" aria-hidden="true">R$</span>
+ *     <input id="salario" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+ *   </div>
+ *
+ * JS:
+ *   import { ligarCampoDinheiro } from '/js/campo-dinheiro.js';
+ *   const campo = ligarCampoDinheiro(document.querySelector('#salario'), {
+ *     centavos: true,                  // aceita vírgula e até 2 casas (padrão true)
+ *     aoMudar: (valor) => calcular(),  // valor: number ou null (campo vazio)
+ *   });
+ *   campo.valor;          // number ou null
+ *   campo.definir(5000);  // escreve "5.000" no campo (sem disparar aoMudar)
+ *
+ * Como se comporta:
+ *   - Põe os pontos de milhar enquanto a pessoa digita: "5000" vira "5.000".
+ *   - O cursor fica onde estava, contando dígitos, então apagar ou digitar no meio não faz ele pular.
+ *   - Um ponto digitado vira vírgula (alguns teclados de celular só têm ponto).
+ *   - Colar "R$ 5.000,00", "5000.5" ou "5,000.50" funciona (usa lerReal de dinheiro.js).
+ *   - Não força ",00": a pessoa vê o que digitou.
+ */
+
+import { lerReal, formatarReal } from './dinheiro.js';
+
+/** Formata o texto cru mantendo só dígitos e a primeira vírgula, com pontos de milhar. */
+export function mascararTexto(texto, { centavos = true } = {}) {
+  let t = String(texto).replace(/[^\d,]/g, '');
+  let inteiro = t;
+  let decimal = null;
+  const virgula = t.indexOf(',');
+  if (virgula !== -1) {
+    inteiro = t.slice(0, virgula);
+    decimal = centavos ? t.slice(virgula + 1).replace(/,/g, '').slice(0, 2) : null;
+  }
+  inteiro = inteiro.replace(/^0+(?=\d)/, '');
+  if (inteiro === '' && decimal !== null) inteiro = '0';
+  const comPontos = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return decimal !== null ? `${comPontos},${decimal}` : comPontos;
+}
+
+/** Quantos caracteres "que contam" (dígitos e vírgula) há antes da posição. */
+function contarSignificativos(texto, posicao) {
+  let n = 0;
+  for (let i = 0; i < posicao && i < texto.length; i++) if (/[\d,]/.test(texto[i])) n++;
+  return n;
+}
+
+/** Posição no texto formatado logo depois do n-ésimo caractere que conta. */
+function posicaoDoSignificativo(texto, n) {
+  if (n <= 0) return 0;
+  let vistos = 0;
+  for (let i = 0; i < texto.length; i++) {
+    if (/[\d,]/.test(texto[i])) vistos++;
+    if (vistos === n) return i + 1;
+  }
+  return texto.length;
+}
+
+export function ligarCampoDinheiro(input, { centavos = true, aoMudar = () => {} } = {}) {
+  if (!input.hasAttribute('inputmode')) input.setAttribute('inputmode', 'decimal');
+  input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
+  input.spellcheck = false;
+
+  let ultimo = input.value;
+
+  function aplicar(novoTexto, cursorSignificativo) {
+    const formatado = mascararTexto(novoTexto, { centavos });
+    input.value = formatado;
+    if (document.activeElement === input && cursorSignificativo != null) {
+      const pos = posicaoDoSignificativo(formatado, cursorSignificativo);
+      input.setSelectionRange(pos, pos);
+    }
+    if (formatado !== ultimo) {
+      ultimo = formatado;
+      aoMudar(lerReal(formatado));
+    }
+  }
+
+  input.addEventListener('input', (e) => {
+    let texto = input.value;
+    let cursor = input.selectionStart ?? texto.length;
+    // Ponto digitado vira vírgula (teclado de celular sem vírgula).
+    if (e.data === '.' && centavos && !texto.slice(0, cursor - 1).includes(',') && !texto.slice(cursor).includes(',')) {
+      texto = texto.slice(0, cursor - 1) + ',' + texto.slice(cursor);
+    }
+    // Uma segunda vírgula digitada é ignorada.
+    const virgulas = (texto.match(/,/g) || []).length;
+    if (virgulas > 1 && e.data && /[,.]/.test(e.data)) {
+      texto = texto.slice(0, cursor - 1) + texto.slice(cursor);
+      cursor -= 1;
+    }
+    aplicar(texto, contarSignificativos(texto, cursor));
+  });
+
+  input.addEventListener('paste', (e) => {
+    const colado = e.clipboardData?.getData('text');
+    if (colado == null) return;
+    const valor = lerReal(colado);
+    if (valor == null) return;
+    e.preventDefault();
+    const texto = formatarReal(Math.abs(valor), { centavos, simbolo: false }).replace(/,00$/, '');
+    aplicar(texto, null);
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
+
+  // Ao sair do campo, completa a casa decimal pela metade: "10,5" vira "10,50".
+  input.addEventListener('blur', () => {
+    if (/,\d$/.test(input.value)) {
+      input.value += '0';
+      ultimo = input.value;
+    } else if (/,$/.test(input.value)) {
+      input.value = input.value.slice(0, -1);
+      ultimo = input.value;
+    }
+  });
+
+  return {
+    get valor() {
+      return lerReal(input.value);
+    },
+    definir(valor) {
+      if (valor == null || !Number.isFinite(valor)) {
+        input.value = '';
+      } else {
+        input.value = formatarReal(valor, { centavos, simbolo: false }).replace(/,00$/, '');
+      }
+      ultimo = input.value;
+    },
+  };
+}
