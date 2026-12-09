@@ -38,6 +38,8 @@
   --cor-mei-tinta: #1d1400;
   --cor-preco-de-freela: #86e3b0;
   --cor-preco-de-freela-tinta: #05200f;
+  --cor-salario-liquido: #c4b5ff;
+  --cor-salario-liquido-tinta: #150d33;
 
   /* A cor "da página": a ferramenta troca com a classe no <body>. Na inicial, neutra. */
   --cor: #f3f1ec;
@@ -99,6 +101,10 @@
 .ferramenta-preco-de-freela {
   --cor: var(--cor-preco-de-freela);
   --cor-tinta: var(--cor-preco-de-freela-tinta);
+}
+.ferramenta-salario-liquido {
+  --cor: var(--cor-salario-liquido);
+  --cor-tinta: var(--cor-salario-liquido-tinta);
 }
 
 /* ---- Base ------------------------------------------------------------------------------------ */

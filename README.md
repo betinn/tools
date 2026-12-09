@@ -30,6 +30,10 @@ São arquivos estáticos, sem build e sem dependências.
 <tr><td><code>/preco-de-freela</code></td><td>Quanto cobrar pelo meu freela?</td><td>no ar</td></tr>
 <!-- /ferramenta: preco-de-freela -->
 
+<!-- ferramenta: salario-liquido -->
+<tr><td><code>/salario-liquido</code></td><td>Quanto cai na minha conta?</td><td>no ar</td></tr>
+<!-- /ferramenta: salario-liquido -->
+
 </tbody>
 </table>
 
