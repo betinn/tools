@@ -259,5 +259,5 @@ export function compararCltPj(e) {
   const pedidoExato = valorPjPara(clt.total * (1 + margem), detalhesPj);
   const pedido = pedidoExato == null ? null : arredondarPedido(pedidoExato);
   const pedidoBolso = pedido == null ? null : contaPj({ ...detalhesPj, valor: pedido }).bolso;
-  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, volta, entradas: d };
+  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, volta, tetoMei: tetoMei(detalhesPj), entradas: d };
 }

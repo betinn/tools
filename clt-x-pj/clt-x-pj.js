@@ -152,7 +152,7 @@ function desenharBarras(r) {
 }
 
 const TEXTO_AVISO = {
-  'mei-passou': (r) => `Com ${real(r.pj.faturamento)} no ano, o faturamento passa do limite do MEI (${real(MEI.limiteAnual)}). A conta usou o Simples com fator R.`,
+  'mei-passou': (r) => `Com ${real(r.pj.faturamento)} no ano, o faturamento passa do limite do MEI (${real(MEI.limiteAnual)}), então a conta usou o Simples, com contador. Acima de ${real(r.tetoMei)} por mês, uma proposta um pouco maior pode render menos que uma dentro do MEI.`,
   'caiu-no-v': (r) => `Com esse pró-labore, o fator R fica em ${pct(r.pj.fatorR)}, abaixo de ${pct(SIMPLES.fatorRMinimo)}: a empresa cai no anexo V, que cobra mais imposto. Deixe o pró-labore vazio para o automático.`,
   'ficou-no-iii': (r) => `Com pró-labore de ${real(r.pj.proLabore)}, o fator R já fica em ${pct(r.pj.fatorR)} (${pct(SIMPLES.fatorRMinimo)} ou mais): a empresa fica no anexo III mesmo, que cobra menos.`,
   'mei-atividade': () => 'Confira na lista oficial se a sua atividade pode ser MEI: muitas profissões intelectuais e regulamentadas não podem. Se não puder, use o Simples.',
@@ -246,7 +246,7 @@ function desenharAjudas(e) {
   $('#pl').placeholder = e.pj > 0 ? `automático: ${formatarReal(auto, { centavos: false, simbolo: false })}` : 'automático';
   $('#pl-ajuda').textContent =
     regime === 'iii'
-      ? `O "salário" que a empresa paga a você, com INSS. Vazio: ${pct(SIMPLES.fatorRMinimo)} do faturamento${e.pj > 0 ? ` (agora, ${real(auto)})` : ''}, o mínimo para ficar no anexo III, e nunca menos que um salário mínimo (${real(SALARIO_MINIMO)}).`
+      ? `O "salário" que a empresa paga a você, com INSS. Vazio: ${pct(SIMPLES.fatorRMinimo)} do faturamento do ano dividido por 12${e.pj > 0 ? ` (agora, ${real(auto)})` : ''}, o mínimo para ficar no anexo III, e nunca menos que um salário mínimo (${real(SALARIO_MINIMO)}).`
       : `O "salário" que a empresa paga a você, com INSS. Vazio: um salário mínimo (${real(SALARIO_MINIMO)}).`;
   $('#contador').placeholder = regime === 'mei' ? '0' : String(CONTADOR_SIMPLES);
 }
@@ -292,9 +292,14 @@ function resumoAjustes(e) {
   partes.push(e.vr || e.saude ? `benefícios de ${real(e.vr + e.saude)} por mês` : 'sem benefícios');
   if (e.plr) partes.push('com PLR');
   if (e.dependentes) partes.push(`${e.dependentes} dependente${e.dependentes > 1 ? 's' : ''}`);
-  partes.push(e.regime === 'mei' ? 'empresa MEI' : 'empresa no Simples');
+  partes.push(e.regime === 'mei' ? (ultimo?.pj?.regime && ultimo.pj.regime !== 'mei' ? 'MEI pedido, mas a conta usou o Simples (passou do limite)' : 'empresa MEI') : 'empresa no Simples');
   partes.push(`${e.ferias} dias por ano sem receber no PJ`);
-  $('#ajustes-resumo').textContent = `Agora: ${partes.join(', ')}. Toque para mudar.`;
+  const resumo = $('#ajustes-resumo');
+  resumo.textContent = `Agora: ${partes.join(', ')}.`;
+  const dica = document.createElement('span');
+  dica.className = 'so-toque';
+  dica.textContent = ' Toque para mudar.';
+  resumo.append(dica);
 }
 
 function atualizar({ soNegociar = false } = {}) {
@@ -336,6 +341,9 @@ function atualizar({ soNegociar = false } = {}) {
       const forte = document.createElement('strong');
       forte.textContent = `${real(r.equilibrio)} por mês`;
       $('#equilibrio').append('Ponto de equilíbrio: abaixo de ', forte, ', a CLT ganha.');
+      if (r.tetoMei != null && r.equilibrio > r.tetoMei) {
+        $('#equilibrio').append(` No MEI não dá para empatar: até ${real(r.tetoMei)} por mês, o limite do MEI, o PJ fica abaixo da CLT. O equilíbrio já é no Simples, com contador.`);
+      }
       if (r.volta) {
         const faixa = r.volta.ate == null ? `acima de ${real(r.volta.de)}` : `entre ${real(r.volta.de)} e ${real(r.volta.ate)}`;
         $('#equilibrio').append(` Mas ${faixa} por mês a CLT volta a ganhar: o faturamento passa do limite do MEI e a conta vai para o Simples, com mais imposto e contador.`);
@@ -353,6 +361,7 @@ function atualizar({ soNegociar = false } = {}) {
       if (!semMovimento()) encaixar(barraAcao);
     }
   }
+  resumoAjustes(e);
   desenharNegociar(r);
 }
 
