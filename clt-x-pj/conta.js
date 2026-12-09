@@ -259,5 +259,15 @@ export function compararCltPj(e) {
   const pedidoExato = valorPjPara(clt.total * (1 + margem), detalhesPj);
   const pedido = pedidoExato == null ? null : arredondarPedido(pedidoExato);
   const pedidoBolso = pedido == null ? null : contaPj({ ...detalhesPj, valor: pedido }).bolso;
-  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, volta, tetoMei: tetoMei(detalhesPj), entradas: d };
+  // Se a pessoa não escolheu MEI e a proposta cabe nele, a conta como MEI vai junto: muda a resposta
+  // para quem pode ser MEI, mas fica de lado porque muitas profissões não podem.
+  let comoMei = null;
+  if (d.regime !== 'mei') {
+    const m = contaPj({ ...detalhesPj, regime: 'mei', contador: null, valor: d.pj });
+    if (m && m.regime === 'mei') {
+      const dif = arredondar(m.bolso - clt.total);
+      comoMei = { bolso: m.bolso, diferenca: dif, vencedor: Math.abs(dif) < Math.max(1, clt.total * 0.001) ? 'empate' : dif > 0 ? 'pj' : 'clt' };
+    }
+  }
+  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, volta, tetoMei: tetoMei(detalhesPj), comoMei, entradas: d };
 }

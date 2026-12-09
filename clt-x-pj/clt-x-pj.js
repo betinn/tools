@@ -26,7 +26,7 @@ import { lerEstado, escreverEstado, aoMudarEstado } from '/js/estado-url.js';
 import { ligarCompartilhar, avisar } from '/js/compartilhar.js';
 import { criarResultado } from '/js/resultado.js';
 import { formatarReal, formatarPorcentagem } from '/js/dinheiro.js';
-import { crescer, encaixar, contar, semMovimento } from '/js/animacao.js';
+import { crescer, encaixar, contar, semMovimento, DURACAO } from '/js/animacao.js';
 import { SALARIO_MINIMO, SIMPLES, MEI, FGTS, INSS_PRO_LABORE } from '/js/fiscal-2026.js';
 import { compararCltPj, PADROES, CONTADOR_SIMPLES, proLaboreAutomatico } from './conta.js';
 
@@ -148,7 +148,8 @@ function desenharBarras(r) {
     );
   }
   $('#total-clt').textContent = `${real(totais.clt)} pagos pela empresa no ano`;
-  $('#total-pj').textContent = `${real(totais.pj)} faturados no ano`;
+  const meses = r.pj.meses.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  $('#total-pj').textContent = r.pj.dias > 0 ? `${real(totais.pj)} faturados no ano (${meses} meses: ${r.pj.dias} dias parado)` : `${real(totais.pj)} faturados no ano`;
 }
 
 const TEXTO_AVISO = {
@@ -198,12 +199,17 @@ function passos(r) {
 let contagemPedido = null;
 let pedidoAnterior = null;
 
-function textoPronto(r) {
-  const valor = real(r.pedido);
+function textoPronto(r, cobre) {
+  const perdas = `(13º, férias pagas, FGTS${r.clt.beneficios > 0 ? ', benefícios' : ''}) e os impostos e custos de manter uma empresa`;
+  if (cobre) {
+    return (
+      `Olá! Agradeço a proposta. Fiz as contas de trocar a CLT pelo PJ, considerando o que deixo de ter ${perdas}, ` +
+      `e o valor de ${real(r.entradas.pj)} por mês faz sentido para mim. Podemos seguir com ele?`
+    );
+  }
   return (
-    `Olá! Agradeço a proposta. Fiz as contas de trocar a CLT pelo PJ, considerando o que deixo de ter ` +
-    `(13º, férias pagas, FGTS${r.clt.beneficios > 0 ? ', benefícios' : ''}) e os impostos e custos de manter uma empresa. ` +
-    `Para a mudança fazer sentido para mim, eu precisaria de ${valor} por mês. ` +
+    `Olá! Agradeço a proposta. Fiz as contas de trocar a CLT pelo PJ, considerando o que deixo de ter ${perdas}. ` +
+    `Para a mudança fazer sentido para mim, eu precisaria de ${real(r.pedido)} por mês. ` +
     `Podemos conversar sobre esse valor?`
   );
 }
@@ -214,13 +220,18 @@ function desenharNegociar(r) {
     valor.textContent = '–';
     return;
   }
+  // Se a proposta já passa da meta, o certo é aceitar a proposta, nunca pedir menos que ela.
+  const cobre = r.pedido <= r.entradas.pj;
+  const mostrar = cobre ? r.entradas.pj : r.pedido;
   contagemPedido?.parar();
-  contagemPedido = contar({ de: pedidoAnterior ?? r.pedido, para: r.pedido, aoPasso: (v) => (valor.textContent = real(v)) });
-  pedidoAnterior = r.pedido;
-  const margem = r.margem > 0 ? `, ${pct(r.margem)} a mais que o total da CLT (${real(r.clt.total)})` : `, o mesmo que o total da CLT`;
-  const proposta = r.pedido > r.entradas.pj ? ` São ${real(r.pedido - r.entradas.pj)} a mais por mês que a proposta.` : ' A proposta já paga isso.';
-  $('#pedido-explica').textContent = `Com ${real(r.pedido)} por mês, sobram ${real(r.pedidoBolso)} por ano no PJ${margem}.${proposta}`;
-  $('#texto-pronto').value = textoPronto(r);
+  contagemPedido = contar({ de: pedidoAnterior ?? mostrar, para: mostrar, aoPasso: (v) => (valor.textContent = real(v)) });
+  pedidoAnterior = mostrar;
+  $('.pedido-rotulo').textContent = cobre ? 'Pode aceitar' : 'Peça';
+  const meta = r.margem > 0 ? `o total da CLT mais ${pct(r.margem)} (${real(r.clt.total * (1 + r.margem))})` : `o total da CLT (${real(r.clt.total)})`;
+  $('#pedido-explica').textContent = cobre
+    ? `A proposta de ${real(r.entradas.pj)} por mês já passa d${meta}: sobram ${real(r.pj.bolso)} por ano no PJ. Não precisa pedir mais.`
+    : `Com ${real(r.pedido)} por mês, sobram ${real(r.pedidoBolso)} por ano no PJ, pelo menos ${meta}. São ${real(r.pedido - r.entradas.pj)} a mais por mês que a proposta.`;
+  $('#texto-pronto').value = textoPronto(r, cobre);
 }
 
 function desenharAvisos(r) {
@@ -252,6 +263,50 @@ function desenharAjudas(e) {
 }
 
 let ultimo = null;
+let aceitarBaixo = false;
+let assentar;
+
+// Valor abaixo de um salário mínimo (quem escreve "3" querendo dizer "3 mil"): não mostra a resposta
+// como se fosse séria; oferece o valor em milhares e a opção de seguir com o número digitado.
+function desenharSugestoes(e) {
+  const caixa = $('#sugestoes');
+  caixa.replaceChildren();
+  caixa.hidden = !e;
+  if (!e) return;
+  for (const id of ['clt', 'pj']) {
+    const v = e[id];
+    if (v >= SALARIO_MINIMO || !(v > 0) || v * 1000 > 1e6) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'botao botao-pequeno';
+    b.textContent = `Quis dizer ${real(v * 1000)}?`;
+    b.addEventListener('click', () => {
+      dinheiro[id].definir(v * 1000);
+      atualizar();
+    });
+    caixa.append(b);
+  }
+  const seguir = document.createElement('button');
+  seguir.type = 'button';
+  seguir.className = 'botao botao-secundario botao-pequeno';
+  seguir.textContent = 'O valor é esse mesmo';
+  seguir.addEventListener('click', () => {
+    aceitarBaixo = true;
+    atualizar();
+  });
+  caixa.append(seguir);
+}
+
+// A proposta cabe no MEI e a pessoa não escolheu MEI: a conta como MEI aparece ao lado, com um botão.
+function desenharAlternativa(r) {
+  const caixa = $('#alternativa');
+  const m = r.comoMei;
+  caixa.hidden = !m;
+  if (!m) return;
+  const lado = m.vencedor === 'pj' ? `o PJ renderia ${real(m.diferenca)} a mais por ano` : m.vencedor === 'clt' ? `a CLT ainda renderia ${real(-m.diferenca)} a mais por ano` : 'daria praticamente o mesmo';
+  const virou = m.vencedor !== r.vencedor && m.vencedor !== 'empate' ? ' A resposta muda.' : '';
+  $('#alternativa-texto').textContent = `A conta acima é no Simples, com contador. Esta proposta cabe no MEI, mas muitas profissões não podem ser MEI. Se a sua puder, ${lado}.${virou}`;
+}
 
 function lerEntradas() {
   return {
@@ -309,12 +364,16 @@ function atualizar({ soNegociar = false } = {}) {
   resumoAjustes(e);
   const r = compararCltPj(e);
 
-  if (!r || !r.pj) {
+  const baixo = Boolean(r && r.pj && !aceitarBaixo && (e.clt < SALARIO_MINIMO || e.pj < SALARIO_MINIMO));
+  desenharSugestoes(baixo ? e : null);
+  if (!r || !r.pj || baixo) {
     ultimo = null;
+    clearTimeout(assentar);
     raizResultado.removeAttribute('data-vencedor');
     rotulo.textContent = 'Quem rende mais no ano';
-    const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
+    const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : baixo ? `Confira os valores: ${e.clt < SALARIO_MINIMO ? `salário de ${realC(e.clt)}` : `proposta de ${realC(e.pj)}`} é menos que um salário mínimo (${real(SALARIO_MINIMO)}).` : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
     $('#dica-beneficios').hidden = true;
+    $('#alternativa').hidden = true;
     resultado.limpar(falta);
     barraAcao.hidden = true;
     return;
@@ -323,18 +382,29 @@ function atualizar({ soNegociar = false } = {}) {
   ultimo = r;
 
   if (!soNegociar) {
-    raizResultado.dataset.vencedor = r.vencedor;
     const quanto = real(Math.abs(r.diferenca));
     let frase;
+    let novoRotulo;
     if (r.vencedor === 'empate') {
-      rotulo.textContent = 'Diferença por ano';
+      novoRotulo = 'Diferença por ano';
       frase = 'Dá praticamente o mesmo nos dois.';
     } else {
       const lado = r.vencedor === 'pj' ? 'PJ' : 'CLT';
-      rotulo.textContent = `A mais por ano na ${lado === 'PJ' ? 'proposta PJ' : 'CLT'}`;
+      novoRotulo = `A mais por ano na ${lado === 'PJ' ? 'proposta PJ' : 'CLT'}`;
       frase = `${lado} rende ${quanto} a mais por ano (${pct(r.porcentagem)} a mais que ${lado === 'PJ' ? 'a CLT' : 'o PJ'}).`;
     }
-    resultado.mostrar({ valor: Math.abs(r.diferenca), frase, passos: passos(r) });
+    // O número rola por DURACAO.lenta; rótulo, cor e frase só mudam quando ele para, para os dois
+    // nunca dizerem coisas diferentes na tela.
+    const fraseEl = $('.resultado-frase');
+    resultado.mostrar({ valor: Math.abs(r.diferenca), frase: primeira ? '' : fraseEl.textContent, passos: passos(r) });
+    clearTimeout(assentar);
+    const aplicarFrase = () => {
+      raizResultado.dataset.vencedor = r.vencedor;
+      rotulo.textContent = novoRotulo;
+      fraseEl.textContent = frase;
+    };
+    if (semMovimento()) aplicarFrase();
+    else assentar = setTimeout(aplicarFrase, DURACAO.lenta + 20);
 
     $('#equilibrio').replaceChildren();
     if (r.equilibrio != null) {
@@ -353,6 +423,7 @@ function atualizar({ soNegociar = false } = {}) {
     $('#mes-pj').textContent = real(r.pj.bolso / 12);
     desenharAvisos(r);
     $('#dica-beneficios').hidden = r.clt.beneficios > 0;
+    desenharAlternativa(r);
     $('#barra-resumo').textContent = r.vencedor === 'empate' ? 'Empate no ano' : `${r.vencedor === 'pj' ? 'PJ' : 'CLT'} rende ${quanto} a mais por ano`;
     desenharBarras(r);
     barraAcao.hidden = false;
@@ -371,7 +442,8 @@ function abrirNegociar() {
   painelNegociar.hidden = false;
   for (const b of $$('[data-acao="negociar"]')) b.setAttribute('aria-expanded', 'true');
   if (abrir) encaixar(painelNegociar);
-  painelNegociar.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'start' });
+  const y = painelNegociar.getBoundingClientRect().top + scrollY - 16;
+  scrollTo({ top: y, behavior: semMovimento() ? 'auto' : 'smooth' });
   $('#negociar-titulo').focus({ preventScroll: true });
 }
 for (const b of $$('[data-acao="negociar"]')) b.addEventListener('click', abrirNegociar);
@@ -400,6 +472,13 @@ $('#copiar-texto').addEventListener('click', async () => {
     avisar(ok ? 'Texto copiado. É só colar na conversa.' : 'Selecionei o texto: copie e cole na conversa.');
   }
 });
+
+$('#usar-mei').addEventListener('click', () => {
+  $('input[name="regime"][value="mei"]').checked = true;
+  atualizar();
+  raizResultado.scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'start' });
+});
+for (const id of ['clt', 'pj']) $(`#${id}`).addEventListener('input', () => { aceitarBaixo = false; }, true);
 
 $('#abrir-beneficios').addEventListener('click', (ev) => {
   ev.preventDefault();

@@ -108,7 +108,7 @@
             <span class="campo-prefixo" aria-hidden="true">R$</span>
             <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="clt-ajuda">
           </div>
-          <p class="campo-ajuda" id="clt-ajuda">O da carteira, antes dos descontos.</p>
+          <p class="campo-ajuda" id="clt-ajuda">O bruto: o da carteira, antes dos descontos de INSS e IR.</p>
         </div>
         <div class="campo campo-pj">
           <label for="pj">Proposta PJ, por mês</label>
@@ -126,10 +126,19 @@
         <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
         <output class="resultado-numero" for="clt pj">–</output>
         <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
+        <div class="sugestoes" id="sugestoes" hidden></div>
         <p class="dica" id="dica-beneficios" hidden><strong>Ainda sem benefícios.</strong> Recebe VR, VA ou plano de saúde na CLT? <a href="#ajustes" id="abrir-beneficios">Ponha aqui</a>: isso pode virar a resposta.</p>
 
         <div class="so-com-resultado">
           <p class="equilibrio" id="equilibrio"></p>
+          <details class="oque">
+            <summary>O que é ponto de equilíbrio?</summary>
+            <p>É o valor da proposta PJ que deixa você com o mesmo dinheiro no ano que a CLT. Abaixo dele, a CLT rende mais; acima, o PJ.</p>
+          </details>
+          <div class="alternativa" id="alternativa" hidden>
+            <p id="alternativa-texto"></p>
+            <button type="button" class="botao botao-secundario botao-pequeno" id="usar-mei">Fazer a conta como MEI</button>
+          </div>
           <dl class="por-mes">
             <div><dt>CLT por mês, contando 13º, férias, FGTS e benefícios</dt><dd id="mes-clt">–</dd></div>
             <div><dt>PJ por mês, já sem impostos e custos</dt><dd id="mes-pj">–</dd></div>
@@ -203,7 +212,7 @@
               <label for="saude">Plano de saúde, por mês</label>
               <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
                 <input id="saude" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="saude-ajuda"></div>
-              <p class="campo-ajuda" id="saude-ajuda">Quanto custaria um plano igual se você pagasse do bolso. Padrão: R$ 0.</p>
+              <p class="campo-ajuda" id="saude-ajuda">A mensalidade de um plano individual parecido, que você pagaria como PJ. O preço muda muito com a idade e a cidade: veja no site de uma operadora. Padrão: R$ 0.</p>
             </div>
 
             <div class="campo">
@@ -232,6 +241,10 @@
 
             <fieldset class="campo regimes">
               <legend>Tipo de empresa</legend>
+              <details class="oque oque-regime">
+                <summary>O que é Simples, anexo, fator R e MEI?</summary>
+                <p><strong>Simples Nacional</strong> é o jeito mais simples de pequena empresa pagar imposto: uma guia por mês, com uma porcentagem do que faturou. Quem presta serviço paga pela tabela do <strong>anexo III</strong> (mais barata) ou do <strong>anexo V</strong> (mais cara). O <strong>fator R</strong> decide qual: se o pró-labore for pelo menos 28% do faturamento, vai para o III. <strong>Pró-labore</strong> é o "salário" que a sua empresa paga a você, com INSS. <strong>MEI</strong> é o microempreendedor: um boleto fixo por mês, mas só para algumas profissões e até um faturamento máximo no ano.</p>
+              </details>
               <div class="opcoes" id="regimes">
                 <label class="opcao"><input type="radio" name="regime" value="iii" checked>
                   <span class="opcao-nome">Simples, anexo III (fator R)</span>
