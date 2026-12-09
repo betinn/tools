@@ -530,7 +530,7 @@ function desenharProjeto(r) {
   const conta =
     moeda === 'BRL'
       ? `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${realC(r.horaExata)} por hora ≈ ${real(p.exato)}, arredondado para cima.`
-      : `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${formatarMoeda(emMoeda(r.horaExata), moeda)} por hora ≈ ${formatarMoeda(emMoeda(p.exato), moeda)}, arredondado para cima de 10 em 10 (chegam cerca de ${real(p.exato)} na sua conta).`;
+      : `${num(estado.horasProjeto)} h + ${margem} de margem = ${horasMargem} h × ${formatarMoeda(emMoeda(r.horaExata), moeda)} por hora ≈ ${formatarMoeda(emMoeda(p.exato), moeda)}, arredondado para cima de 10 em 10. Cobrando ${formatar(preco)}, chegam cerca de ${real(preco * cotacaoAtual() * (1 - estado.perdaCambio))} na sua conta.`;
   $('#projeto-conta').textContent = conta;
 
   const rodadas = estado.rodadas;
@@ -641,7 +641,13 @@ addEventListener('scroll', pedirBarra, { passive: true });
 addEventListener('resize', pedirBarra);
 
 // Link com outros números colado na mesma aba: a tela acompanha.
+// Âncoras da própria página (#resultado, #liquido) também mudam o #: essas não são estado; a conta
+// fica como está e o endereço volta a levar os números.
 aoMudarEstado(() => {
+  if (!location.hash.includes('=')) {
+    salvarNaUrl();
+    return;
+  }
   for (const chave of Object.keys(estado)) estado[chave] = PADRAO[chave] ?? null;
   lerDaUrl();
   if (estado.cotacao == null && estado.moeda !== 'BRL') estado.cotacao = cotacaoPadrao(estado.moeda);
