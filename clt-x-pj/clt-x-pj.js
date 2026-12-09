@@ -525,8 +525,20 @@ function aplicarEstado(s) {
   if (['vr', 'saude', 'plr', 'dep', 'regime', 'pl', 'contador', 'custos', 'ferias'].some((k) => s[k] != null)) $('#ajustes').open = true;
 }
 
-aplicarEstado(lerEstado(TIPOS));
+const estadoInicial = lerEstado(TIPOS);
+aplicarEstado(estadoInicial);
 atualizar();
+// Link com a proposta e sem o salário (vem da vitrine): o campo CLT é o próximo passo. No computador ele
+// recebe o foco sem rolar a página; no celular só fica destacado, para não abrir o teclado sozinho.
+if (estadoInicial.pj != null && estadoInicial.clt == null) {
+  const campoClt = $('#clt');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) campoClt.focus({ preventScroll: true });
+  else {
+    const caixa = campoClt.closest('.campo');
+    caixa.classList.add('campo-chamando');
+    campoClt.addEventListener('focus', () => caixa.classList.remove('campo-chamando'), { once: true });
+  }
+}
 aoMudarEstado((s) => {
   aplicarEstado(s);
   atualizar();

@@ -502,3 +502,6 @@
   .opcao-nome { min-height: 2.6em; }
 }
 .dica a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+
+/* Campo que falta, quando o link já trouxe a proposta (no celular, em vez do foco automático). */
+.campos .campo-chamando .campo-caixa { box-shadow: inset 0 0 0 2px var(--cor); }
