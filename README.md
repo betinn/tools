@@ -30,6 +30,10 @@ São arquivos estáticos, sem build e sem dependências.
 <tr><td><code>/preco-de-freela</code></td><td>Quanto cobrar pelo meu freela?</td><td>no ar</td></tr>
 <!-- /ferramenta: preco-de-freela -->
 
+<!-- ferramenta: rescisao -->
+<tr><td><code>/rescisao</code></td><td>Quanto vou receber se sair do emprego? E o 13º?</td><td>no ar</td></tr>
+<!-- /ferramenta: rescisao -->
+
 </tbody>
 </table>
 
@@ -64,6 +68,7 @@ index.html          página central: situações, busca, "comece pelo seu salár
 clt-x-pj/           uma pasta por ferramenta, com index.html (e o CSS e JS só dela)
 mei/
 preco-de-freela/
+rescisao/
 css/base.css        tokens (cores, espaço, tipografia, raios, sombras, movimento) e peças visuais comuns
 css/inicio.css      só da inicial, das páginas provisórias e da 404
 css/veja-tambem.css o bloco "Veja também" no fim de cada ferramenta

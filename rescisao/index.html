@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Calculadora de rescisão e 13º de 2026: o que cai na conta, o prazo, o FGTS com a multa e o seguro-desemprego.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-rescisao.png">
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/veja-tambem.css">
   <link rel="stylesheet" href="/rescisao/rescisao.css">
   <script type="module" src="/js/rodape.js"></script>
   <script type="module" src="/rescisao/rescisao.js"></script>
@@ -81,6 +82,13 @@
             "name": "E se a empresa não pagar a rescisão no prazo?",
             "acceptedAnswer": { "@type": "Answer", "text": "Ela deve uma multa de um salário a você, além das verbas. Primeiro, cobre por escrito e guarde a prova. Se não resolver, procure o sindicato da sua categoria, a Superintendência Regional do Trabalho ou um advogado trabalhista. Você tem até 2 anos depois da saída para entrar na Justiça do Trabalho." }
           }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Calculadoras", "item": "https://tools.rascunhos.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Calculadora de rescisão e 13º 2026", "item": "https://tools.rascunhos.app/rescisao/" }
         ]
       }
     ]
@@ -405,14 +413,6 @@
         <p>Convenção coletiva da sua categoria, insalubridade e periculosidade, horas extras que não foram pagas, faltas que reduzem as férias, estabilidade (gestante, acidente de trabalho, CIPA) e descontos como vale-transporte e empréstimo consignado. Se o termo de rescisão não bater com esta conta, fale com o sindicato da sua categoria ou com um advogado trabalhista.</p>
       </section>
 
-      <nav class="veja" aria-labelledby="veja-titulo">
-        <h2 class="secao-titulo" id="veja-titulo">Veja também</h2>
-        <ul class="veja-lista">
-          <li><a href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong><span>Para comparar uma proposta nova com a carteira assinada.</span></a></li>
-          <li><a href="/mei/"><strong>Quanto custa ser MEI?</strong><span>Se vai trabalhar por conta própria depois da saída.</span></a></li>
-          <li><a href="/preco-de-freela/"><strong>Quanto cobrar pelo meu freela?</strong><span>O preço da hora para cobrir o que a CLT pagava.</span></a></li>
-        </ul>
-      </nav>
     </div>
 
     <div class="barra-acao acoes-barra" id="barra-acao" hidden>
@@ -421,6 +421,19 @@
       <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
     </div>
   </main>
+
+  <!-- veja-tambem -->
+  <aside class="moldura veja" aria-labelledby="veja-titulo">
+    <h2 class="veja-titulo" id="veja-titulo">Veja também</h2>
+    <ul class="veja-lista">
+      <li class="ferramenta-clt-x-pj"><a class="veja-cartao" href="/clt-x-pj/"><strong>Vale mais CLT ou PJ?</strong> <span>Para comparar uma proposta nova com a carteira assinada.</span></a></li>
+      <li class="ferramenta-mei"><a class="veja-cartao" href="/mei/"><strong>Quanto custa ser MEI?</strong> <span>Se vai trabalhar por conta própria depois da saída.</span></a></li>
+      <li class="ferramenta-preco-de-freela"><a class="veja-cartao" href="/preco-de-freela/"><strong>Quanto cobrar pelo meu freela?</strong> <span>O preço da hora para cobrir o que a CLT pagava.</span></a></li>
+      <li><a class="veja-cartao" href="/tabelas-2026/"><strong>Tabelas 2026</strong> <span>INSS, imposto de renda, salário mínimo, MEI e FGTS, com a fonte.</span></a></li>
+      <li><a class="veja-cartao" href="/"><strong>Todas as calculadoras</strong> <span>Comece pelo seu salário e veja a resposta de cada uma.</span></a></li>
+    </ul>
+  </aside>
+  <!-- /veja-tambem -->
 
   <footer class="moldura rodape">
     <p data-conferido>Valores de 2026, conferidos em 08/12/2026, em fontes oficiais (Receita Federal, INSS, Planalto).</p>

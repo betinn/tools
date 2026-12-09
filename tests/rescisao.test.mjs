@@ -261,3 +261,12 @@ test('erros de entrada e comparação de saídas', () => {
   // Ser mandado embora rende mais que o acordo, que rende mais que pedir demissão.
   assert.ok(c[2].naMao > c[1].naMao && c[1].naMao > c[0].naMao);
 });
+
+test('prévia da inicial: o 13º líquido do salário digitado', async () => {
+  const { default: previa } = await import('../js/previas/rescisao.js');
+  // R$ 3.000: 13º de 3.000 − INSS 248,60 − IR 0 = 2.751,40 (o mesmo do teste do 13º acima).
+  const p = previa(3000);
+  assert.equal(p.valor, 2751.4);
+  assert.equal(p.href, '/rescisao/#modo=13&s13=3000');
+  assert.equal(previa(0), null);
+});
