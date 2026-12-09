@@ -530,6 +530,8 @@ textarea {
 /*
  * Fixo embaixo, à esquerda, com a margem da página dos dois lados: no celular, um texto comprido
  * quebra a linha antes da borda direita; no computador, o aviso não passa de 36rem.
+ * Quando há um botão tocado, js/compartilhar.js leva o aviso para cima dele (data-lugar), para não
+ * cobrir o resultado.
  */
 .aviso {
   position: fixed;
@@ -551,6 +553,15 @@ textarea {
 }
 .aviso[data-visivel] {
   opacity: 1;
+  transform: none;
+}
+/* Em cima da barra presa (js/compartilhar.js põe a posição e a altura): o texto no meio da barra. */
+.aviso[data-lugar='barra'] {
+  display: flex;
+  align-items: center;
+  transform: translateY(6px);
+}
+.aviso[data-lugar][data-visivel] {
   transform: none;
 }
 /* Não deu para copiar: o aviso mostra a mensagem para a pessoa selecionar e copiar à mão. */
