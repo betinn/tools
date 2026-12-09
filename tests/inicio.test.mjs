@@ -79,7 +79,7 @@ test('inicial: SEO básico', () => {
 
 test('sitemap e robots', () => {
   const sitemap = ler('sitemap.xml');
-  assert.match(sitemap, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /^<\?xml version="1.0" encoding="UTF-8"\?>\r?\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   const urls = [...sitemap.matchAll(/<url><loc>(https:\/\/tools\.rascunhos\.app\/[a-z0-9-/]*)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
   assert.equal(urls.length, (sitemap.match(/<url>/g) || []).length, 'toda <url> tem loc e lastmod');
   for (const [, loc] of urls) assert.ok(loc.endsWith('/'), loc);
