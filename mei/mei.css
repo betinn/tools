@@ -104,46 +104,21 @@
   font-weight: 700;
 }
 
-/* Atividade: três opções lado a lado, nome e exemplo embaixo. Com letra grande, uma por linha. */
+/* Atividade: só o nome, uma linha; lado a lado se couber, senão uma por linha. Mesmo desenho nas
+   três: muda só a cor da escolhida. */
 .opcoes-atividade {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--e-2);
 }
 .opcoes-atividade .opcao-caixa {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--e-1);
-  padding: var(--e-3);
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: var(--e-2) var(--e-3);
 }
-.opcoes-atividade .opcao-detalhe {
-  font-size: var(--texto-p);
-  line-height: 1.3;
-}
-/* Tela estreita: uma opção por linha, o nome à esquerda e o exemplo à direita (desce se faltar espaço). */
 @container atividade (max-width: 34em) {
   .opcoes-atividade {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .opcoes-atividade .opcao-caixa {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: var(--e-3);
-    min-height: var(--toque);
-    padding-block: var(--e-2);
-  }
-  /* O exemplo fica na mesma linha; se não couber, some (o nome já basta). */
-  .opcoes-atividade .opcao-detalhe {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-}
-@container atividade (max-width: 22em) {
-  .opcoes-atividade .opcao-detalhe {
-    display: none;
   }
 }
 .mei-entradas fieldset.campo {
@@ -409,6 +384,7 @@
   }
   .mei-ajustes {
     padding-top: 0;
+    margin-top: calc(-1 * var(--e-2));
   }
   .mei-resposta {
     padding-top: var(--e-4);
