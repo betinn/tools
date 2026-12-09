@@ -9,7 +9,7 @@ import { ANO, MEI_LIMITE_FUTURO } from '/js/fiscal-2026.js';
 import { formatarReal, formatarPorcentagem } from '/js/dinheiro.js';
 import { ligarCampoDinheiro } from '/js/campo-dinheiro.js';
 import { lerEstado, escreverEstado, aoMudarEstado } from '/js/estado-url.js';
-import { ligarCompartilhar, avisar } from '/js/compartilhar.js';
+import { ligarCompartilhar } from '/js/compartilhar.js';
 import { criarResultado } from '/js/resultado.js';
 import { crescer, contar, encaixar } from '/js/animacao.js';
 import {
@@ -56,9 +56,10 @@ const marcar = (nome, valor) => {
 };
 
 function lerTela() {
-  const ab = Number(radio('abertura')?.value ?? 0);
+  const ab = radio('abertura') ? Number(radio('abertura').value) : null;
   return {
     escolheu: Boolean(radio('atividade')),
+    abriu: ab != null, // já disse desde quando é MEI (nenhum mês vem marcado)
     atividade: radio('atividade')?.value ?? 'servicos',
     novo: ab === -1,
     mesAbertura: ab > 0 ? ab : null,
@@ -79,7 +80,7 @@ function aplicarEstado(e, completo = false) {
   if (ATIVIDADES[e.a]) marcar('atividade', e.a);
   else if (completo && radio('atividade')) radio('atividade').checked = false;
   if (Number.isInteger(e.ab) && e.ab >= -1 && e.ab <= 12) marcar('abertura', e.ab);
-  else if (completo || !radio('abertura')) marcar('abertura', 0);
+  else if (completo && radio('abertura')) radio('abertura').checked = false;
   if (Number.isInteger(e.ate) && e.ate >= 1 && e.ate <= 12) marcar('ate', e.ate);
   else if (completo || !radio('ate')) marcar('ate', ATE_PADRAO);
   campos.faturado.definir(e.f ?? null);
@@ -325,6 +326,16 @@ function desenharCalendario(e) {
   $('#google-dasn').href = linkGoogleAgenda('dasn', opcoes);
 }
 
+// No Android, o .ics costuma não abrir no Google Agenda: lá o Google vira o botão principal.
+const ANDROID = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+if (ANDROID) {
+  $('#agenda').dataset.android = '';
+  $('#baixar-ics').classList.add('botao-secundario');
+  $('#baixar-ics').textContent = 'Baixar o arquivo de lembretes';
+  document.querySelectorAll('#google-das, #google-dasn').forEach((a) => a.classList.remove('botao-secundario'));
+  $('#google-texto').textContent = 'Use o Google Agenda: cada lembrete abre numa aba nova, é só salvar.';
+}
+
 $('#baixar-ics').addEventListener('click', () => {
   const e = lerTela();
   try {
@@ -336,7 +347,7 @@ $('#baixar-ics').addEventListener('click', () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    avisar('Arquivo baixado. Abra ele para pôr os lembretes na agenda.', { duracao: 4000 });
+    $('#agenda-status').textContent = 'Arquivo baixado. Abra ele para pôr os lembretes na agenda.';
   } catch {
     location.href = '/mei/lembretes-mei.ics'; // plano B: o mesmo arquivo, sem o valor do seu boleto
   }
@@ -350,7 +361,7 @@ function ajustarTela(e) {
   if (radio('ate')?.disabled) marcar('ate', Math.min(Math.max(ab, Number(radio('ate').value)), MES_HOJE));
   const ate = Number(radio('ate')?.value ?? ATE_PADRAO);
   const ateQuando = NO_ANO && ate === MES_HOJE ? `até hoje (${hoje.getDate()} de ${MESES[ate - 1]})` : `até o fim de ${MESES[ate - 1]}`;
-  $('#faturado-rotulo').textContent = `Quanto entrou como MEI ${ab ? `de ${MESES[ab - 1]}` : 'de janeiro'} de ${ANO} ${ateQuando}`;
+  $('#faturado-rotulo').textContent = `Quanto entrou como MEI ${!e.abriu ? 'em' : ab ? `de ${MESES[ab - 1]} de` : 'de janeiro de'} ${ANO} ${ateQuando}`;
 }
 
 function calcular() {
@@ -361,7 +372,7 @@ function calcular() {
   desenharCalendario(e);
   escreverEstado({
     a: e.escolheu ? e.atividade : null,
-    ab: e.novo ? -1 : e.mesAbertura ?? 0,
+    ab: !e.abriu ? null : e.novo ? -1 : e.mesAbertura ?? 0,
     f: e.novo ? null : e.faturado,
     ate: e.novo ? null : e.mesAte,
     x: e.novo ? null : e.extra,
@@ -370,15 +381,20 @@ function calcular() {
   });
 
   const valor = e.novo ? e.mensal : e.faturado;
-  if (valor == null) {
+  $('#termo').hidden = !e.abriu; // sem saber desde quando, o limite da régua pode estar errado
+  if (!e.abriu || valor == null) {
     const t = termometroMei({ faturado: 0, mesAbertura: e.mesAbertura, mesAte: e.mesAte });
-    resultado.limpar(e.novo ? 'Diga quanto espera faturar por mês para ver se cabe no MEI.' : 'Diga quanto já entrou para ver quanto ainda cabe no limite.');
+    resultado.limpar(
+      !e.abriu ? 'Diga desde quando você é MEI: quem abriu em 2026 tem um limite menor, então a conta muda.'
+      : e.novo ? 'Diga quanto espera faturar por mês para ver se cabe no MEI.'
+      : 'Diga quanto já entrou para ver quanto ainda cabe no limite.',
+    );
     $('#resultado-rotulo').textContent = `Quanto cabe no limite de ${ANO}`;
     desenharTermometro(t);
     $('#situacao').hidden = true;
     $('#veredito').hidden = true;
     $('#barra-rotulo').textContent = `Quanto ainda cabe em ${ANO}?`;
-    $('#barra-valor').textContent = 'Preencha o passo 2';
+    $('#barra-valor').textContent = e.abriu ? 'Preencha o passo 2' : 'Diga desde quando é MEI';
     $('.barra-mei-resumo').href = '#passo-2';
     desenharMe({ atividade: e.atividade }, t);
     return;

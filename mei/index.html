@@ -124,7 +124,7 @@
             <legend>Você já é MEI? Desde quando? <span class="campo-ajuda">(os meses são de 2026)</span></legend>
             <div class="opcoes opcoes-meses">
               <label class="opcao opcao-largo"><input type="radio" name="abertura" value="-1"><span class="opcao-caixa">Ainda vou abrir</span></label>
-              <label class="opcao opcao-largo"><input type="radio" name="abertura" value="0" checked><span class="opcao-caixa">Antes de 2026</span></label>
+              <label class="opcao opcao-largo"><input type="radio" name="abertura" value="0"><span class="opcao-caixa">Antes de 2026</span></label>
               <label class="opcao"><input type="radio" name="abertura" value="1"><span class="opcao-caixa" aria-label="janeiro de 2026">jan</span></label>
               <label class="opcao"><input type="radio" name="abertura" value="2"><span class="opcao-caixa" aria-label="fevereiro de 2026">fev</span></label>
               <label class="opcao"><input type="radio" name="abertura" value="3"><span class="opcao-caixa" aria-label="março de 2026">mar</span></label>
@@ -266,14 +266,21 @@
             <span class="prazo-texto">O que é? Um formulário simples do governo em que você informa quanto faturou no ano anterior. Atrasar dá multa de no mínimo R$ 50. <span id="dasn-proximo"></span></span>
           </li>
         </ul>
-        <div class="agenda-acoes">
-          <button type="button" class="botao" id="baixar-ics">Pôr na minha agenda</button>
+        <div class="agenda" id="agenda">
+          <div class="agenda-opcao agenda-arquivo">
+            <button type="button" class="botao" id="baixar-ics">Pôr na minha agenda</button>
+            <p class="agenda-plano-b">Baixa um arquivo com os dois lembretes (o boleto todo mês e a declaração todo ano). Toque nele e ele abre no app de agenda do celular; é só confirmar.</p>
+            <p class="agenda-status" id="agenda-status" role="status"></p>
+            <p class="agenda-plano-b">Não baixou? <a href="/mei/lembretes-mei.ics" download>Baixe o arquivo pronto</a> (sem o valor do seu boleto).</p>
+          </div>
+          <div class="agenda-opcao agenda-google">
+            <p class="agenda-plano-b" id="google-texto">Usa o Google Agenda? Ele recebe um lembrete por vez, cada um numa aba nova:</p>
+            <div class="agenda-acoes">
+              <a class="botao botao-secundario" id="google-das" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Boleto no Google Agenda</a>
+              <a class="botao botao-secundario" id="google-dasn" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Declaração no Google Agenda</a>
+            </div>
+          </div>
         </div>
-        <p class="agenda-plano-b">Baixa um arquivo com os dois lembretes (o boleto todo mês e a declaração todo ano). Toque nele e ele abre no app de agenda do celular; é só confirmar.</p>
-        <ul class="agenda-links">
-          <li>Usa o Google Agenda? Ele aceita um lembrete por vez, numa aba nova: <a id="google-das" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">o do boleto</a> e <a id="google-dasn" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">o da declaração</a>.</li>
-          <li>Não baixou? <a href="/mei/lembretes-mei.ics" download>Baixe o arquivo pronto</a> (sem o valor do seu boleto)</li>
-        </ul>
         <p class="fonte">Prazos da <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=92278&amp;visao=compilado">Resolução CGSN 140/2018</a> (arts. 40 e 109).</p>
       </section>
 
