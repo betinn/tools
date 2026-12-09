@@ -139,7 +139,7 @@ function desenharTermometro(t) {
   crescer($('#termo-extra'), Math.min(1, t.total / (t.limite * ESCALA)));
   $('#termo-rotulo-limite').textContent = `limite ${inteiro(t.limite)}`;
   $('#termo-rotulo-20').textContent = `tolerância (+20%): ${inteiro(t.comTolerancia)}`;
-  $('#legenda-faturado').textContent = `${t.novo ? 'no ano' : 'faturado'} ${inteiro(t.faturado)} (${pct(t.faturado / t.limite, 0)} do limite)`;
+  $('#legenda-faturado').textContent = `${t.novo ? 'em 12 meses' : 'faturado'} ${inteiro(t.faturado)} (${pct(t.faturado / t.limite, 0)} do limite${t.novo ? ` de ${ANO}` : ''})`;
   $('#legenda-extra').hidden = !(t.extra > 0);
   $('#legenda-extra').textContent = `em vista ${inteiro(t.extra)}`;
 }
@@ -239,15 +239,19 @@ function desenharSituacao(t, e) {
   let titulo;
   let texto;
   if (t.faixa === 'folga' || t.faixa === 'perto') {
-    titulo = t.faixa === 'folga' ? (e.novo ? 'Tudo certo: cabe no MEI' : 'Tudo certo: você continua MEI') : 'Atenção: você está perto do limite';
-    const uso = t.extra > 0 && !e.novo
-      ? `Com o trabalho em vista, você usa ${pct(t.fracao, 0)} do limite do ano (sem ele, ${pct(t.faturado / t.limite, 0)}).`
-      : `Você usa ${pct(t.fracao, 0)} do limite do ano.`;
+    titulo = e.novo
+      ? (t.faixa === 'folga' ? `Tudo certo: cabe no limite de ${ANO}` : `Atenção: perto do limite de ${ANO}`)
+      : t.faixa === 'folga' ? 'Tudo certo: você continua MEI' : 'Atenção: você está perto do limite';
+    const uso = e.novo
+      ? `Pelo limite de ${ANO} (${inteiro(t.limite)}), você usaria ${pct(t.fracao, 0)}.`
+      : t.extra > 0
+        ? `Com o trabalho em vista, você usa ${pct(t.fracao, 0)} do limite do ano (sem ele, ${pct(t.faturado / t.limite, 0)}).`
+        : `Você usa ${pct(t.fracao, 0)} do limite do ano.`;
     texto = `${uso}${t.faixa === 'perto' ? ' Se passar:' : ''}`;
     itens.push(ate20, acima20);
   } else if (e.novo) {
-    titulo = 'Nesse ritmo, o MEI fica apertado';
-    texto = `Faturando ${inteiro(t.total)} no ano, você passaria ${real(t.excesso)} do limite (${pct(t.excessoPct)}).`;
+    titulo = `Nesse ritmo, passa do limite de ${ANO}`;
+    texto = `Faturando ${inteiro(t.total)} em 12 meses, você passaria ${real(t.excesso)} do limite de ${ANO} (${pct(t.excessoPct)}).`;
     itens.push(ate20, acima20, 'Talvez valha abrir já como microempresa (ME): veja a comparação abaixo e converse com um contador.');
   } else if (t.faixa === 'ate-20') {
     titulo = `Passou até 20%: vira microempresa em 1º de janeiro de ${prox}`;
@@ -356,6 +360,7 @@ $('#baixar-ics').addEventListener('click', () => {
 /* ---- Tudo junto -------------------------------------------------------------------------------- */
 function ajustarTela(e) {
   document.querySelectorAll('[data-modo]').forEach((el) => (el.hidden = el.dataset.modo !== (e.novo ? 'novo' : 'ja')));
+  $('#ajuda-abertura').hidden = !(e.mesAbertura || !e.abriu); // só vale para quem abriu em 2026 (ou ainda não disse)
   const ab = e.mesAbertura ?? 0;
   document.querySelectorAll('input[name="ate"]').forEach((r) => (r.disabled = Number(r.value) < ab || Number(r.value) > MES_HOJE));
   if (radio('ate')?.disabled) marcar('ate', Math.min(Math.max(ab, Number(radio('ate').value)), MES_HOJE));
