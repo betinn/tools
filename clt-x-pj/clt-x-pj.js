@@ -14,7 +14,7 @@
  *   pl=3000         pró-labore por mês                         (padrão: automático)
  *   contador=250    contador por mês                           (padrão: 300 no Simples, 0 no MEI)
  *   ferias=15       dias por ano sem faturar no PJ             (padrão 30)
- *   margem=30       margem do "quanto pedir", em %: 0, 10, 20 ou 30   (padrão 20)
+ *   margem=30       margem do "quanto pedir", em %: 0, 10, 20 ou 30   (padrão 10)
  *
  * Exemplos: #pj=9000   #clt=6500.50&pj=9000   #clt=6500&pj=9000&vr=800&saude=600&regime=mei
  * Um só de clt e pj já preenche o campo dele; a resposta aparece quando os dois existem.
@@ -55,7 +55,7 @@ function inteiro(input, min, max, padrao) {
   return Math.min(max, Math.max(min, n));
 }
 const regimeEscolhido = () => $('input[name="regime"]:checked')?.value ?? PADROES.regime;
-const margemEscolhida = () => Number($('input[name="margem"]:checked')?.value ?? 20);
+const margemEscolhida = () => Number($('input[name="margem"]:checked')?.value ?? 10);
 
 for (const input of [campoDep, campoFerias]) {
   input.addEventListener('input', () => atualizar());
@@ -84,7 +84,7 @@ $('#pj').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.prevent
 // Textos de ajuda com os números oficiais (de fiscal-2026.js, não escritos à mão no HTML).
 const minimoIII = SIMPLES.anexos.III[0].aliquota;
 const minimoV = SIMPLES.anexos.V[0].aliquota;
-$('[data-ajuda="iii"]').textContent = `O mais comum para serviço. Pró-labore de ${pct(SIMPLES.fatorRMinimo)} do faturamento e imposto a partir de ${pct(minimoIII)}. É o padrão.`;
+$('[data-ajuda="iii"]').textContent = `O mais comum para serviço. Pró-labore de ${pct(SIMPLES.fatorRMinimo)} do faturamento (no mínimo um salário mínimo) e imposto a partir de ${pct(minimoIII)}. É o padrão.`;
 $('[data-ajuda="v"]').textContent = `Pró-labore de um salário mínimo (${real(SALARIO_MINIMO)}) e imposto a partir de ${pct(minimoV)}.`;
 $('[data-ajuda="mei"]').textContent = `Boleto fixo por mês. Só se a sua profissão é permitida no MEI e o faturamento do ano cabe em ${real(MEI.limiteAnual)}.`;
 
@@ -145,13 +145,15 @@ function desenharBarras(r) {
       }),
     );
   }
-  $('#total-clt').textContent = `${real(totais.clt)} no ano`;
+  $('#total-clt').textContent = `${real(totais.clt)} pagos pela empresa no ano`;
   $('#total-pj').textContent = `${real(totais.pj)} faturados no ano`;
 }
 
 const TEXTO_AVISO = {
   'mei-passou': (r) => `Com ${real(r.pj.faturamento)} no ano, o faturamento passa do limite do MEI (${real(MEI.limiteAnual)}). A conta usou o Simples com fator R.`,
   'caiu-no-v': (r) => `Com esse pró-labore, o fator R fica em ${pct(r.pj.fatorR)}, abaixo de ${pct(SIMPLES.fatorRMinimo)}: a empresa cai no anexo V, que cobra mais imposto. Deixe o pró-labore vazio para o automático.`,
+  'ficou-no-iii': (r) => `Com pró-labore de ${real(r.pj.proLabore)}, o fator R já fica em ${pct(r.pj.fatorR)} (${pct(SIMPLES.fatorRMinimo)} ou mais): a empresa fica no anexo III mesmo, que cobra menos.`,
+  'mei-atividade': () => 'Confira na lista oficial se a sua atividade pode ser MEI: muitas profissões intelectuais e regulamentadas não podem. Se não puder, use o Simples.',
   'pro-labore-baixo': () => `O pró-labore não pode ser menor que um salário mínimo (${real(SALARIO_MINIMO)}).`,
 };
 
@@ -197,8 +199,8 @@ function textoPronto(r) {
   return (
     `Olá! Agradeço a proposta. Fiz as contas de trocar a CLT pelo PJ, considerando o que deixo de ter ` +
     `(13º, férias pagas, FGTS${r.clt.beneficios > 0 ? ', benefícios' : ''}) e os impostos e custos de manter uma empresa. ` +
-    `Para a mudança fazer sentido para mim, o valor mensal precisa ser de ${valor}. ` +
-    `Podemos conversar sobre isso?`
+    `Para a mudança fazer sentido para mim, eu precisaria de ${valor} por mês. ` +
+    `Podemos conversar sobre esse valor?`
   );
 }
 
@@ -213,7 +215,7 @@ function desenharNegociar(r) {
   pedidoAnterior = r.pedido;
   const margem = r.margem > 0 ? `, ${pct(r.margem)} a mais que o total da CLT (${real(r.clt.total)})` : `, o mesmo que o total da CLT`;
   const proposta = r.pedido > r.entradas.pj ? ` São ${real(r.pedido - r.entradas.pj)} a mais por mês que a proposta.` : ' A proposta já paga isso.';
-  $('#pedido-explica').textContent = `Com ${real(r.pedido)} por mês, sobram uns ${real(r.clt.total * (1 + r.margem))} por ano no PJ${margem}.${proposta}`;
+  $('#pedido-explica').textContent = `Com ${real(r.pedido)} por mês, sobram ${real(r.pedidoBolso)} por ano no PJ${margem}.${proposta}`;
   $('#texto-pronto').value = textoPronto(r);
 }
 
@@ -238,7 +240,7 @@ function desenharAjudas(e) {
   $('#pl').placeholder = e.pj > 0 ? `automático: ${formatarReal(auto, { centavos: false, simbolo: false })}` : 'automático';
   $('#pl-ajuda').textContent =
     regime === 'iii'
-      ? `O "salário" que a empresa paga a você, com INSS. Vazio: ${pct(SIMPLES.fatorRMinimo)} do faturamento, o mínimo para ficar no anexo III${e.pj > 0 ? ` (${real(auto)})` : ''}.`
+      ? `O "salário" que a empresa paga a você, com INSS. Vazio: ${pct(SIMPLES.fatorRMinimo)} do faturamento${e.pj > 0 ? ` (agora, ${real(auto)})` : ''}, o mínimo para ficar no anexo III, e nunca menos que um salário mínimo (${real(SALARIO_MINIMO)}).`
       : `O "salário" que a empresa paga a você, com INSS. Vazio: um salário mínimo (${real(SALARIO_MINIMO)}).`;
   $('#contador').placeholder = regime === 'mei' ? '0' : String(CONTADOR_SIMPLES);
 }
@@ -279,12 +281,12 @@ function guardar(e) {
 
 function resumoAjustes(e) {
   const partes = [];
-  if (e.vr || e.saude) partes.push('benefícios');
-  if (e.plr) partes.push('PLR');
+  partes.push(e.vr || e.saude ? `benefícios de ${real(e.vr + e.saude)} por mês` : 'sem benefícios');
+  if (e.plr) partes.push('com PLR');
   if (e.dependentes) partes.push(`${e.dependentes} dependente${e.dependentes > 1 ? 's' : ''}`);
-  partes.push(e.regime === 'mei' ? 'MEI' : e.regime === 'v' ? 'anexo V' : 'Simples, fator R');
-  partes.push(`${e.ferias} dias parado`);
-  $('#ajustes-resumo').textContent = `Agora: ${partes.join(', ')}`;
+  partes.push(e.regime === 'mei' ? 'empresa MEI' : 'empresa no Simples');
+  partes.push(`${e.ferias} dias por ano sem receber no PJ`);
+  $('#ajustes-resumo').textContent = `Agora: ${partes.join(', ')}. Toque para mudar.`;
 }
 
 function atualizar({ soNegociar = false } = {}) {
@@ -299,6 +301,7 @@ function atualizar({ soNegociar = false } = {}) {
     raizResultado.removeAttribute('data-vencedor');
     rotulo.textContent = 'Quem rende mais no ano';
     const falta = !e.clt && !e.pj ? 'Preencha os dois valores para ver a resposta.' : !e.clt ? 'Falta o salário CLT.' : !e.pj ? 'Falta a proposta PJ.' : 'Esse faturamento passa do limite do Simples Nacional; a conta não cobre.';
+    $('#dica-beneficios').hidden = true;
     resultado.limpar(falta);
     barraAcao.hidden = true;
     return;
@@ -316,7 +319,7 @@ function atualizar({ soNegociar = false } = {}) {
     } else {
       const lado = r.vencedor === 'pj' ? 'PJ' : 'CLT';
       rotulo.textContent = `A mais por ano na ${lado === 'PJ' ? 'proposta PJ' : 'CLT'}`;
-      frase = `${lado} rende ${quanto} a mais por ano (${pct(r.porcentagem)} a mais).`;
+      frase = `${lado} rende ${quanto} a mais por ano (${pct(r.porcentagem)} a mais que ${lado === 'PJ' ? 'a CLT' : 'o PJ'}).`;
     }
     resultado.mostrar({ valor: Math.abs(r.diferenca), frase, passos: passos(r) });
 
@@ -330,6 +333,7 @@ function atualizar({ soNegociar = false } = {}) {
     $('#mes-pj').textContent = real(r.pj.bolso / 12);
     desenharAvisos(r);
     $('#dica-beneficios').hidden = r.clt.beneficios > 0;
+    $('#barra-resumo').textContent = r.vencedor === 'empate' ? 'Empate no ano' : `${r.vencedor === 'pj' ? 'PJ' : 'CLT'} rende ${quanto} a mais por ano`;
     desenharBarras(r);
     barraAcao.hidden = false;
     if (primeira) {
@@ -393,7 +397,7 @@ function aplicarEstado(s) {
   campoFerias.value = s.ferias != null && s.ferias >= 0 ? Math.min(180, Math.round(s.ferias)) : PADROES.ferias;
   const regime = ['iii', 'v', 'mei'].includes(s.regime) ? s.regime : PADROES.regime;
   $(`input[name="regime"][value="${regime}"]`).checked = true;
-  const margem = MARGENS.includes(s.margem) ? s.margem : 20;
+  const margem = MARGENS.includes(s.margem) ? s.margem : 10;
   $(`input[name="margem"][value="${margem}"]`).checked = true;
   // Detalhe vindo do link: deixa o painel aberto, para a pessoa ver o que mudou.
   if (['vr', 'saude', 'plr', 'dep', 'regime', 'pl', 'contador', 'ferias'].some((k) => s[k] != null)) $('#ajustes').open = true;
@@ -405,3 +409,10 @@ aoMudarEstado((s) => {
   aplicarEstado(s);
   atualizar();
 }, TIPOS);
+
+// O resumo da barra presa só aparece quando o número grande saiu da tela (no celular).
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entrada]) => {
+    $('#barra-resumo').hidden = entrada.isIntersecting;
+  }).observe($('.resultado-numero'));
+}

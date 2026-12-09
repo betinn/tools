@@ -44,7 +44,7 @@ export const PADROES = Object.freeze({
   proLabore: null, // null: automático
   contador: null, // null: automático (300 no Simples, 0 no MEI)
   ferias: 30, // dias de férias por ano em que o PJ não fatura
-  margem: 0.2,
+  margem: 0.1,
 });
 export const CONTADOR_SIMPLES = 300;
 export const REGIMES = ['iii', 'v', 'mei'];
@@ -128,6 +128,7 @@ export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regim
     const das = arredondar(dasMei('servicos') * 12);
     const inss = arredondar(MEI.das.inss * 12);
     const contadorAno = arredondar(num(contador, 0) * 12);
+    avisos.push('mei-atividade');
     const imposto = arredondar(das - inss);
     const bolso = arredondar(faturamento - das - contadorAno);
     return {
@@ -145,6 +146,7 @@ export function contaPj({ valor, ferias = PADROES.ferias, regime = PADROES.regim
     return null;
   }
   if (r === 'iii' && s.anexo === 'V') avisos.push('caiu-no-v');
+  if (r === 'v' && s.anexo === 'III') avisos.push('ficou-no-iii');
   const das = arredondar(faturamento * s.aliquotaEfetiva);
   const inssMes = inssProLabore(pl).valor;
   const irMes = irrfMensal({ rendimento: pl, inss: inssMes, dependentes: Math.floor(num(dependentes)) }).imposto;
@@ -204,5 +206,6 @@ export function compararCltPj(e) {
   const margem = num(d.margem, PADROES.margem);
   const pedidoExato = valorPjPara(clt.total * (1 + margem), detalhesPj);
   const pedido = pedidoExato == null ? null : arredondarPedido(pedidoExato);
-  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, entradas: d };
+  const pedidoBolso = pedido == null ? null : contaPj({ ...detalhesPj, valor: pedido }).bolso;
+  return { clt, pj, diferenca, vencedor, porcentagem, equilibrio, margem, pedido, pedidoBolso, entradas: d };
 }

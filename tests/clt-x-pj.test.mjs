@@ -146,3 +146,20 @@ test('FAQ do JSON-LD igual ao texto visível da página', async () => {
     assert.equal(q.acceptedAnswer.text, visiveis[i][2]);
   });
 });
+
+test('campo de dinheiro: "3.200" digitado é milhar, não R$ 3,20', async () => {
+  const { virgulaDeMilhar } = await import('../js/campo-dinheiro.js');
+  // O ponto digitado vira vírgula; com 3 dígitos depois dela, era milhar.
+  assert.deepEqual(virgulaDeMilhar('3,200', 5), { texto: '3200', cursor: 4 });
+  assert.deepEqual(virgulaDeMilhar('1.000,000', 9), { texto: '1.000000', cursor: 8 });
+  // Duas casas continuam sendo centavos.
+  assert.deepEqual(virgulaDeMilhar('3,20', 4), { texto: '3,20', cursor: 4 });
+});
+
+test('anexo V pedido, mas o pró-labore mínimo já dá fator R: fica no III e avisa', () => {
+  // R$ 4.500 × 11 = 49.500; pró-labore 1.621 × 12 = 19.452; fator R 39,3% ≥ 28%: anexo III
+  const pj = contaPj({ valor: 4500, regime: 'v' });
+  assert.equal(pj.anexo, 'III');
+  assert.ok(pj.avisos.includes('ficou-no-iii'));
+  assert.ok(contaPj({ valor: 2000, regime: 'mei' }).avisos.includes('mei-atividade'));
+});

@@ -106,7 +106,7 @@
           <label for="clt">Salário CLT bruto, por mês</label>
           <div class="campo-caixa">
             <span class="campo-prefixo" aria-hidden="true">R$</span>
-            <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="6.500" aria-describedby="clt-ajuda">
+            <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="clt-ajuda">
           </div>
           <p class="campo-ajuda" id="clt-ajuda">O da carteira, antes dos descontos.</p>
         </div>
@@ -114,7 +114,7 @@
           <label for="pj">Proposta PJ, por mês</label>
           <div class="campo-caixa">
             <span class="campo-prefixo" aria-hidden="true">R$</span>
-            <input id="pj" name="pj" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="9.000" aria-describedby="pj-ajuda">
+            <input id="pj" name="pj" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="pj-ajuda">
           </div>
           <p class="campo-ajuda" id="pj-ajuda">O valor da nota fiscal de cada mês.</p>
         </div>
@@ -126,18 +126,18 @@
         <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
         <output class="resultado-numero" for="clt pj">–</output>
         <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
+        <p class="dica" id="dica-beneficios" hidden><strong>Ainda sem benefícios.</strong> Recebe VR, VA ou plano de saúde na CLT? <a href="#ajustes" id="abrir-beneficios">Ponha aqui</a>: isso pode virar a resposta.</p>
 
         <div class="so-com-resultado">
           <p class="equilibrio" id="equilibrio"></p>
           <dl class="por-mes">
-            <div><dt>CLT, em média por mês</dt><dd id="mes-clt">–</dd></div>
-            <div><dt>PJ, em média por mês</dt><dd id="mes-pj">–</dd></div>
+            <div><dt>CLT por mês, contando 13º, férias, FGTS e benefícios</dt><dd id="mes-clt">–</dd></div>
+            <div><dt>PJ por mês, já sem impostos e custos</dt><dd id="mes-pj">–</dd></div>
           </dl>
           <ul class="avisos" id="avisos"></ul>
-          <p class="dica" id="dica-beneficios" hidden>Recebe VR, VA ou plano de saúde? <a href="#ajustes" id="abrir-beneficios">Ponha nos detalhes</a>: isso costuma mudar a conta.</p>
-
+          
           <figure class="barras" id="barras">
-            <figcaption class="barras-titulo">Para onde vai cada real, no ano</figcaption>
+            <figcaption class="barras-titulo">Para onde vai cada real, no ano <span class="barras-nota">Do lado da CLT, o FGTS e os benefícios também são seus, mesmo sem cair no salário.</span></figcaption>
             <div class="barra-linha" data-lado="clt">
               <p class="barra-cabeca"><span class="barra-nome">CLT</span> <span class="barra-total" id="total-clt"></span></p>
               <div class="barra-trilho" aria-hidden="true"></div>
@@ -158,18 +158,18 @@
           <section class="negociar" id="negociar" aria-labelledby="negociar-titulo" hidden>
             <h2 class="negociar-titulo" id="negociar-titulo" tabindex="-1">Quanto pedir no PJ</h2>
             <fieldset class="margens">
-              <legend>Quanto a mais que a CLT você quer?</legend>
+              <legend>Quanto a mais que a CLT você quer? Uma margem ajuda a cobrir o que a CLT dá e não entra na conta, como seguro-desemprego e estabilidade.</legend>
               <div class="chips" id="margens">
                 <label class="chip"><input type="radio" name="margem" value="0"><span>Só empatar</span></label>
-                <label class="chip"><input type="radio" name="margem" value="10"><span>10%</span></label>
-                <label class="chip"><input type="radio" name="margem" value="20" checked><span>20%</span></label>
+                <label class="chip"><input type="radio" name="margem" value="10" checked><span>10%</span></label>
+                <label class="chip"><input type="radio" name="margem" value="20"><span>20%</span></label>
                 <label class="chip"><input type="radio" name="margem" value="30"><span>30%</span></label>
               </div>
             </fieldset>
             <p class="pedido"><span class="pedido-rotulo">Peça</span> <strong class="pedido-valor" id="pedido-valor">–</strong> <span class="pedido-rotulo">por mês</span></p>
             <p class="pedido-explica" id="pedido-explica"></p>
             <label class="texto-pronto-rotulo" for="texto-pronto">Texto pronto para mandar</label>
-            <textarea class="texto-pronto" id="texto-pronto" rows="6" readonly></textarea>
+            <textarea class="texto-pronto" id="texto-pronto" rows="9" readonly></textarea>
             <button type="button" class="botao botao-secundario" id="copiar-texto">Copiar texto</button>
           </section>
         </div>
@@ -323,6 +323,7 @@
     </div>
 
     <div class="barra-acao acoes-barra" id="barra-acao" hidden>
+      <p class="barra-resumo" id="barra-resumo" aria-hidden="true"></p>
       <button type="button" class="botao" data-acao="negociar" aria-controls="negociar" aria-expanded="false">Quanto pedir</button>
       <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
     </div>

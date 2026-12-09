@@ -94,6 +94,8 @@ export function ligarCampoDinheiro(input, { centavos = true, aoMudar = () => {} 
       texto = texto.slice(0, cursor - 1) + texto.slice(cursor);
       cursor -= 1;
     }
+    // "3.200" digitado: a vírgula (vinda do ponto) seguida de 3 dígitos era milhar, não centavos.
+    if (centavos) ({ texto, cursor } = virgulaDeMilhar(texto, cursor));
     aplicar(texto, contarSignificativos(texto, cursor));
   });
 
@@ -132,4 +134,19 @@ export function ligarCampoDinheiro(input, { centavos = true, aoMudar = () => {} 
       ultimo = input.value;
     },
   };
+}
+
+/**
+ * Corrige "3.200" digitado com ponto (que vira vírgula ao digitar): se a única vírgula tem exatamente
+ * 3 dígitos depois, ela era separador de milhar, porque centavo tem 2 casas. Tira a vírgula e
+ * ajusta o cursor. Puro: usado nos testes. Acrescentado pela ferramenta /clt-x-pj.
+ *   virgulaDeMilhar('3,200', 5)  // { texto: '3200', cursor: 4 }
+ *   virgulaDeMilhar('3,20', 4)   // { texto: '3,20', cursor: 4 }   (centavos: não mexe)
+ */
+export function virgulaDeMilhar(texto, cursor) {
+  const t = String(texto);
+  const m = t.match(/^([^,]*),(\d{3})$/);
+  if (!m || !/\d/.test(m[1])) return { texto: t, cursor };
+  const posicao = m[1].length;
+  return { texto: m[1] + m[2], cursor: cursor > posicao ? cursor - 1 : cursor };
 }

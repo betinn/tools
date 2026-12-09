@@ -126,12 +126,20 @@
   color: var(--texto-1);
   font-size: var(--texto-p);
 }
-.dica { color: var(--texto-2); font-size: var(--texto-p); }
+.dica {
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio-m);
+  background: rgb(199 166 255 / 0.1);
+  box-shadow: inset 3px 0 0 var(--parte-beneficios);
+  color: var(--texto-1);
+}
+.dica[hidden] { display: none; }
 .dica a { color: var(--cor); font-weight: 600; }
 
 /* ---- Barras ------------------------------------------------------------------------------------- */
 .barras { margin: 0; display: grid; gap: var(--e-4); }
-.barras-titulo { color: var(--texto-2); font-weight: 600; }
+.barras-titulo { color: var(--texto-2); font-weight: 600; display: grid; gap: 2px; }
+.barras-nota { color: var(--texto-3); font-weight: 400; font-size: var(--texto-p); }
 .barra-linha { display: grid; gap: var(--e-2); }
 .barra-cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); }
 .barra-nome { font-weight: 700; }
@@ -409,3 +417,25 @@
 /* ---- Barra presa embaixo, no celular ------------------------------------------------------------- */
 .barra-acao[hidden] { display: none; }
 .barra-acao { margin-top: var(--e-5); }
+
+.barra-resumo {
+  flex-basis: 100%;
+  margin: 0 0 calc(-1 * var(--e-1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor);
+}
+.barra-acao {
+  flex-wrap: wrap;
+  margin-inline: calc(-1 * var(--margem));
+  padding-inline: var(--margem);
+  padding-top: var(--e-2);
+  background: var(--fundo);
+  box-shadow: 0 -1px 0 var(--fio), 0 -12px 16px -8px rgb(0 0 0 / 0.6);
+}
+.barra-acao .botao { flex: 1 1 0; }
+@media (max-width: 899px) {
+  html { scroll-padding-bottom: 120px; }
+  .aviso { bottom: calc(120px + env(safe-area-inset-bottom)); }
+}
+.barra-resumo[hidden] { display: none; }
