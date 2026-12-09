@@ -256,7 +256,20 @@ test('projeção: R$ 6.500 por mês, aberto antes de 2026', () => {
   assert.equal(p.projetado, 78000);
   assert.equal(p.limite, 81000);
   assert.equal(p.faixa, 'perto');
+  assert.equal(p.falta, 3000);
   assert.equal(p.mesPassa, null);
+});
+
+test('projeção: faixas do limite (folga até 70%, perto até 100%) e quanto falta em reais', () => {
+  // O Paulo: serviço, R$ 6.000 por mês: 72.000 no ano, 89% de 81.000: perto, faltam 9.000
+  const paulo = projecaoMei({ mensal: 6000, mesHoje: 12 });
+  assert.equal(paulo.faixa, 'perto');
+  assert.equal(paulo.falta, 9000);
+  // 4.725 × 12 = 56.700 = 70% exatos: ainda folga
+  assert.equal(projecaoMei({ mensal: 4725, mesHoje: 12 }).faixa, 'folga');
+  assert.equal(projecaoMei({ mensal: 4726, mesHoje: 12 }).faixa, 'perto');
+  // Passou: falta negativa (7.000 × 12 = 84.000, 3.000 acima)
+  assert.equal(projecaoMei({ mensal: 7000, mesHoje: 12 }).falta, -3000);
 });
 
 test('projeção: R$ 7.000 por mês passa do limite em dezembro', () => {
@@ -267,13 +280,14 @@ test('projeção: R$ 7.000 por mês passa do limite em dezembro', () => {
 });
 
 test('projeção: o Jorge (abriu em fevereiro, R$ 58.000 até dezembro, sem dizer o mensal)', () => {
-  // limite: 11 × 6.750 = 74.250; média 58.000 ÷ 11 = 5.272,73; o ano fecha em 58.000 (78%)
+  // limite: 11 × 6.750 = 74.250; média 58.000 ÷ 11 = 5.272,73; o ano fecha em 58.000 (78%: perto)
   const p = projecaoMei({ mesAbertura: 2, faturado: 58000, mesHoje: 12 });
   assert.equal(p.limite, 74250);
   assert.equal(p.mensal, 5272.73);
   assert.equal(p.estimouMensal, true);
   assert.equal(p.projetado, 58000);
-  assert.equal(p.faixa, 'folga');
+  assert.equal(p.falta, 16250);
+  assert.equal(p.faixa, 'perto');
   assert.equal(p.mesPassa, null);
 });
 

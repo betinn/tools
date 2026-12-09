@@ -15,8 +15,10 @@
   letter-spacing: -0.03em;
 }
 .mei-sub {
+  margin-top: var(--e-3); /* respiro entre o título e a linha de baixo, também no celular */
   color: var(--texto-2);
   font-size: var(--texto-p);
+  line-height: 1.45;
 }
 
 /* ---- Entradas ----------------------------------------------------------------------------------- */
@@ -26,10 +28,57 @@
 .mei-entradas .campo legend {
   margin-bottom: var(--e-2);
 }
+
+/* "Ajustar detalhes": o mesmo cartão com resumo da CLT x PJ (título, resumo do que está valendo e a
+   seta), fechado logo abaixo dos campos. */
+.bloco {
+  border-radius: var(--raio-g);
+  background: var(--fundo-2);
+  box-shadow: inset 0 0 0 1px var(--fio);
+}
+.bloco > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--e-3);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--e-3) var(--e-5);
+  cursor: pointer;
+  list-style: none;
+}
+.bloco > summary::-webkit-details-marker {
+  display: none;
+}
+.bloco > summary::after {
+  content: "";
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform var(--dur-media) var(--curva-encaixe);
+}
+.bloco[open] > summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloco > summary::after {
+    transition: none;
+  }
+}
+.bloco-titulo {
+  font-weight: 700;
+}
+.bloco-resumo {
+  color: var(--texto-3);
+  font-size: var(--texto-p);
+}
 .mei-ajustes-corpo {
   display: grid;
   gap: var(--e-5);
-  padding-top: var(--e-3);
+  padding: var(--e-2) var(--e-5) var(--e-5);
 }
 
 /* ---- Opções grandes de tocar (rádios por baixo, para teclado e leitor de tela) ------------------ */
@@ -152,17 +201,21 @@
   color: var(--texto-2);
   font-size: var(--texto-p);
 }
-.mei-link {
-  padding: var(--e-2) var(--e-1);
-  margin-block: calc(-1 * var(--e-2));
+/* A linha da premissa é um botão: um toque abre "Ajustar detalhes". */
+.mei-premissa-botao {
+  min-height: var(--toque);
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--texto-1);
+  color: inherit;
   font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
   cursor: pointer;
+}
+.mei-premissa-botao:hover {
+  color: var(--texto-1);
 }
 .mei-acoes {
   display: flex;
@@ -381,10 +434,6 @@
   }
   .mei-entradas {
     gap: var(--e-4);
-  }
-  .mei-ajustes {
-    padding-top: 0;
-    margin-top: calc(-1 * var(--e-2));
   }
   .mei-resposta {
     padding-top: var(--e-4);

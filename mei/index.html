@@ -121,8 +121,11 @@
           <p class="campo-ajuda" id="mensal-ajuda">Média de um mês comum, antes dos gastos.</p>
         </div>
 
-        <details class="resultado-passos mei-ajustes" id="ajustes">
-          <summary>Ajustar detalhes</summary>
+        <details class="bloco mei-ajustes" id="ajustes">
+          <summary>
+            <span class="bloco-titulo">Ajustar detalhes</span>
+            <span class="bloco-resumo" id="ajustes-resumo">Quando abriu o MEI, o que já entrou no ano</span>
+          </summary>
           <div class="mei-ajustes-corpo">
             <div class="campo">
               <label for="abertura">Quando você abriu o MEI</label>
@@ -145,9 +148,9 @@
               <p class="campo-ajuda">Quem abriu em 2026 tem limite de R$ 6.750 por mês, contando o mês da abertura.</p>
             </div>
             <div class="campo" id="campo-faturado">
-              <label for="faturado">Faturamento de 2026 até hoje (opcional)</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="faturado" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></div>
-              <p class="campo-ajuda">Deixa a conta mais exata perto do fim do ano.</p>
+              <label for="faturado">Quanto já entrou em 2026 (se souber)</label>
+              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span><input id="faturado" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="faturado-ajuda"></div>
+              <p class="campo-ajuda" id="faturado-ajuda">Tudo o que você recebeu desde janeiro. Deixa a conta mais exata perto do fim do ano.</p>
             </div>
           </div>
         </details>
@@ -158,9 +161,9 @@
         <output class="resultado-numero" id="das-numero">R$ 82 a R$ 87</output>
         <p class="resultado-frase" id="limite-frase">Escolha o que você faz e quanto fatura por mês.</p>
         <p class="mei-linha" id="das-proximo"></p>
-        <p class="mei-premissa" id="premissa" hidden><span id="premissa-texto"></span> <button type="button" class="mei-link" id="abrir-ajustes">Ajustar</button></p>
+        <p class="mei-premissa" id="premissa" hidden><button type="button" class="mei-premissa-botao" id="abrir-ajustes" aria-controls="ajustes"><span id="premissa-texto"></span><span class="so-leitor"> Mudar em Ajustar detalhes.</span></button></p>
         <div class="mei-acoes">
-          <button type="button" class="botao" id="lembrar">Lembrar do DAS</button>
+          <button type="button" class="botao" id="lembrar">Pôr o DAS na agenda</button>
           <button type="button" class="botao botao-secundario" id="compartilhar">Compartilhar</button>
         </div>
         <p class="mei-status" id="agenda-status" role="status"></p>
@@ -183,7 +186,7 @@
             <p id="me-linha" hidden></p>
             <h3>Datas</h3>
             <p>DAS todo dia 20. Declaração anual (DASN-SIMEI) até 31 de maio; atrasar dá multa de no mínimo R$ 50.</p>
-            <p class="mei-agenda"><a id="google-das" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">DAS no Google Agenda</a><a id="google-dasn" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Declaração no Google Agenda</a><a href="/mei/lembretes-mei.ics" download>Arquivo para outras agendas</a></p>
+            <p class="mei-agenda"><a id="google-dasn" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Declaração no Google Agenda</a><a href="/mei/lembretes-mei.ics" download>Arquivo para outras agendas</a></p>
             <p>Em 2027 o limite sobe para R$ 110.000 (<a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm">Lei Complementar 238/2026</a>). A conta usa o de 2026.</p>
           </div>
         </details>
