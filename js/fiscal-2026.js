@@ -257,3 +257,31 @@ export const MEI_PRAZOS = Object.freeze({
  * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm (consultado em 08/12/2026)
  */
 export const MEI_LIMITE_FUTURO = Object.freeze({ 2027: 110000.0, 2028: 140000.0 });
+
+/*
+ * Vale-transporte: o empregador paga o que passar de 6% do salário básico; o resto (até 6%) pode ser
+ * descontado do empregado. Fonte: Lei 7.418/1985, art. 4º, parágrafo único: "a ajuda de custo
+ * equivalente à parcela que exceder a 6% (seis por cento) de seu salário básico".
+ * https://www.planalto.gov.br/ccivil_03/leis/l7418.htm (consultado em 09/12/2026)
+ * Acrescentado pela calculadora de salário líquido (/salario-liquido).
+ */
+export const VALE_TRANSPORTE_MAXIMO = 0.06;
+
+/*
+ * Encargos da empresa sobre a folha, para a estimativa de "quanto o salário custa para a empresa".
+ * - Empresa fora do Simples: 20% de contribuição patronal sobre as remunerações (Lei 8.212/1991,
+ *   art. 22, I) e RAT de 1%, 2% ou 3% conforme o risco da atividade (art. 22, II, alíneas a, b e c).
+ *   https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm (consultado em 09/12/2026)
+ *   Fora daqui ficam as contribuições a terceiros (Sistema S, salário-educação), que variam pelo ramo.
+ * - Empresa no Simples Nacional: a contribuição patronal (CPP) vem dentro da guia do Simples (LC 123,
+ *   art. 13, VI), menos nas atividades do art. 18, §5º-C (anexo IV), e fica dispensada das
+ *   contribuições a terceiros (art. 13, §3º).
+ *   https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm (consultado em 09/12/2026)
+ * A calculadora usa o RAT do meio (2%) só como estimativa. Acrescentado por /salario-liquido.
+ */
+export const ENCARGOS_EMPRESA = Object.freeze({
+  patronal: 0.2,
+  ratMinimo: 0.01,
+  ratMedio: 0.02,
+  ratMaximo: 0.03,
+});
