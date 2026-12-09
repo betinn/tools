@@ -83,9 +83,10 @@ export function termometroMei({ faturado = 0, mesAbertura = null, mesAte = 12, e
  * @param {boolean} [p.novo] ainda vai abrir: compara 12 meses com o limite do ano inteiro
  * @param {number} [p.faturado] o que já entrou no ano até o fim de mesHoje (opcional)
  * @param {number} p.mesHoje mês de hoje (1 a 12)
- * @returns {null | {mensal, limite, comTolerancia, projetado, fracao, faixa, mesPassa, jaPassou, mesesAte}}
+ * @returns {null | {mensal, limite, comTolerancia, projetado, falta, fracao, faixa, mesPassa, jaPassou, mesesAte}}
  *   mesPassa: mês do ano em que o total passa do limite (null: não passa); no modo novo, o
- *   número do mês de MEI (1º, 2º…). faixa: folga (até 90%), perto, ate-20, acima-20.
+ *   número do mês de MEI (1º, 2º…). falta: quanto ainda cabe no ano (negativo: quanto passa).
+ *   faixa: folga (até 70%), perto (70% a 100%), ate-20, acima-20.
  */
 export function projecaoMei({ mensal = null, mesAbertura = null, novo = false, faturado = null, mesHoje }) {
   const abertura = !novo && mesValido(mesAbertura) ? mesAbertura : null;
@@ -116,13 +117,14 @@ export function projecaoMei({ mensal = null, mesAbertura = null, novo = false, f
   }
   projetado = arredondar(projetado);
   const fracao = projetado / limite;
-  const faixa = fracao <= 0.9 ? 'folga' : fracao <= 1 ? 'perto' : fracao <= 1 + MEI.tolerancia ? 'ate-20' : 'acima-20';
+  const faixa = fracao <= 0.7 ? 'folga' : fracao <= 1 ? 'perto' : fracao <= 1 + MEI.tolerancia ? 'ate-20' : 'acima-20';
   return {
     mensal: arredondar(porMes),
     estimouMensal: !(mensal > 0),
     limite,
     comTolerancia: arredondar(limite * (1 + MEI.tolerancia)),
     projetado,
+    falta: arredondar(limite - projetado),
     fracao,
     faixa,
     mesPassa,

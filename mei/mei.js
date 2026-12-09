@@ -25,6 +25,10 @@ const hoje = new Date();
 const NO_ANO = hoje.getFullYear() === ANO;
 const MES_HOJE = NO_ANO ? hoje.getMonth() + 1 : hoje.getFullYear() > ANO ? 12 : 1;
 const ANDROID = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+// Em novembro e dezembro a conta só fica certa com o que já entrou no ano: o campo sai de "Ajustar
+// detalhes" e fica à vista, logo abaixo do faturamento do mês. Nos outros meses, continua lá dentro.
+const FIM_DO_ANO = MES_HOJE >= 11;
+if (FIM_DO_ANO) $('#mensal').closest('.campo').after($('#campo-faturado'));
 
 // Valores em reais inteiros: "3.000" é três mil, e não R$ 3,00. Vírgula e centavos são ignorados.
 const ligar = (id) => {
@@ -75,7 +79,7 @@ function aplicarEstado(e, completo = false) {
   const ab = Number.isInteger(e.ab) && e.ab >= -1 && e.ab <= MES_HOJE ? e.ab : null;
   if (ab != null) $('#abertura').value = String(ab);
   else if (completo) $('#abertura').value = '0';
-  if (ab || e.f != null) $('#ajustes').open = true; // veio ajustado: mostra o que está valendo
+  if (ab || (e.f != null && !FIM_DO_ANO)) $('#ajustes').open = true; // veio ajustado: mostra o que está valendo
   if (e.m != null || completo) campos.mensal.definir(e.m ?? null);
   if (e.f != null || completo) campos.faturado.definir(e.f ?? null);
 }
@@ -83,6 +87,7 @@ function aplicarEstado(e, completo = false) {
 /* ---- A resposta --------------------------------------------------------------------------------- */
 const EXPLICA = { inss: 'INSS (a sua aposentadoria)', icms: 'imposto do estado (ICMS)', iss: 'imposto da prefeitura (ISS)' };
 let dasAtual = null;
+let googleDas = '';
 let inicioDas = null;
 
 function desenharDas(e) {
@@ -102,16 +107,29 @@ function desenharDas(e) {
     `${c.partes.map((p) => `${EXPLICA[p.chave]} ${real(p.valor)}`).join(' + ')}. Paga todo mês, mesmo sem faturar.`;
 }
 
+/**
+ * A frase do limite diz sempre quanto falta (ou quanto passa) em reais.
+ *   até 70%: folga; de 70% a 95%: atenção; de 95% a 100%: quase no limite; acima: passa.
+ */
 function fraseLimite(p, e) {
   const lim = e.novo ? `${mil(p.limite)} por ano` : mil(p.limite);
-  const mes = (m) => (e.novo ? `no ${m}º mês` : `em ${MESES[m - 1]}`);
-  if (p.jaPassou) return `Atenção: você já passou do limite de ${lim}.`;
-  if (p.faixa === 'folga') return `Você fica em ${pct(p.fracao)} do limite de ${lim}: tudo certo.`;
-  if (p.faixa === 'perto') return `Você fica em ${pct(p.fracao)} do limite de ${lim}: perto, mas cabe.`;
-  const quando = p.mesPassa ? ` ${mes(p.mesPassa)}` : '';
+  const noAno = e.novo ? 'nos 12 meses' : 'no ano';
+  if (p.jaPassou) return `Você já passou do limite de ${lim} em ${inteiro(e.faturado - p.limite)}.`;
+  if (p.falta >= 0) {
+    if (p.faixa === 'folga') return `Folga: faltam ${inteiro(p.falta)} para o limite ${noAno}.`;
+    if (p.fracao <= 0.95) return `Atenção: perto do limite; faltam ${inteiro(p.falta)} ${noAno}.`;
+    return `Atenção: quase no limite; faltam só ${inteiro(p.falta)} ${noAno}.`;
+  }
+  const quando = !p.mesPassa ? '' : e.novo ? `, a partir do ${p.mesPassa}º mês` : `, a partir de ${MESES[p.mesPassa - 1]}`;
   return p.faixa === 'ate-20'
-    ? `Atenção: passa do limite de ${lim}${quando}, ainda dentro da tolerância de 20%.`
-    : `Atenção: passa do limite de ${lim}${quando}, mais de 20% acima.`;
+    ? `Passa do limite de ${lim} em ${inteiro(-p.falta)} ${noAno}${quando}, ainda dentro da tolerância de 20%.`
+    : `Passa do limite de ${lim} em ${inteiro(-p.falta)} ${noAno}${quando}, mais de 20% acima.`;
+}
+
+function resumoAjustes(e) {
+  const quando = e.novo ? 'Ainda vou abrir' : e.mesAbertura ? `Aberto em ${MESES[e.mesAbertura - 1]} de ${ANO}` : `Aberto antes de ${ANO}`;
+  const entrou = !FIM_DO_ANO && e.faturado != null ? `, ${inteiro(e.faturado)} já recebidos` : '';
+  return quando + entrou;
 }
 
 function premissa(e, p) {
@@ -166,13 +184,14 @@ function desenharData(e) {
     `${e.novo ? 'Primeiro DAS, se abrir agora' : 'Próximo DAS'}: ${diaSemana(util)}, ${dataLonga(util)}` +
     (util > inicioDas ? ` (o dia 20 cai num ${diaSemana(inicioDas)}).` : '.');
   const opcoes = { hoje, atividade: e.atividade, inicioDas };
-  $('#google-das').href = linkGoogleAgenda('das', opcoes);
+  googleDas = linkGoogleAgenda('das', opcoes);
   $('#google-dasn').href = linkGoogleAgenda('dasn', opcoes);
 }
 
 function calcular() {
   const e = lerTela();
   $('#campo-faturado').hidden = e.novo;
+  $('#ajustes-resumo').textContent = resumoAjustes(e);
   desenharDas(e);
   const p = projecaoMei({ mensal: e.mensal, mesAbertura: e.mesAbertura, novo: e.novo, faturado: e.faturado, mesHoje: MES_HOJE });
   desenharLimite(e, p);
@@ -185,16 +204,18 @@ function calcular() {
 $('#entradas').addEventListener('submit', (ev) => ev.preventDefault());
 document.querySelectorAll('input[name="atividade"]').forEach((r) => r.addEventListener('change', calcular));
 $('#abertura').addEventListener('change', calcular);
+// A linha da premissa ("Conta para MEI aberto antes de 2026.") abre "Ajustar detalhes".
 $('#abrir-ajustes').addEventListener('click', () => {
   $('#ajustes').open = true;
-  $('#abertura').focus();
+  $('#abertura').focus({ preventScroll: true });
+  $('#ajustes').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 
-// Lembrar do DAS: no Android, o Google Agenda (o .ics costuma não abrir lá); nos outros, o arquivo.
+// Pôr o DAS na agenda: no Android, o Google Agenda (o .ics costuma não abrir lá); nos outros, o arquivo.
 $('#lembrar').addEventListener('click', () => {
   const e = lerTela();
   if (ANDROID) {
-    window.open($('#google-das').href, '_blank', 'noopener');
+    window.open(googleDas, '_blank', 'noopener');
     return;
   }
   try {
