@@ -12,7 +12,7 @@
  *     texto: () => `No PJ sobram R$ 1.200 a mais por mês. Veja a conta:`,  // frase do resultado: texto ou função
  *     // url: () => location.href  (padrão: o endereço atual, com o # do estado)
  *   });
- *   avisar('Pronto');  // o mesmo aviso curto, para outros usos
+ *   avisar('Pronto');  // o mesmo aviso curto, em cima do botão em foco (ou { perto: elemento })
  *   await copiarTexto('texto')  // true se copiou; sem rolar a página (para botões "Copiar texto")
  *   montarMensagem('No PJ sobram R$ 1.200. Veja a conta:', 'https://…')
  *     // "No PJ sobram R$ 1.200. Veja a conta:\nhttps://…" (o que vai para a conversa; puro, testado)
@@ -28,7 +28,8 @@
  *      porque alguns apps (o WhatsApp no iPhone, por exemplo) descartam o texto quando recebem os dois
  *      separados. Se a pessoa cancelar, nada acontece.
  *   2. Sem ela (a maioria dos computadores): copia a mesma mensagem e mostra "Texto e link copiados" por
- *      2,5 s, num aviso que leitor de tela também anuncia (role="status").
+ *      2,5 s, em cima do próprio botão (nunca sobre o resultado), num aviso que leitor de tela também
+ *      anuncia (role="status").
  *   3. Se nem copiar der (navegador antigo, permissão negada): mostra a mensagem num aviso que dá para
  *      selecionar e copiar à mão.
  * Nada aqui rola a página: o aviso é fixo (fora do fluxo) e a cópia de reserva usa um campo fixo e
@@ -52,15 +53,70 @@ function pegarAviso() {
 }
 
 /**
- * Mostra um aviso curto embaixo da tela.
+ * Onde o aviso aparece: em cima do botão que a pessoa tocou, para não cobrir o resultado.
+ *   - botão numa barra presa (.barra-acao, sticky) que está à vista: o aviso cobre a barra inteira;
+ *   - outro botão ou link: o aviso abre na linha do botão, por cima dele, dentro da tela;
+ *   - sem botão (ou ele fora da tela): o lugar padrão do css, embaixo e à esquerda.
+ * Só mexe em propriedades pelo CSSOM (element.style.*), o que a CSP permite.
+ */
+const PROPRIEDADES = ['top', 'bottom', 'left', 'width', 'min-height', 'max-width'];
+
+function posicionar(aviso, perto) {
+  for (const p of PROPRIEDADES) aviso.style.removeProperty(p);
+  aviso.removeAttribute('data-lugar');
+  if (!(perto instanceof HTMLElement) || !perto.isConnected) return;
+  const r = perto.getBoundingClientRect();
+  const alturaTela = window.innerHeight;
+  const larguraTela = document.documentElement.clientWidth;
+  if (!r.width || !r.height || r.bottom <= 0 || r.top >= alturaTela) return;
+
+  const barra = perto.closest('.barra-acao');
+  if (barra && getComputedStyle(barra).position === 'sticky') {
+    const b = barra.getBoundingClientRect();
+    if (b.top >= 0 && b.bottom <= alturaTela + 1) {
+      // Na largura dos botões da barra (a barra em si pode ir de ponta a ponta da tela).
+      const filhos = [...barra.children].map((f) => f.getBoundingClientRect()).filter((f) => f.width);
+      const esquerda = Math.min(...filhos.map((f) => f.left), r.left);
+      const direita = Math.max(...filhos.map((f) => f.right), r.right);
+      aviso.dataset.lugar = 'barra';
+      aviso.style.left = `${esquerda}px`;
+      aviso.style.width = `${direita - esquerda}px`;
+      aviso.style.maxWidth = 'none';
+      aviso.style.bottom = `${Math.max(0, alturaTela - b.bottom)}px`;
+      aviso.style.minHeight = `${b.height}px`;
+      return;
+    }
+  }
+
+  aviso.dataset.lugar = 'botao';
+  const margem = 8;
+  const largura = aviso.offsetWidth;
+  const altura = aviso.offsetHeight;
+  const esquerda = Math.max(margem, Math.min(r.left, larguraTela - largura - margem));
+  const topo = Math.max(margem, Math.min(r.top, alturaTela - altura - margem));
+  aviso.style.left = `${esquerda}px`;
+  aviso.style.top = `${topo}px`;
+  aviso.style.bottom = 'auto';
+}
+
+/** O botão ou link em foco (quem acabou de ser tocado), para o aviso aparecer em cima dele. */
+function emFoco() {
+  const ativo = document.activeElement;
+  return ativo instanceof HTMLElement && ativo.matches('button, a[href], [role="button"]') ? ativo : null;
+}
+
+/**
+ * Mostra um aviso curto em cima do botão tocado (ver posicionar), ou embaixo da tela se não houver um.
+ * perto: o elemento junto do qual o aviso aparece (padrão: o botão ou link em foco).
  * selecionavel: o aviso aceita toque e seleção (para copiar à mão o que não deu para copiar sozinho).
  */
-export function avisar(mensagem, { duracao = 2500, selecionavel = false } = {}) {
+export function avisar(mensagem, { duracao = 2500, selecionavel = false, perto = emFoco() } = {}) {
   const aviso = pegarAviso();
   aviso.textContent = mensagem;
   aviso.toggleAttribute('data-selecionavel', selecionavel);
   // Força o navegador a ver o estado "escondido" antes, para a transição rodar de novo.
   aviso.removeAttribute('data-visivel');
+  posicionar(aviso, selecionavel ? null : perto);
   void aviso.offsetWidth;
   aviso.setAttribute('data-visivel', '');
   clearTimeout(temporizador);
@@ -126,7 +182,9 @@ export function ligarCompartilhar(botao, { titulo = document.title, texto = '', 
       }
     }
     if (await copiarTexto(mensagem)) {
-      avisar(mensagem === link ? 'Link copiado. É só colar na conversa.' : 'Texto e link copiados. É só colar na conversa.');
+      avisar(mensagem === link ? 'Link copiado. É só colar na conversa.' : 'Texto e link copiados. É só colar na conversa.', {
+        perto: botao,
+      });
     } else {
       avisar(`Copie e cole na conversa: ${mensagem}`, { duracao: 10000, selecionavel: true });
     }
