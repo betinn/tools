@@ -92,6 +92,15 @@ $('[data-ajuda="mei"]').textContent = `Boleto fixo por mês. Só se a sua profis
 // ---- Resultado ---------------------------------------------------------------------------------
 const raizResultado = $('#resultado');
 const resultado = criarResultado(raizResultado);
+// O aviso do leitor de tela é desta página: o da peça comum anunciaria o número com a frase de antes,
+// porque aqui a frase só muda quando o número para. Este anuncia uma vez, já com tudo assentado.
+raizResultado.querySelector('.so-leitor[aria-live]:not(#resultado-anuncio)')?.setAttribute('aria-live', 'off');
+const anuncio = $('#resultado-anuncio');
+let anunciarDepois;
+function anunciar(texto) {
+  clearTimeout(anunciarDepois);
+  anunciarDepois = setTimeout(() => (anuncio.textContent = texto), 600);
+}
 const rotulo = $('#resultado-rotulo');
 const barraAcao = $('#barra-acao');
 const painelNegociar = $('#negociar');
@@ -304,8 +313,11 @@ function desenharAlternativa(r) {
   caixa.hidden = !m;
   if (!m) return;
   const lado = m.vencedor === 'pj' ? `o PJ renderia ${real(m.diferenca)} a mais por ano` : m.vencedor === 'clt' ? `a CLT ainda renderia ${real(-m.diferenca)} a mais por ano` : 'daria praticamente o mesmo';
-  const virou = m.vencedor !== r.vencedor && m.vencedor !== 'empate' ? ' A resposta muda.' : '';
-  $('#alternativa-texto').textContent = `A conta acima é no Simples, com contador. Esta proposta cabe no MEI, mas muitas profissões não podem ser MEI. Se a sua puder, ${lado}.${virou}`;
+  // A resposta de cima continua a do Simples, que vale para qualquer profissão; o MEI é um "e se", com a regra de quem pode.
+  $('#alternativa-texto').textContent =
+    `A resposta acima é no Simples, com contador, que vale para qualquer profissão. Como MEI, ${lado}. ` +
+    `Mas só pode ser MEI quem fatura até ${real(MEI.limiteAnual)} por ano, não tem sócio e tem uma atividade da lista permitida: ` +
+    `a maioria das profissões regulamentadas (médico, advogado, engenheiro…) não pode. Confira antes de contar com isso.`;
 }
 
 function lerEntradas() {
@@ -375,6 +387,7 @@ function atualizar({ soNegociar = false } = {}) {
     $('#dica-beneficios').hidden = true;
     $('#alternativa').hidden = true;
     resultado.limpar(falta);
+    anunciar(falta);
     barraAcao.hidden = true;
     return;
   }
@@ -402,6 +415,7 @@ function atualizar({ soNegociar = false } = {}) {
       raizResultado.dataset.vencedor = r.vencedor;
       rotulo.textContent = novoRotulo;
       fraseEl.textContent = frase;
+      anunciar(`${novoRotulo}: ${quanto}. ${frase}`);
     };
     if (semMovimento()) aplicarFrase();
     else assentar = setTimeout(aplicarFrase, DURACAO.lenta + 20);
@@ -456,7 +470,14 @@ for (const b of $$('[data-acao="compartilhar"]')) {
       if (!ultimo) return 'Calculadora CLT x PJ, com os impostos de 2026:';
       if (ultimo.vencedor === 'empate') return 'Nesta conta, CLT e PJ dão praticamente o mesmo no ano. Veja:';
       const lado = ultimo.vencedor === 'pj' ? 'O PJ' : 'A CLT';
-      return `${lado} rende ${real(Math.abs(ultimo.diferenca))} a mais por ano nesta conta. Veja:`;
+      // Com "Quanto pedir" aberto, a frase leva a sugestão que está na tela.
+      let pedido = '';
+      if (!painelNegociar.hidden && ultimo.pedido != null) {
+        pedido = ultimo.pedido <= ultimo.entradas.pj
+          ? ` A proposta de ${real(ultimo.entradas.pj)} por mês já cobre a troca.`
+          : ` Para valer a troca, peça ${real(ultimo.pedido)} por mês.`;
+      }
+      return `${lado} rende ${real(Math.abs(ultimo.diferenca))} a mais por ano nesta conta.${pedido} Veja:`;
     },
   });
 }

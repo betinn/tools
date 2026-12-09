@@ -126,6 +126,7 @@
         <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
         <output class="resultado-numero" for="clt pj">–</output>
         <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
+        <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
         <div class="sugestoes" id="sugestoes" hidden></div>
         <p class="dica" id="dica-beneficios" hidden><strong>Ainda sem benefícios.</strong> Recebe VR, VA ou plano de saúde na CLT? <a href="#ajustes" id="abrir-beneficios">Ponha aqui</a>: isso pode virar a resposta.</p>
 
@@ -137,7 +138,7 @@
           </details>
           <div class="alternativa" id="alternativa" hidden>
             <p id="alternativa-texto"></p>
-            <button type="button" class="botao botao-secundario botao-pequeno" id="usar-mei">Fazer a conta como MEI</button>
+            <button type="button" class="botao botao-secundario botao-pequeno" id="usar-mei">Ver a conta como MEI</button>
           </div>
           <dl class="por-mes">
             <div><dt>CLT por mês, contando 13º, férias, FGTS e benefícios</dt><dd id="mes-clt">–</dd></div>
@@ -212,7 +213,7 @@
               <label for="saude">Plano de saúde, por mês</label>
               <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
                 <input id="saude" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="saude-ajuda"></div>
-              <p class="campo-ajuda" id="saude-ajuda">A mensalidade de um plano individual parecido, que você pagaria como PJ. O preço muda muito com a idade e a cidade: veja no site de uma operadora. Padrão: R$ 0.</p>
+              <p class="campo-ajuda" id="saude-ajuda">A mensalidade de um plano individual parecido, que você pagaria como PJ. Não sabe o preço? Um plano individual para quem tem 30 anos costuma custar de R$ 400 a R$ 900 por mês; com mais idade, bem mais. Padrão: R$ 0.</p>
             </div>
 
             <div class="campo">
