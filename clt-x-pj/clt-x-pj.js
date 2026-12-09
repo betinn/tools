@@ -82,8 +82,12 @@ $('#clt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preven
 $('#pj').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#pj').blur(); } });
 
 // Ajudas do tipo de empresa com os números oficiais (de fiscal-2026.js, não escritos à mão no HTML).
-$('[data-ajuda="iii"]').textContent = `O comum para serviço. Imposto a partir de ${pct(SIMPLES.anexos.III[0].aliquota)}. Padrão.`;
-$('[data-ajuda="v"]').textContent = `Imposto a partir de ${pct(SIMPLES.anexos.V[0].aliquota)}.`;
+$('[data-ajuda="iii"]').textContent = `O comum para quem presta serviço. Imposto a partir de ${pct(SIMPLES.anexos.III[0].aliquota)}. Padrão.`;
+$('[data-ajuda="v"]').textContent = `Quando o contador diz "anexo V". Imposto a partir de ${pct(SIMPLES.anexos.V[0].aliquota)}.`;
+// Os termos do Simples, em palavras, dentro de "Ver a conta" (onde eles aparecem).
+$('#conta-explica').textContent =
+  `Pró-labore é o salário que a sua empresa paga a você, com INSS. Se ele for pelo menos ${pct(SIMPLES.fatorRMinimo)} do faturamento ` +
+  '(o "fator R"), o Simples cobra a tabela mais barata (anexo III); abaixo disso, a mais cara (anexo V). Sem você escolher, a conta usa o pró-labore que deixa na mais barata.';
 $('[data-ajuda="mei"]').textContent = `Boleto fixo. Até ${real(MEI.limiteAnual)} por ano, só algumas profissões.`;
 
 // ---- Resultado ---------------------------------------------------------------------------------
@@ -156,8 +160,8 @@ function desenharConta(r) {
   const p = [[`Faturamento: ${real(pj.valor)} × ${meses} meses`, real(pj.faturamento)]];
   if (pj.regime === 'mei') p.push(['DAS do MEI (INSS e ISS dentro)', `− ${real(pj.das)}`]);
   else {
-    p.push([`Simples, anexo ${pj.anexo} (${pct(pj.aliquotaEfetiva)})`, `− ${real(pj.das)}`]);
-    p.push([`INSS (${pct(INSS_PRO_LABORE)}) e IR do pró-labore de ${real(pj.proLabore)}`, `− ${real(pj.inss + pj.irProLabore)}`]);
+    p.push([`Imposto do Simples, anexo ${pj.anexo} (${pct(pj.aliquotaEfetiva)} do faturamento)`, `− ${real(pj.das)}`]);
+    p.push([`INSS (${pct(INSS_PRO_LABORE)}) e IR do seu pró-labore de ${real(pj.proLabore)} por mês`, `− ${real(pj.inss + pj.irProLabore)}`]);
   }
   if (pj.contador > 0) p.push(['Contador', `− ${real(pj.contador)}`]);
   if (pj.custos > 0) p.push(['Custos do trabalho', `− ${real(pj.custos)}`]);
@@ -302,12 +306,13 @@ function atualizar() {
   const quanto = real(Math.abs(r.diferenca));
   let frase;
   let novoRotulo;
+  // O rótulo diz quem rende mais; o número diz quanto. Sem frase que repete o número.
   if (r.vencedor === 'empate') {
-    novoRotulo = 'Diferença por ano';
+    novoRotulo = 'Diferença no ano';
     frase = 'Dá praticamente o mesmo nos dois.';
   } else {
-    novoRotulo = r.vencedor === 'pj' ? 'A mais por ano no PJ' : 'A mais por ano na CLT';
-    frase = r.vencedor === 'pj' ? `O PJ rende ${quanto} a mais por ano.` : `A CLT rende ${quanto} a mais por ano.`;
+    novoRotulo = r.vencedor === 'pj' ? 'O PJ rende a mais por ano' : 'A CLT rende a mais por ano';
+    frase = '';
   }
   const textoDeApoio = textoApoio(r);
   // O número rola por DURACAO.lenta; rótulo, frase e apoio ficam apagados e só mudam quando ele para,
@@ -322,7 +327,7 @@ function atualizar() {
     fraseEl.textContent = frase;
     apoio.textContent = textoDeApoio;
     apoio.hidden = !textoDeApoio;
-    anunciar(`${novoRotulo}: ${quanto}. ${frase} ${textoDeApoio}`.trim());
+    anunciar([`${novoRotulo}: ${quanto}.`, frase, textoDeApoio].filter(Boolean).join(' '));
   };
   if (semMovimento()) aplicar();
   else assentar = setTimeout(aplicar, DURACAO.lenta + 20);

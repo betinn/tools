@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculadora CLT x PJ 2026: vale mais CLT ou PJ? Quanto pedir</title>
+  <title>Calculadora CLT x PJ 2026: qual paga mais, carteira ou PJ</title>
   <meta name="description" content="Calculadora CLT x PJ 2026: compare a carteira com a proposta PJ no ano, com 13º, férias, FGTS, Simples ou MEI, e veja quanto pedir. Grátis, sem cadastro.">
   <link rel="canonical" href="https://tools.rascunhos.app/clt-x-pj/">
   <meta name="theme-color" content="#0c0e11">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="rascunhos">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Vale mais CLT ou PJ?">
+  <meta property="og:title" content="Calculadora CLT x PJ 2026">
   <meta property="og:description" content="Ponha o salário CLT e a proposta PJ e veja quem rende mais no ano, com 13º, férias, FGTS e impostos de 2026. E quanto pedir para valer a pena.">
   <meta property="og:url" content="https://tools.rascunhos.app/clt-x-pj/">
   <meta property="og:image" content="https://tools.rascunhos.app/img/og-clt-x-pj.png">
@@ -21,7 +21,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Calculadora CLT x PJ 2026: para trocar R$ 6.000 de carteira, peça R$ 8.300 por mês como PJ.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Vale mais CLT ou PJ?">
+  <meta name="twitter:title" content="Calculadora CLT x PJ 2026">
   <meta name="twitter:description" content="Ponha o salário CLT e a proposta PJ e veja quem rende mais no ano, com 13º, férias, FGTS e impostos de 2026.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-clt-x-pj.png">
   <link rel="stylesheet" href="/css/base.css">
@@ -102,19 +102,19 @@
 
   <header class="moldura topo">
     <a class="topo-marca" href="/">ferramentas <span>do rascunhos</span></a>
-    <a class="topo-link" href="/">Outras contas</a>
+    <a class="topo-link" href="/">Todas as calculadoras</a>
   </header>
 
   <main class="moldura grade" id="conteudo">
     <!-- Uma sequência só: título, os dois valores, a resposta. Ajustes e a conta inteira ficam fechados. -->
     <div class="area-titulo">
-      <h1 class="titulo" id="titulo">Vale mais CLT ou PJ?</h1>
-      <p class="sub">Um ano inteiro, com 13º, férias, FGTS e os impostos de 2026.</p>
+      <h1 class="titulo" id="titulo">Calculadora CLT x PJ 2026</h1>
+      <p class="sub">Qual paga mais: carteira assinada ou PJ</p>
     </div>
 
     <form class="campos area-campos" id="campos" novalidate aria-labelledby="titulo">
       <div class="campo campo-clt">
-        <label for="clt">Salário CLT bruto, por mês</label>
+        <label for="clt">Salário na carteira (CLT), por mês</label>
         <div class="campo-caixa">
           <span class="campo-prefixo" aria-hidden="true">R$</span>
           <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0">
@@ -162,7 +162,7 @@
             <input id="plr" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         </div>
         <div class="campo">
-          <label for="dep">Dependentes no IR</label>
+          <label for="dep">Dependentes no imposto de renda</label>
           <div class="passador">
             <button type="button" class="passador-botao" data-passo="-1" aria-controls="dep" aria-label="Um dependente a menos">−</button>
             <input id="dep" type="number" inputmode="numeric" min="0" max="10" step="1" value="0">
@@ -174,10 +174,10 @@
           <legend>Tipo de empresa</legend>
           <div class="opcoes" id="regimes">
             <label class="opcao"><input type="radio" name="regime" value="iii" checked>
-              <span class="opcao-nome">Simples, anexo III</span>
+              <span class="opcao-nome">Simples Nacional</span>
               <span class="opcao-ajuda" data-ajuda="iii"></span></label>
             <label class="opcao"><input type="radio" name="regime" value="v">
-              <span class="opcao-nome">Simples, anexo V</span>
+              <span class="opcao-nome">Simples, tabela mais cara</span>
               <span class="opcao-ajuda" data-ajuda="v"></span></label>
             <label class="opcao"><input type="radio" name="regime" value="mei">
               <span class="opcao-nome">MEI</span>
@@ -186,10 +186,10 @@
         </fieldset>
 
         <div class="campo" id="campo-pl">
-          <label for="pl">Pró-labore, por mês</label>
+          <label for="pl">Seu salário pela empresa, por mês</label>
           <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
             <input id="pl" type="text" inputmode="decimal" autocomplete="off" placeholder="automático" aria-describedby="pl-ajuda"></div>
-          <p class="campo-ajuda" id="pl-ajuda">O salário que a empresa paga a você. Vazio: automático.</p>
+          <p class="campo-ajuda" id="pl-ajuda">O pró-labore. Vazio: a conta escolhe o melhor.</p>
         </div>
         <div class="campo">
           <label for="contador">Contador, por mês</label>
@@ -231,6 +231,7 @@
           </section>
         </div>
         <ul class="conta-notas" id="conta-notas"></ul>
+        <p class="conta-explica" id="conta-explica"></p>
         <p class="conta-fora">Fica de fora a cobrança de 2026 sobre lucros muito altos.</p>
       </div>
     </details>
