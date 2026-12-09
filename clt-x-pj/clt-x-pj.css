@@ -64,7 +64,7 @@
 }
 .campos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); /* um embaixo do outro com letra grande */
   gap: var(--e-4);
   margin-top: var(--e-2);
 }
@@ -300,7 +300,7 @@
 
 .regimes { border: 0; margin: 0; padding: 0; min-width: 0; }
 .regimes legend { padding: 0; margin-bottom: var(--e-2); }
-.opcoes { display: grid; gap: var(--e-2); }
+.opcoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-2); }
 @media (min-width: 620px) {
   .opcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -330,6 +330,7 @@
 
 .passador {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--e-2);
 }
@@ -443,6 +444,10 @@
   .aviso { bottom: calc(120px + env(safe-area-inset-bottom)); }
 }
 .barra-resumo[hidden] { display: none; }
+/* Letra grande ou tela baixa: a barra deixa de ser presa (base.css) e a frase quebra a linha inteira. */
+@media (max-height: 37.5em), (max-width: 19em) {
+  .barra-resumo { white-space: normal; }
+}
 .barra-acao .botao { position: relative; z-index: 1; }
 .campo[hidden] { display: none; }
 

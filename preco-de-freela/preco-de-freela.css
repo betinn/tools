@@ -165,6 +165,7 @@ h2 {
 }
 .moeda {
   display: inline-flex;
+  flex-wrap: wrap; /* letra grande ou zoom: as moedas quebram a linha em vez de sair da tela */
   gap: 2px;
   margin: 0;
   padding: 3px;
@@ -240,6 +241,15 @@ h2 {
   }
   .resumo div:last-child {
     grid-column: 1 / -1;
+  }
+}
+/* Letra grande ou zoom: moedas numa caixa (não numa pílula) e o resumo numa coluna só. */
+@media (max-width: 19em) {
+  .moeda {
+    border-radius: var(--raio-g);
+  }
+  .resumo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -554,7 +564,7 @@ input[type="range"] {
 }
 .opcao {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--e-3);
   align-items: start;
   padding: var(--e-3) var(--e-4);
