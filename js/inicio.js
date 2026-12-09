@@ -4,6 +4,8 @@
  *
  * 1. Situações: botões "Recebi uma proposta PJ", "Vou sair do emprego"… que levam direto à
  *    calculadora certa. Saem do atributo data-situacoes de cada cartão (várias separadas por "|").
+ *    Cada situação leva ao link do cartão, a não ser que tenha o seu: data-situacoes-links com
+ *    "texto=link" (vários separados por "|"), sem número; com número, o campo situacoes da prévia.
  * 2. Busca: filtra os cartões pelo que a pessoa digita, sem acento e sem maiúscula, olhando a
  *    pergunta, o texto, as situações e os sinônimos do atributo data-busca.
  * 3. "Comece pelo seu salário": um campo só. Cada cartão com data-previa="<nome>" carrega
@@ -13,8 +15,10 @@
  * Cartão com o atributo hidden (calculadora que ainda não está no ar) fica de fora de tudo.
  *
  * Contrato de /js/previas/<nome>.js (export default):
- *   previa(valor) → { antes, valor, depois, href, formato?: 'real' | 'porcentagem', centavos? } | null
+ *   previa(valor) → { antes, valor, depois, href, situacoes?, formato?: 'real' | 'porcentagem', centavos? } | null
  *   antes e depois são texto curto em volta do número; href, o link com o # já preenchido.
+ *   situacoes (opcional): { 'texto da situação': link }, para a situação que não vai ao mesmo lugar do
+ *   cartão (ex.: "Chegou o 13º" abre a rescisão no modo 13º).
  */
 
 import { ligarCampoDinheiro } from './campo-dinheiro.js';
@@ -35,17 +39,28 @@ for (const el of document.querySelectorAll('[data-conferido-data]')) el.textCont
 
 const listaSituacoes = $('.situacoes');
 const situacoes = [];
+/** "Chegou o 13º=/rescisao/#modo=13|…" → { 'Chegou o 13º': '/rescisao/#modo=13' } */
+function linksProprios(li) {
+  const links = {};
+  for (const par of (li.dataset.situacoesLinks || '').split('|')) {
+    const i = par.indexOf('=');
+    if (i > 0) links[par.slice(0, i).trim()] = par.slice(i + 1).trim();
+  }
+  return links;
+}
 for (const li of cartoes) {
+  const proprios = linksProprios(li);
   for (const texto of (li.dataset.situacoes || '').split('|').map((t) => t.trim()).filter(Boolean)) {
     const item = document.createElement('li');
     item.className = [...li.classList].find((c) => c.startsWith('ferramenta-')) || '';
     const a = document.createElement('a');
     a.className = 'situacao';
-    a.href = li.dataset.href;
+    const base = proprios[texto] || li.dataset.href;
+    a.href = base;
     a.textContent = texto;
     item.append(a);
     listaSituacoes.append(item);
-    situacoes.push({ a, li });
+    situacoes.push({ a, li, texto, base });
     // Passar o mouse ou o foco numa situação acende o cartão dela.
     const acender = (ligado) => li.classList.toggle('acesa', ligado);
     a.addEventListener('pointerenter', () => acender(true));
@@ -164,7 +179,7 @@ async function atualizarPrevias(valor) {
   const meu = ++pedido;
   escreverEstado({ salario: valor ?? null });
   const temValor = valor != null && valor >= MINIMO;
-  for (const { a, li } of situacoes) if (!temValor) a.href = li.dataset.href;
+  if (!temValor) for (const { a, base } of situacoes) a.href = base;
   if (!temValor) {
     comPrevia.forEach(esconderPrevia);
     status.textContent = '';
@@ -184,15 +199,20 @@ async function atualizarPrevias(valor) {
   );
   if (meu !== pedido) return; // a pessoa já digitou outro número
   let n = 0;
+  const daPrevia = new Map();
   comPrevia.forEach((li, i) => {
     const r = resultados[i];
     if (r && Number.isFinite(r.valor)) {
+      daPrevia.set(li, r);
       mostrarPrevia(li, r);
       n++;
     } else esconderPrevia(li);
   });
-  // As situações levam o número junto, como o cartão.
-  for (const { a, li } of situacoes) a.href = linkDe(li).getAttribute('href');
+  // As situações levam o número junto, como o cartão (ou para o link próprio que a prévia der).
+  for (const { a, li, texto, base } of situacoes) {
+    const r = daPrevia.get(li);
+    a.href = r ? r.situacoes?.[texto] || r.href : base;
+  }
   status.textContent = n ? `Pronto: ${n} respostas para ${formatarReal(valor, { centavos: false })} nos cartões.` : '';
   status.hidden = n === 0;
   ver.hidden = n === 0;

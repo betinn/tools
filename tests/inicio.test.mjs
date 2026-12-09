@@ -177,3 +177,12 @@ test('tabelas 2026: seguro-desemprego e rescisão vêm de js/fiscal-2026.js', as
   assert.ok(texto.includes(`tem ${r.prazoPagamentoDias} dias`));
   assert.ok(texto.includes(`até ${r.primeiraParcela13.dia} de novembro`) && texto.includes(`até ${r.segundaParcela13.dia} de dezembro`));
 });
+
+test('atalho "Chegou o 13º": vai ao modo 13º da rescisão, com e sem salário digitado', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /data-situacoes="[^"]*Chegou o 13º[^"]*" data-situacoes-links="Chegou o 13º=\/rescisao\/#modo=13"/);
+  const { default: previa } = await import('../js/previas/rescisao.js');
+  const p = previa(4000);
+  assert.equal(p.situacoes['Chegou o 13º'], '/rescisao/#modo=13&s13=4000');
+  assert.equal(p.href, '/rescisao/#sal=4000&s13=4000'); // o cartão e "Vou sair do emprego"
+});
