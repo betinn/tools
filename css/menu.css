@@ -7,7 +7,7 @@
  *
  * Grade (certa para qualquer quantidade; hoje são 4 calculadoras):
  *   - celular e tablet: 2 colunas; se sobrar um sozinho, ele ocupa a linha inteira, deitado.
- *     No celular os blocos são quase quadrados; do tablet para cima, mais baixos;
+ *     cada bloco só com a altura do conteúdo (16px entre o ícone e o nome), linhas da mesma altura;
  *   - computador (≥ 1100px): todas numa linha só.
  * Animação: entrada em cascata (40 ms entre blocos), encolhida leve no toque e subida no hover.
  * Só transform e opacity; prefers-reduced-motion desliga o movimento.
@@ -89,7 +89,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(var(--e-3), 1fr) auto auto;
+  grid-template-rows: auto var(--e-2) auto 1fr; /* 16px entre o ícone e o nome (8 + 2 × row-gap); a sobra vai para baixo */
   grid-template-areas:
     "icone seta"
     ". ."
@@ -97,7 +97,6 @@
     "frase frase";
   row-gap: var(--e-1);
   width: 100%;
-  aspect-ratio: 1 / 0.92; /* mínimo: se o texto não couber (letra grande), o bloco cresce */
   align-self: stretch; /* blocos da mesma linha com a mesma altura */
   padding: var(--e-4);
   border: 1px solid var(--fio);
@@ -201,11 +200,9 @@
 .menu-referencia .menu-seta {
   align-self: center;
 }
-/* Tablet e computador: blocos mais baixos, sem o vazio entre o ícone e o nome. */
+/* Tablet e computador: um pouco mais de folga dentro do bloco. */
 @media (min-width: 640px) {
   .menu > li .menu-item {
-    grid-template-rows: auto var(--e-5) auto 1fr; /* sobra vai para baixo: nomes alinhados */
-    aspect-ratio: auto;
     padding: var(--e-5);
   }
 }
