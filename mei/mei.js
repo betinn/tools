@@ -173,7 +173,7 @@ function desenharResultado(t, e) {
         t.mesesRestantes === 0 ? `Esse é o espaço que sobra no limite de ${inteiro(t.limite)}.`
         : t.restante === 0 ? 'Você está exatamente no limite.'
         : t.extra > 0
-          ? `Contando o trabalho em vista, sobram ${real(t.porMes)} por mês até dezembro (${meses(t.mesesRestantes)}).`
+          ? `Depois do trabalho em vista, sobram ${inteiro(t.restante)} até dezembro: ${real(t.porMes)} por mês nos ${meses(t.mesesRestantes)} que faltam (${MESES[e.mesAte]} a dezembro).`
           : `Dá ${real(t.porMes)} por mês até dezembro (${meses(t.mesesRestantes)}).`;
     } else {
       rotulo.textContent = t.faturado > t.limite ? 'Você passou do limite em' : 'Com o trabalho, você passaria do limite em';
@@ -193,6 +193,7 @@ function desenharResultado(t, e) {
       : `Não cabe: com o trabalho de ${inteiro(t.extra)}, você passa ${inteiro(-t.restante)} do limite. Veja abaixo o que acontece.`;
   }
   $('#barra-rotulo').textContent = rotulo.textContent;
+  $('.barra-mei-resumo').href = '#resultado';
   $('#barra-valor').textContent = inteiro(valor);
 }
 
@@ -209,7 +210,10 @@ function desenharSituacao(t, e) {
   let texto;
   if (t.faixa === 'folga' || t.faixa === 'perto') {
     titulo = t.faixa === 'folga' ? (e.novo ? 'Tudo certo: cabe no MEI' : 'Tudo certo: você continua MEI') : 'Atenção: você está perto do limite';
-    texto = `Você usa ${pct(t.fracao, 0)} do limite do ano.${t.faixa === 'perto' ? ' Se passar:' : ''}`;
+    const uso = t.extra > 0 && !e.novo
+      ? `Com o trabalho em vista, você usa ${pct(t.fracao, 0)} do limite do ano (sem ele, ${pct(t.faturado / t.limite, 0)}).`
+      : `Você usa ${pct(t.fracao, 0)} do limite do ano.`;
+    texto = `${uso}${t.faixa === 'perto' ? ' Se passar:' : ''}`;
     itens.push(ate20, acima20);
   } else if (e.novo) {
     titulo = 'Nesse ritmo, o MEI fica apertado';
@@ -260,13 +264,17 @@ function desenharMe(entrada, t) {
   ]);
   $('#me-conclusao').textContent =
     r.diferenca > 0
-      ? `Como ME, você pagaria cerca de ${real(r.diferenca)} a mais por mês (${real(r.diferenca * 12)} no ano). Enquanto couber no limite, o MEI sai mais barato.`
+      ? `Como ME, você pagaria cerca de ${real(r.diferenca)} a mais por mês (${real(r.diferenca * 12)} em 12 meses). Enquanto couber no limite, o MEI sai mais barato.`
       : `Com esse faturamento, a ME sairia ${real(-r.diferenca)} mais barata por mês.`;
   const fatorR =
     r.anexo === 'III'
       ? ` Para usar a tabela de serviços mais barata, a regra (o "fator R") pede que o pró-labore seja pelo menos 28% do faturamento; por isso ele é de ${inteiro(r.proLabore)}.`
       : r.anexo === 'V' ? ' Com pró-labore de um salário mínimo, o serviço cai na tabela mais cara, mas o INSS é menor.' : '';
-  $('#me-nota').textContent = `Conta com ${NOME_ANEXO[r.anexo]}, sobre uma média de ${real(r.mediaMensal)} por mês (${inteiro(r.rbt12)} no ano).${fatorR}${entrada.atividade === 'ambos' ? ' Contamos tudo como serviço, a conta mais cautelosa.' : ''}${r.anualMediaPassaLimite ? ` Nesse ritmo, o ano passa de ${inteiro(t.limite)}: o MEI não comporta.` : ''}`;
+  const base = r.mesesBase
+    ? `uma média de ${real(r.mediaMensal)} por mês nos ${meses(r.mesesBase)} ${entrada.extra > 0 ? 'de MEI em ' + ANO + ', com o trabalho em vista' : 'que você informou'}. ${entrada.mesAbertura ? `Para achar a porcentagem, o Simples usa essa média vezes 12 (${inteiro(r.rbt12)}), como faz com empresa nova` : `Em 12 meses, isso dá ${inteiro(r.rbt12)}, a base que o Simples usa para achar a porcentagem`}`
+    : `${real(r.mediaMensal)} por mês (${inteiro(r.rbt12)} em 12 meses)`;
+  const passa = r.mediaMensal * t.meses > t.limite;
+  $('#me-nota').textContent = `Conta com ${NOME_ANEXO[r.anexo]}, sobre ${base}.${fatorR}${entrada.atividade === 'ambos' ? ' Contamos tudo como serviço, a conta mais cautelosa.' : ''}${passa ? ` Nesse ritmo, o ano passa de ${inteiro(t.limite)}: o MEI não comporta.` : ''}`;
 }
 
 /* ---- 4. Calendário ------------------------------------------------------------------------------ */
@@ -339,8 +347,9 @@ function calcular() {
     desenharTermometro(t);
     $('#situacao').hidden = true;
     $('#veredito').hidden = true;
-    $('#barra-rotulo').textContent = `Seu limite de ${ANO}`;
-    $('#barra-valor').textContent = inteiro(t.limite);
+    $('#barra-rotulo').textContent = `Quanto ainda cabe em ${ANO}?`;
+    $('#barra-valor').textContent = 'Preencha o passo 2 ↑';
+    $('.barra-mei-resumo').href = '#passo-2';
     desenharMe({ atividade: e.atividade }, t);
     return;
   }

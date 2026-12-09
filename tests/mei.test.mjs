@@ -107,6 +107,7 @@ test('MEI ou ME: serviços com R$ 52.000 de março a outubro', () => {
   assert.equal(mesesFaturando(3, 10), 8);
   const r = meiOuMe({ atividade: 'servicos', faturado: 52000, mesAbertura: 3, mesAte: 10, contador: 300 });
   assert.equal(r.mediaMensal, 6500);
+  assert.equal(r.mesesBase, 8); // a página diz em quantos meses a média se baseia
   assert.equal(r.rbt12, 78000);
   assert.equal(r.anexo, 'III');
   assert.equal(r.simples, 390);
@@ -216,6 +217,7 @@ test('MEI ou ME conta o trabalho em vista', () => {
   // Anexo III 6%: 402,00; pró-labore 28% = 1.876,00, INSS 11% = 206,36 → 608,36 + contador 300 = 908,36
   const r = meiOuMe({ atividade: 'servicos', faturado: 52000, mesAbertura: 3, mesAte: 10, extra: 15000, contador: 300 });
   assert.equal(r.mediaMensal, 6700);
+  assert.equal(r.mesesBase, 10); // março a dezembro, com o trabalho em vista
   assert.equal(r.simples, 402);
   assert.equal(r.inssProLabore, 206.36);
   assert.equal(r.me, 908.36);

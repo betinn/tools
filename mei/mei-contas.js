@@ -155,6 +155,7 @@ export function meiOuMe({ atividade, faturado = 0, mesAbertura = null, mesAte = 
   const me = arredondar(melhor.impostos + (contador || 0));
   return {
     mediaMensal: arredondar(mediaMensal),
+    mesesBase: mensal != null ? null : meses,
     rbt12,
     mei: das,
     me,
