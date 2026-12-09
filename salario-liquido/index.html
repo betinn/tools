@@ -213,8 +213,9 @@
           <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
             <input id="alvo" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></div>
         </div>
-        <div class="extra-resposta" id="inverso-resposta" aria-live="polite" hidden>
-          <p class="extra-grande"><span class="extra-rotulo">Peça</span> <strong id="inverso-valor">–</strong> <span class="extra-rotulo">de bruto</span></p>
+        <p class="so-leitor" id="inverso-anuncio" aria-live="polite"></p>
+        <div class="extra-resposta" id="inverso-resposta" hidden>
+          <p class="extra-grande"><span class="extra-rotulo">Peça de salário bruto</span> <strong id="inverso-valor">–</strong></p>
           <p class="extra-explica" id="inverso-explica"></p>
           <button type="button" class="botao botao-secundario botao-pequeno" id="usar-bruto">Ver a conta com esse salário</button>
         </div>
@@ -236,7 +237,8 @@
             <input id="aum" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0">
             <span class="campo-sufixo" id="aum-sufixo" aria-hidden="true" hidden>%</span></div>
         </div>
-        <div class="extra-resposta" id="aumento-resposta" aria-live="polite" hidden>
+        <p class="so-leitor" id="aumento-anuncio" aria-live="polite"></p>
+        <div class="extra-resposta" id="aumento-resposta" hidden>
           <p class="extra-grande"><span class="extra-rotulo">Seu líquido sobe</span> <strong id="aumento-valor">–</strong></p>
           <div class="divisao" aria-hidden="true"><div class="divisao-fica" id="divisao-fica"></div></div>
           <p class="extra-explica" id="aumento-explica"></p>

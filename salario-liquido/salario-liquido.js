@@ -243,6 +243,14 @@ function desenharConta(r) {
 let ultimo = null;
 let contagens = {};
 
+// Leitor de tela: as respostas extras são anunciadas uma vez, 600 ms depois da última tecla, já com o
+// número final (o número na tela rola quadro a quadro e não é anunciado).
+const anuncios = {};
+function anunciar(id, texto) {
+  clearTimeout(anuncios[id]);
+  anuncios[id] = setTimeout(() => ($(`#${id}`).textContent = texto), 600);
+}
+
 function rolarNumero(el, chave, valor, formatar = real) {
   contagens[chave]?.parar();
   const de = Number(el.dataset.valor);
@@ -372,6 +380,7 @@ function desenharInverso(e) {
     if (Math.abs(dif) >= 1) texto += ` São ${real(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que o salário de hoje (${pct(Math.abs(dif) / e.salario)}).`;
   }
   $('#inverso-explica').textContent = texto;
+  anunciar('inverso-anuncio', `Peça ${realC(bruto)} de salário bruto. ${texto}`);
 }
 $('#usar-bruto').addEventListener('click', () => {
   if (!inversoAtual) return;
@@ -417,6 +426,7 @@ function desenharAumento(e) {
     texto += ` Uma parte some porque o salário passa de ${real(IRRF.reducao.isencaoAte)} e o IR deixa de ser zero.`;
   }
   $('#aumento-explica').textContent = texto;
+  anunciar('aumento-anuncio', `Seu líquido sobe ${realC(a.ganho)}. ${texto}`);
 }
 
 // ---- Ano inteiro --------------------------------------------------------------------------------

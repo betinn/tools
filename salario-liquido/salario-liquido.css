@@ -359,7 +359,7 @@
 .extra-resposta[hidden],
 .extra-vazio[hidden],
 .ano-lista[hidden] { display: none; }
-.extra-grande { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); }
+.extra-grande { display: grid; justify-items: start; gap: 2px; }
 .extra-grande strong {
   font-family: var(--fonte-numero);
   font-size: var(--titulo-m);
@@ -429,9 +429,6 @@
 }
 .ano-total dt { color: var(--texto-1); font-weight: 700; }
 .ano-total dd { color: var(--cor); }
-@media (min-width: 1280px) {
-  .ano-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); }
-}
 
 /* ---- Textos do fim ------------------------------------------------------------------------------- */
 .secao-titulo { font-size: var(--titulo-p); }
