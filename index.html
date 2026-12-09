@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ferramentas de trabalho e dinheiro, grátis e sem cadastro | rascunhos</title>
-  <meta name="description" content="Contas de trabalho e dinheiro feitas no seu celular, sem cadastro: compare CLT e PJ, veja quanto custa ser MEI e descubra quanto cobrar pelo seu freela. Valores de 2026.">
+  <title>Calculadoras trabalhistas 2026: CLT x PJ, MEI e freela, grátis</title>
+  <meta name="description" content="Calculadoras com os valores de 2026: CLT ou PJ, quanto custa ser MEI e quanto cobrar por um freela. Grátis, sem cadastro, a conta é feita no seu celular.">
   <link rel="canonical" href="https://tools.rascunhos.app/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0c0e11">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -13,35 +14,80 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="rascunhos">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Contas de trabalho e dinheiro, no seu celular">
-  <meta property="og:description" content="CLT ou PJ, quanto custa ser MEI, quanto cobrar pelo freela. Grátis, sem cadastro, nada sai do seu aparelho.">
+  <meta property="og:title" content="Calculadoras de trabalho e dinheiro 2026, grátis">
+  <meta property="og:description" content="CLT ou PJ, quanto custa ser MEI, quanto cobrar pelo freela. Valores de 2026, sem cadastro, nada sai do seu aparelho.">
   <meta property="og:url" content="https://tools.rascunhos.app/">
   <meta property="og:image" content="https://tools.rascunhos.app/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ferramentas do rascunhos: Vale mais CLT ou PJ? Quanto custa ser MEI? Quanto cobrar pelo meu freela?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Contas de trabalho e dinheiro, no seu celular">
-  <meta name="twitter:description" content="CLT ou PJ, quanto custa ser MEI, quanto cobrar pelo freela. Grátis, sem cadastro.">
+  <meta name="twitter:title" content="Calculadoras de trabalho e dinheiro 2026, grátis">
+  <meta name="twitter:description" content="CLT ou PJ, quanto custa ser MEI, quanto cobrar pelo freela. Valores de 2026, sem cadastro.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og.png">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/inicio.css">
   <script type="module" src="/js/rodape.js"></script>
+  <script type="module" src="/js/inicio.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Ferramentas do rascunhos",
-    "alternateName": "tools.rascunhos.app",
-    "url": "https://tools.rascunhos.app/",
-    "inLanguage": "pt-BR",
-    "description": "Contas de trabalho e dinheiro feitas no seu celular, sem cadastro.",
-    "isPartOf": { "@type": "WebSite", "name": "rascunhos", "url": "https://rascunhos.app/" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://tools.rascunhos.app/#site",
+        "name": "Ferramentas do rascunhos",
+        "alternateName": "tools.rascunhos.app",
+        "url": "https://tools.rascunhos.app/",
+        "inLanguage": "pt-BR",
+        "description": "Calculadoras de trabalho e dinheiro com os valores de 2026, grátis e sem cadastro.",
+        "isPartOf": { "@type": "WebSite", "name": "rascunhos", "url": "https://rascunhos.app/" }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Calculadoras de trabalho e dinheiro 2026",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Calculadora CLT x PJ", "url": "https://tools.rascunhos.app/clt-x-pj/" },
+          { "@type": "ListItem", "position": 2, "name": "Calculadora MEI 2026", "url": "https://tools.rascunhos.app/mei/" },
+          { "@type": "ListItem", "position": 3, "name": "Calculadora de preço de freela", "url": "https://tools.rascunhos.app/preco-de-freela/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "As calculadoras são grátis? Preciso fazer cadastro?",
+            "acceptedAnswer": { "@type": "Answer", "text": "São grátis e não pedem cadastro, e-mail nem login. É só abrir e pôr os seus números." }
+          },
+          {
+            "@type": "Question",
+            "name": "Os meus números são enviados para algum lugar?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Não. A conta é feita no seu próprio celular ou computador, e nada é enviado. Nem o link de compartilhar manda os números para o servidor: eles vão depois do #, a parte do endereço que fica no aparelho." }
+          },
+          {
+            "@type": "Question",
+            "name": "Os valores estão atualizados para 2026?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sim. As contas usam a tabela do INSS de 2026 (teto de R$ 8.475,55), o imposto de renda com a redução de 2026, o salário mínimo de R$ 1.621,00 e o DAS e o limite do MEI de 2026, conferidos em fontes oficiais em 08/12/2026." }
+          },
+          {
+            "@type": "Question",
+            "name": "Quem ganha até R$ 5.000 paga imposto de renda em 2026?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No desconto do mês, não: a redução de 2026 (Lei 15.270/2025) zera o imposto de quem tem até R$ 5.000,00 de rendimento tributável no mês. De R$ 5.000,01 a R$ 7.350,00 o imposto diminui, e acima disso vale a tabela normal." }
+          },
+          {
+            "@type": "Question",
+            "name": "A conta substitui um contador?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Não. São estimativas para ajudar a decidir, com a conta explicada passo a passo. Para abrir empresa, assinar contrato ou declarar imposto, confirme com um contador." }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
 <body>
-  <a class="pular" href="#ferramentas">Pular para as ferramentas</a>
+  <a class="pular" href="#ferramentas">Pular para as calculadoras</a>
 
   <header class="moldura topo">
     <a class="topo-marca" href="/">ferramentas <span>do rascunhos</span></a>
@@ -49,23 +95,48 @@
   </header>
 
   <main class="moldura">
-    <div class="inicio">
-      <div class="inicio-texto">
-        <h1 class="inicio-titulo">Contas de trabalho e dinheiro, <em>feitas no seu celular, sem cadastro.</em></h1>
-        <p class="inicio-sub">Escolha a sua dúvida, ponha os seus números e veja a resposta com a conta explicada, passo a passo.</p>
+    <div class="central">
+      <div class="central-painel">
+        <h1 class="inicio-titulo">Calculadoras de trabalho e dinheiro <em>com os valores de 2026.</em></h1>
+        <p class="inicio-sub">CLT ou PJ, quanto custa ser MEI, quanto cobrar por um freela. Ponha os seus números e veja a resposta com a conta explicada.</p>
+
+        <div class="campo central-campo" hidden>
+          <label for="valor">Comece pelo seu salário</label>
+          <div class="campo-caixa">
+            <span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="valor" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="5.000" aria-describedby="valor-ajuda">
+          </div>
+          <p class="campo-ajuda" id="valor-ajuda">Por mês. Pode ser o faturamento ou o que você quer ganhar: cada calculadora mostra a resposta dela.</p>
+          <a class="central-ver" href="#ferramentas" hidden>Ver as respostas</a>
+          <p class="so-leitor" id="valor-status" role="status"></p>
+        </div>
+
         <ul class="inicio-promessas" aria-label="Como funciona">
           <li>Grátis</li>
           <li>Sem cadastro</li>
-          <li>Seus números ficam no seu celular</li>
-          <li>Valores de 2026</li>
+          <li>Nada sai do seu aparelho</li>
+          <li><span>Valores de 2026, conferidos em <span data-conferido-data>08/12/2026</span></span></li>
         </ul>
       </div>
 
-      <section id="ferramentas" aria-labelledby="lista-titulo">
-        <h2 class="lista-titulo" id="lista-titulo">Escolha a sua dúvida</h2>
+      <section class="central-lista" id="ferramentas" aria-labelledby="lista-titulo">
+        <div class="situacoes-bloco" hidden>
+          <h2 class="lista-titulo" id="situacoes-titulo">Qual é a sua situação?</h2>
+          <ul class="situacoes" aria-labelledby="situacoes-titulo"></ul>
+        </div>
+
+        <div class="lista-cabeca">
+          <h2 class="lista-titulo" id="lista-titulo">Todas as calculadoras</h2>
+          <div class="busca" hidden>
+            <label class="so-leitor" for="busca">Procurar uma calculadora</label>
+            <input id="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Procurar: 13º, INSS, imposto…">
+          </div>
+        </div>
+        <p class="busca-vazia" role="status" hidden></p>
+
         <ul class="lista">
 <!-- ferramenta: clt-x-pj -->
-          <li class="ferramenta-clt-x-pj">
+          <li class="ferramenta-clt-x-pj" data-previa="clt-x-pj" data-situacoes="Recebi uma proposta PJ" data-busca="clt pj carteira assinada proposta contrato empresa pessoa juridica cnpj quanto pedir salario ferias fgts 13 decimo terceiro inss imposto de renda irrf">
             <a class="cartao" href="/clt-x-pj/">
               <h3 class="cartao-pergunta">Vale mais CLT ou PJ?</h3>
               <p class="cartao-texto">Compare a proposta PJ com o salário de carteira: quem rende mais no ano, com férias, 13º e FGTS na conta, e quanto pedir.</p>
@@ -75,7 +146,7 @@
 <!-- /ferramenta: clt-x-pj -->
 
 <!-- ferramenta: mei -->
-          <li class="ferramenta-mei">
+          <li class="ferramenta-mei" data-previa="mei" data-situacoes="Sou MEI ou quero abrir um" data-busca="mei microempreendedor individual das boleto guia limite faturamento 81 mil cnpj abrir empresa me simples nacional desenquadramento imposto">
             <a class="cartao" href="/mei/">
               <h3 class="cartao-pergunta">Quanto custa ser MEI?</h3>
               <p class="cartao-texto">O boleto mensal (DAS) da sua atividade, o limite do ano e o que acontece se você passar dele.</p>
@@ -85,7 +156,7 @@
 <!-- /ferramenta: mei -->
 
 <!-- ferramenta: preco-de-freela -->
-          <li class="ferramenta-preco-de-freela">
+          <li class="ferramenta-preco-de-freela" data-previa="preco-de-freela" data-situacoes="Vou cobrar um freela" data-busca="freela freelancer autonomo quanto cobrar preco valor hora projeto orcamento servico dolar euro exterior">
             <a class="cartao" href="/preco-de-freela/">
               <h3 class="cartao-pergunta">Quanto cobrar pelo meu freela?</h3>
               <p class="cartao-texto">O preço da sua hora e do projeto, contando imposto, férias e as horas que ninguém paga. Também em dólar e euro.</p>
@@ -93,15 +164,68 @@
             </a>
           </li>
 <!-- /ferramenta: preco-de-freela -->
-        </ul>
 
-        <ul class="como">
-          <li><strong>Feito para o celular.</strong> Teclado de números, resposta logo embaixo e botão ao alcance do dedo.</li>
-          <li><strong>A conta aberta.</strong> Cada resultado mostra de onde veio cada real, em palavras simples.</li>
-          <li><strong>Seus números ficam com você.</strong> Nada é enviado para lugar nenhum: a conta é feita no seu próprio celular.</li>
+<!-- ferramenta: rescisao -->
+          <li class="ferramenta-rescisao" hidden data-situacoes="Vou sair do emprego|Chegou o 13º" data-busca="rescisao demissao demitido pedir demissao sair do emprego acerto verbas rescisorias aviso previo ferias proporcionais multa 40 fgts seguro desemprego 13 decimo terceiro salario">
+            <a class="cartao" href="/rescisao/">
+              <h3 class="cartao-pergunta">Quanto vou receber se sair do emprego? E o 13º?</h3>
+              <p class="cartao-texto">A rescisão de cada jeito de sair, com aviso, férias, 13º e FGTS, e as parcelas do 13º salário.</p>
+              <span class="cartao-seta" aria-hidden="true">→</span>
+            </a>
+          </li>
+<!-- /ferramenta: rescisao -->
+
+<!-- ferramenta: salario-liquido -->
+          <li class="ferramenta-salario-liquido" hidden data-situacoes="Quero saber meu salário líquido" data-busca="salario liquido bruto desconto descontos holerite contracheque inss irrf imposto de renda quanto cai na conta dependentes">
+            <a class="cartao" href="/salario-liquido/">
+              <h3 class="cartao-pergunta">Quanto cai na minha conta?</h3>
+              <p class="cartao-texto">O salário líquido do mês: o bruto menos INSS e imposto de renda, com a isenção até R$ 5.000 de 2026.</p>
+              <span class="cartao-seta" aria-hidden="true">→</span>
+            </a>
+          </li>
+<!-- /ferramenta: salario-liquido -->
         </ul>
       </section>
     </div>
+
+    <section class="central-numeros" aria-labelledby="numeros-titulo">
+      <h2 class="central-secao" id="numeros-titulo">Os números de 2026 que as contas usam</h2>
+      <dl class="numeros">
+        <div><dt>Salário mínimo</dt><dd data-numero="salario-minimo">R$ 1.621,00</dd></div>
+        <div><dt>Teto do INSS</dt><dd data-numero="teto-inss">R$ 8.475,55</dd></div>
+        <div><dt>Imposto de renda zerado no mês</dt><dd><span data-numero="isencao-ir">até R$ 5.000,00</span> <small>com a redução de 2026</small></dd></div>
+        <div><dt>DAS do MEI por mês</dt><dd data-numero="das-mei">R$ 82,05 a R$ 87,05</dd></div>
+        <div><dt>Limite do MEI no ano</dt><dd data-numero="limite-mei">R$ 81.000,00</dd></div>
+        <div><dt>FGTS depositado pela empresa</dt><dd data-numero="fgts">8% do salário</dd></div>
+      </dl>
+      <p class="numeros-fonte">Fontes: Planalto (Decreto 12.797/2025 e Lei 15.270/2025), INSS, Receita Federal e Portal do Simples Nacional, consultados em <span data-conferido-data>08/12/2026</span>.</p>
+    </section>
+
+    <section class="central-perguntas" aria-labelledby="perguntas-titulo">
+      <h2 class="central-secao" id="perguntas-titulo">Perguntas frequentes</h2>
+      <div class="perguntas">
+        <details>
+          <summary>As calculadoras são grátis? Preciso fazer cadastro?</summary>
+          <p>São grátis e não pedem cadastro, e-mail nem login. É só abrir e pôr os seus números.</p>
+        </details>
+        <details>
+          <summary>Os meus números são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu próprio celular ou computador, e nada é enviado. Nem o link de compartilhar manda os números para o servidor: eles vão depois do #, a parte do endereço que fica no aparelho.</p>
+        </details>
+        <details>
+          <summary>Os valores estão atualizados para 2026?</summary>
+          <p>Sim. As contas usam a tabela do INSS de 2026 (teto de R$ 8.475,55), o imposto de renda com a redução de 2026, o salário mínimo de R$ 1.621,00 e o DAS e o limite do MEI de 2026, conferidos em fontes oficiais em 08/12/2026.</p>
+        </details>
+        <details>
+          <summary>Quem ganha até R$ 5.000 paga imposto de renda em 2026?</summary>
+          <p>No desconto do mês, não: a redução de 2026 (Lei 15.270/2025) zera o imposto de quem tem até R$ 5.000,00 de rendimento tributável no mês. De R$ 5.000,01 a R$ 7.350,00 o imposto diminui, e acima disso vale a tabela normal.</p>
+        </details>
+        <details>
+          <summary>A conta substitui um contador?</summary>
+          <p>Não. São estimativas para ajudar a decidir, com a conta explicada passo a passo. Para abrir empresa, assinar contrato ou declarar imposto, confirme com um contador.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer class="moldura rodape">

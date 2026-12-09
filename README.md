@@ -59,14 +59,15 @@ para o servidor.
 ## Estrutura
 
 ```
-index.html          página inicial: a lista das ferramentas
-404.html            página de "não encontrada"
+index.html          página central: situações, busca, "comece pelo seu salário" e os cartões
+404.html            página de "não encontrada" (leva /MEI e /Clt-X-Pj para o endereço certo)
 clt-x-pj/           uma pasta por ferramenta, com index.html (e o CSS e JS só dela)
 mei/
 preco-de-freela/
 css/base.css        tokens (cores, espaço, tipografia, raios, sombras, movimento) e peças visuais comuns
 css/inicio.css      só da inicial, das páginas provisórias e da 404
 js/                 peças comuns (módulos ES), cada uma documentada no topo do arquivo
+js/inicio.js        só da página central; js/busca.js (a busca) e js/previas/ (as prévias dos cartões)
 img/                favicon, ícone e imagem de prévia (og.png, 1200x630)
 tests/              testes (node --test)
 sitemap.xml, robots.txt, favicon.ico
@@ -141,11 +142,34 @@ sitemap.xml, robots.txt, favicon.ico
    Cada arquivo tem no topo um exemplo de uso.
 5. **Testes.** Toda conta nova ganha um teste em `tests/<ferramenta>.test.mjs` com um exemplo feito à mão,
    os números no comentário.
-6. **Pôr a ferramenta na inicial.** Em `index.html` e na tabela deste README, troque **só o seu bloco**,
-   entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`: troque o selo "em breve" pela
-   seta (`<span class="cartao-seta" aria-hidden="true">→</span>`, como nas páginas provisórias) e ajuste
-   o texto, se quiser. Na tabela acima, "em breve" vira "no ar". Não mexa nos blocos das outras ferramentas nem nas linhas entre eles; assim os
-   merges não brigam. O `sitemap.xml` já tem os três caminhos e não precisa mudar.
+6. **Pôr a ferramenta na inicial.** A inicial (`index.html`) e a 404 (`404.html`) já têm um cartão para
+   cada ferramenta, entre `<!-- ferramenta: <nome> -->` e `<!-- /ferramenta: <nome> -->`. O cartão de
+   quem ainda não está no ar tem o atributo `hidden` no `<li>` e não aparece. Quando a ferramenta for ao
+   ar, troque **só o seu bloco**, nos dois arquivos:
+   - tire o `hidden` do `<li>` (e ajuste o texto, se quiser);
+   - na tabela deste README, "em breve" vira "no ar";
+   - acrescente a linha da ferramenta no `sitemap.xml`, com o `lastmod` do dia
+     (`<url><loc>https://tools.rascunhos.app/<nome>/</loc><lastmod>AAAA-MM-DD</lastmod></url>`);
+   - no JSON-LD do `<head>` da inicial, acrescente um `ListItem` no `ItemList` (próxima `position`).
+     O teste `tests/inicio.test.mjs` confere que o cartão visível, o sitemap e o `ItemList` batem.
+
+   Não mexa nos blocos das outras ferramentas nem nas linhas entre eles; assim os merges não brigam.
+
+   Atributos do `<li>` na inicial (o `js/inicio.js` lê; sem JS, o cartão continua sendo só um link):
+   - `data-situacoes="Vou sair do emprego|Chegou o 13º"`: as situações que aparecem em "Qual é a sua
+     situação?" e levam direto à ferramenta. Separe com `|`. Frase da pessoa, não nome de ferramenta.
+   - `data-busca="rescisao demissao aviso previo …"`: sinônimos para a busca, sem acento. A busca já olha a
+     pergunta, o texto e as situações; ponha aqui as palavras que a pessoa digitaria e não estão lá.
+   - `data-previa="<nome>"` (opcional): a prévia viva do "Comece pelo seu salário". A inicial carrega
+     `js/previas/<nome>.js`, que exporta por padrão `previa(valor)` e devolve
+     `{ antes, valor, depois, href, formato?: 'real' | 'porcentagem', centavos?: true }` ou `null`.
+     `valor` é o número grande (rola com animação), `antes` e `depois` são o texto curto em volta, e
+     `href` é o link com o `#` já preenchido (`/rescisao/#salario=5000`). O valor digitado é "por mês":
+     salário, faturamento ou o que a pessoa quer ganhar; comece `antes` dizendo como a ferramenta usou
+     o número ("Se for salário de carteira, …"). Use imports relativos (`../../<nome>/conta.js`) para o
+     teste rodar no Node, e ponha um teste em `tests/inicio.test.mjs` ou no da ferramenta.
+   - A cor do cartão vem de `--cor-<nome>` em `css/base.css` (sem ela, o cartão fica na cor neutra).
+
 7. **SEO de cada ferramenta.** `<title>` e `meta description` próprios, `<link rel="canonical">` com a
    barra no fim (`https://tools.rascunhos.app/mei/`), Open Graph e Twitter card (pode usar
    `/img/og.png` ou uma imagem própria 1200x630 na pasta), `og:locale` `pt_BR`, e JSON-LD com
