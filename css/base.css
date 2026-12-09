@@ -265,10 +265,18 @@ textarea {
   white-space: nowrap;
 }
 .topo-marca::before {
+  /* A marca: um quadradinho com um rabisco vazado. A forma vem da máscara (SVG em data:, que a CSP
+     permite em img-src); a cor, do fundo: as cores das ferramentas na inicial, nas tabelas e na 404,
+     e a cor da própria ferramenta nas páginas dela. */
   content: "";
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--cor-salario-liquido), var(--cor-rescisao) 45%, var(--cor-mei) 75%, var(--cor-clt-x-pj));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' rx='6' fill='white'/%3E%3Cpath d='M5.5 14.5c1.8-4.6 3.6-4.6 4.6-1.2s2.8 3.4 4.4-.6 3.2-3.4 4-1.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/mask%3E%3Crect width='24' height='24' rx='6' fill='white' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' rx='6' fill='white'/%3E%3Cpath d='M5.5 14.5c1.8-4.6 3.6-4.6 4.6-1.2s2.8 3.4 4.4-.6 3.2-3.4 4-1.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/mask%3E%3Crect width='24' height='24' rx='6' fill='white' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body[class*="ferramenta-"] .topo-marca::before {
   background: var(--cor);
 }
 /* Celular (até 480px): só "ferramentas" à vista, para a marca e "Todas as calculadoras" caberem numa

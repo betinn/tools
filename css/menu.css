@@ -41,6 +41,57 @@
   font-size: var(--texto-p);
 }
 
+/* "As contas ficam só no seu celular" no celular; "no seu aparelho" do tablet para cima. */
+.so-computador {
+  display: none;
+}
+@media (min-width: 640px) {
+  .so-celular {
+    display: none;
+  }
+  .so-computador {
+    display: inline;
+  }
+}
+
+/* ---- Aviso de ferramenta que saiu (js/aviso-saiu.js) --------------------------------------- */
+.aviso-saiu {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin-top: var(--e-4);
+  padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4);
+  border: 1px solid var(--fio-forte);
+  border-radius: var(--raio-m);
+  background: var(--fundo-3);
+  animation: entrar var(--dur-media) var(--curva-saida) both;
+}
+.aviso-saiu[hidden] {
+  display: none;
+}
+.aviso-saiu-texto {
+  flex: 1;
+  min-width: 0;
+  color: var(--texto-1);
+}
+.aviso-saiu-fechar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-p);
+  background: transparent;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.aviso-saiu-fechar:hover {
+  background: var(--fundo-2);
+  color: var(--texto-1);
+}
+
 /* ---- A grade -------------------------------------------------------------------------------- */
 .menu-bloco {
   display: grid;
@@ -282,8 +333,4 @@
 /* ---- Rodapé ------------------------------------------------------------------------------------ */
 .menu-rodape {
   margin-top: var(--e-7);
-}
-.menu-seo {
-  flex-basis: 100%;
-  color: var(--texto-3);
 }

@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/menu.css">
   <script type="module" src="/js/rodape.js"></script>
+  <script type="module" src="/js/aviso-saiu.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -67,7 +68,11 @@
 
   <main class="moldura menu-pagina" id="ferramentas">
     <h1 class="menu-titulo">Calculadoras de trabalho e dinheiro 2026</h1>
-    <p class="menu-sub">Grátis, sem cadastro, nada sai do seu aparelho.</p>
+    <p class="menu-sub">Grátis, sem cadastro. As contas ficam só no seu <span class="so-celular">celular</span><span class="so-computador">aparelho</span>.</p>
+    <div class="aviso-saiu" hidden>
+      <p class="aviso-saiu-texto" role="status"></p>
+      <button type="button" class="aviso-saiu-fechar" aria-label="Fechar o aviso"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
     <nav class="menu-bloco" aria-label="Ferramentas">
       <ul class="menu" aria-label="Calculadoras">
         <!-- ferramenta: salario-liquido -->
@@ -83,7 +88,7 @@
         <!-- ferramenta: rescisao -->
         <li class="ferramenta-rescisao">
           <a class="menu-item" href="/rescisao/">
-            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M9.5 16.5 14 12 9.5 7.5"/><path d="M14 12H4"/></svg>
+            <svg class="menu-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M15.5 7.5 20 12l-4.5 4.5"/><path d="M20 12H9"/></svg>
             <span class="menu-nome">Rescisão e 13º</span>
             <span class="menu-frase">Quanto você recebe ao sair do emprego e no 13º</span>
             <svg class="menu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
@@ -123,7 +128,6 @@
   <footer class="moldura rodape menu-rodape">
     <p>Valores de 2026, conferidos em <span data-conferido-data>08/12/2026</span> · <a href="/tabelas-2026/">fontes nas tabelas</a></p>
     <p>Feito por <a href="https://rascunhos.app">rascunhos.app</a></p>
-    <p class="menu-seo">Calculadoras grátis com os valores de 2026: salário líquido, rescisão e 13º, CLT x PJ e MEI (DAS e limite), mais as tabelas do INSS e do imposto de renda.</p>
   </footer>
 </body>
 </html>
