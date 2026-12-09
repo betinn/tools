@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculadora CLT x PJ 2026: vale mais CLT ou PJ? Quanto pedir</title>
+  <title>Calculadora CLT x PJ 2026: qual paga mais, carteira ou PJ</title>
   <meta name="description" content="Calculadora CLT x PJ 2026: compare a carteira com a proposta PJ no ano, com 13º, férias, FGTS, Simples ou MEI, e veja quanto pedir. Grátis, sem cadastro.">
   <link rel="canonical" href="https://tools.rascunhos.app/clt-x-pj/">
   <meta name="theme-color" content="#0c0e11">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="rascunhos">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Vale mais CLT ou PJ?">
+  <meta property="og:title" content="Calculadora CLT x PJ 2026">
   <meta property="og:description" content="Ponha o salário CLT e a proposta PJ e veja quem rende mais no ano, com 13º, férias, FGTS e impostos de 2026. E quanto pedir para valer a pena.">
   <meta property="og:url" content="https://tools.rascunhos.app/clt-x-pj/">
   <meta property="og:image" content="https://tools.rascunhos.app/img/og-clt-x-pj.png">
@@ -21,7 +21,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Calculadora CLT x PJ 2026: para trocar R$ 6.000 de carteira, peça R$ 8.300 por mês como PJ.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Vale mais CLT ou PJ?">
+  <meta name="twitter:title" content="Calculadora CLT x PJ 2026">
   <meta name="twitter:description" content="Ponha o salário CLT e a proposta PJ e veja quem rende mais no ano, com 13º, férias, FGTS e impostos de 2026.">
   <meta name="twitter:image" content="https://tools.rascunhos.app/img/og-clt-x-pj.png">
   <link rel="stylesheet" href="/css/base.css">
@@ -82,7 +82,7 @@
           {
             "@type": "Question",
             "name": "Quanto a mais o PJ precisa ganhar para valer a pena?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Depende do seu salário, dos benefícios e de quantos dias você vai parar. Esta página calcula o ponto de equilíbrio, o valor PJ que deixa você igual à CLT, e no botão Quanto pedir soma uma margem para cobrir o que a CLT dá e não aparece no salário, como seguro-desemprego e estabilidade." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Depende do seu salário, dos benefícios e de quantos dias você vai parar. Esta página mostra o valor PJ que deixa você igual à CLT. Vale pedir um pouco acima dele, para cobrir o que a CLT dá e não aparece no salário, como seguro-desemprego, aviso prévio e estabilidade." }
           }
         ]
       },
@@ -102,262 +102,171 @@
 
   <header class="moldura topo">
     <a class="topo-marca" href="/">ferramentas <span>do rascunhos</span></a>
-    <a class="topo-link" href="/">Outras contas</a>
+    <a class="topo-link" href="/">Todas as calculadoras</a>
   </header>
 
   <main class="moldura grade" id="conteudo">
-    <!-- Celular: campos, resposta, detalhes, extras. Computador: tudo à esquerda e a resposta fixa à direita. -->
-    <section class="area-campos" aria-labelledby="titulo">
-      <h1 class="titulo" id="titulo">Vale mais CLT ou PJ?</h1>
-      <p class="sub">Ponha o salário de carteira e a proposta PJ. A conta compara um ano inteiro, com 13º, férias, FGTS e os impostos de 2026.</p>
+    <!-- Uma sequência só: título, os dois valores, a resposta. Ajustes e a conta inteira ficam fechados. -->
+    <div class="area-titulo">
+      <h1 class="titulo" id="titulo">Calculadora CLT x PJ 2026</h1>
+      <p class="sub">Qual paga mais: carteira assinada ou PJ</p>
+    </div>
 
-      <form class="campos" id="campos" novalidate>
-        <div class="campo campo-clt">
-          <label for="clt">Salário CLT bruto, por mês</label>
-          <div class="campo-caixa">
-            <span class="campo-prefixo" aria-hidden="true">R$</span>
-            <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="clt-ajuda">
-          </div>
-          <p class="campo-ajuda" id="clt-ajuda">O bruto: o da carteira, antes dos descontos de INSS e IR.</p>
+    <form class="campos area-campos" id="campos" novalidate aria-labelledby="titulo">
+      <div class="campo campo-clt">
+        <label for="clt">Salário na carteira (CLT), por mês</label>
+        <div class="campo-caixa">
+          <span class="campo-prefixo" aria-hidden="true">R$</span>
+          <input id="clt" name="clt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0">
         </div>
-        <div class="campo campo-pj">
-          <label for="pj">Proposta PJ, por mês</label>
-          <div class="campo-caixa">
-            <span class="campo-prefixo" aria-hidden="true">R$</span>
-            <input id="pj" name="pj" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="pj-ajuda">
-          </div>
-          <p class="campo-ajuda" id="pj-ajuda">O valor da nota fiscal de cada mês.</p>
+      </div>
+      <div class="campo campo-pj">
+        <label for="pj">Proposta PJ, por mês</label>
+        <div class="campo-caixa">
+          <span class="campo-prefixo" aria-hidden="true">R$</span>
+          <input id="pj" name="pj" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0">
         </div>
-      </form>
+      </div>
+    </form>
+
+    <section class="resultado area-saida" id="resultado" aria-labelledby="resultado-rotulo" data-vazio>
+      <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
+      <output class="resultado-numero" for="clt pj">–</output>
+      <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
+      <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
+      <div class="sugestoes" id="sugestoes" hidden></div>
+      <p class="apoio" id="apoio" hidden></p>
+      <button type="button" class="botao botao-secundario compartilhar" data-acao="compartilhar" hidden>Compartilhar</button>
     </section>
 
-    <aside class="area-saida" aria-label="Resultado">
-      <section class="resultado" id="resultado" aria-labelledby="resultado-rotulo" data-vazio>
-        <p class="resultado-rotulo" id="resultado-rotulo">Quem rende mais no ano</p>
-        <output class="resultado-numero" for="clt pj">–</output>
-        <p class="resultado-frase">Preencha os dois valores para ver a resposta.</p>
-        <p class="so-leitor" id="resultado-anuncio" aria-live="polite"></p>
-        <div class="sugestoes" id="sugestoes" hidden></div>
-        <p class="dica" id="dica-beneficios" hidden><strong>Ainda sem benefícios.</strong> Recebe VR, VA ou plano de saúde na CLT? <a href="#ajustes" id="abrir-beneficios">Ponha aqui</a>: isso pode virar a resposta.</p>
-
-        <div class="so-com-resultado">
-          <p class="equilibrio" id="equilibrio"></p>
-          <details class="oque">
-            <summary>O que é ponto de equilíbrio?</summary>
-            <p>É o valor da proposta PJ que deixa você com o mesmo dinheiro no ano que a CLT. Abaixo dele, a CLT rende mais; acima, o PJ.</p>
-          </details>
-          <div class="alternativa" id="alternativa" hidden>
-            <p id="alternativa-texto"></p>
-            <button type="button" class="botao botao-secundario botao-pequeno" id="usar-mei">Ver a conta como MEI</button>
+    <details class="bloco area-ajustes" id="ajustes">
+      <summary>
+        <span class="bloco-titulo">Ajustar detalhes</span>
+        <span class="bloco-resumo" id="ajustes-resumo">Benefícios, dependentes, tipo de empresa, férias</span>
+      </summary>
+      <div class="ajustes-corpo">
+        <div class="campo">
+          <label for="vr">VR e VA, por mês</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="vr" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <div class="campo">
+          <label for="saude">Plano de saúde, por mês</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="saude" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="saude-ajuda"></div>
+          <p class="campo-ajuda" id="saude-ajuda">Um plano individual aos 30 anos custa de R$ 400 a R$ 900.</p>
+        </div>
+        <div class="campo">
+          <label for="plr">PLR ou bônus, por ano</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="plr" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <div class="campo">
+          <label for="dep">Dependentes no imposto de renda</label>
+          <div class="passador">
+            <button type="button" class="passador-botao" data-passo="-1" aria-controls="dep" aria-label="Um dependente a menos">−</button>
+            <input id="dep" type="number" inputmode="numeric" min="0" max="10" step="1" value="0">
+            <button type="button" class="passador-botao" data-passo="1" aria-controls="dep" aria-label="Um dependente a mais">+</button>
           </div>
-          <dl class="por-mes">
-            <div><dt>CLT por mês, contando 13º, férias, FGTS e benefícios</dt><dd id="mes-clt">–</dd></div>
-            <div><dt>PJ por mês, já sem impostos e custos</dt><dd id="mes-pj">–</dd></div>
-          </dl>
-          <ul class="avisos" id="avisos"></ul>
-          
-          <figure class="barras" id="barras">
-            <figcaption class="barras-titulo">Para onde vai cada real, no ano <span class="barras-nota">Do lado da CLT, o FGTS e os benefícios também são seus, mesmo sem cair no salário.</span></figcaption>
-            <div class="barra-linha" data-lado="clt">
-              <p class="barra-cabeca"><span class="barra-nome">CLT</span> <span class="barra-total" id="total-clt"></span></p>
-              <div class="barra-trilho" aria-hidden="true"></div>
-              <ul class="barra-legenda" aria-label="Partes da CLT"></ul>
-            </div>
-            <div class="barra-linha" data-lado="pj">
-              <p class="barra-cabeca"><span class="barra-nome">PJ</span> <span class="barra-total" id="total-pj"></span></p>
-              <div class="barra-trilho" aria-hidden="true"></div>
-              <ul class="barra-legenda" aria-label="Partes do PJ"></ul>
-            </div>
-          </figure>
+        </div>
 
-          <div class="acoes acoes-resultado">
-            <button type="button" class="botao" data-acao="negociar" aria-controls="negociar" aria-expanded="false">Quanto pedir no PJ</button>
-            <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
+        <fieldset class="campo regimes">
+          <legend>Tipo de empresa</legend>
+          <div class="opcoes" id="regimes">
+            <label class="opcao"><input type="radio" name="regime" value="iii" checked>
+              <span class="opcao-nome">Simples Nacional</span>
+              <span class="opcao-ajuda" data-ajuda="iii"></span></label>
+            <label class="opcao"><input type="radio" name="regime" value="v">
+              <span class="opcao-nome">Simples, tabela mais cara</span>
+              <span class="opcao-ajuda" data-ajuda="v"></span></label>
+            <label class="opcao"><input type="radio" name="regime" value="mei">
+              <span class="opcao-nome">MEI</span>
+              <span class="opcao-ajuda" data-ajuda="mei"></span></label>
           </div>
+        </fieldset>
 
-          <section class="negociar" id="negociar" aria-labelledby="negociar-titulo" hidden>
-            <h2 class="negociar-titulo" id="negociar-titulo" tabindex="-1">Quanto pedir no PJ</h2>
-            <fieldset class="margens">
-              <legend>Quanto a mais que a CLT você quer? Uma margem ajuda a cobrir o que a CLT dá e não entra na conta, como seguro-desemprego e estabilidade.</legend>
-              <div class="chips" id="margens">
-                <label class="chip"><input type="radio" name="margem" value="0"><span>Só empatar</span></label>
-                <label class="chip"><input type="radio" name="margem" value="10" checked><span>10%</span></label>
-                <label class="chip"><input type="radio" name="margem" value="20"><span>20%</span></label>
-                <label class="chip"><input type="radio" name="margem" value="30"><span>30%</span></label>
-              </div>
-            </fieldset>
-            <p class="pedido"><span class="pedido-rotulo">Peça</span> <strong class="pedido-valor" id="pedido-valor">–</strong> <span class="pedido-rotulo">por mês</span></p>
-            <p class="pedido-explica" id="pedido-explica"></p>
-            <label class="texto-pronto-rotulo" for="texto-pronto">Texto pronto para mandar</label>
-            <textarea class="texto-pronto" id="texto-pronto" rows="9" readonly></textarea>
-            <button type="button" class="botao botao-secundario" id="copiar-texto">Copiar texto</button>
+        <div class="campo" id="campo-pl">
+          <label for="pl">Seu salário pela empresa, por mês</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="pl" type="text" inputmode="decimal" autocomplete="off" placeholder="automático" aria-describedby="pl-ajuda"></div>
+          <p class="campo-ajuda" id="pl-ajuda">O pró-labore. Vazio: a conta escolhe o melhor.</p>
+        </div>
+        <div class="campo">
+          <label for="contador">Contador, por mês</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="contador" type="text" inputmode="decimal" autocomplete="off" placeholder="300"></div>
+        </div>
+        <div class="campo">
+          <label for="custos">Custos do trabalho, por mês</label>
+          <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
+            <input id="custos" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="custos-ajuda"></div>
+          <p class="campo-ajuda" id="custos-ajuda">Equipamento, internet, programas.</p>
+        </div>
+        <div class="campo">
+          <label for="ferias">Dias por ano parado no PJ</label>
+          <div class="passador">
+            <button type="button" class="passador-botao" data-passo="-5" aria-controls="ferias" aria-label="Cinco dias a menos">−</button>
+            <input id="ferias" type="number" inputmode="numeric" min="0" max="180" step="1" value="30" aria-describedby="ferias-ajuda">
+            <button type="button" class="passador-botao" data-passo="5" aria-controls="ferias" aria-label="Cinco dias a mais">+</button>
+          </div>
+          <p class="campo-ajuda" id="ferias-ajuda">Sem nota, sem dinheiro. Padrão: 30.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="bloco area-conta" id="conta" hidden>
+      <summary>
+        <span class="bloco-titulo">Ver a conta</span>
+        <span class="bloco-resumo">Linha por linha, no ano</span>
+      </summary>
+      <div class="conta-corpo">
+        <div class="conta-lados">
+          <section class="conta-lado" aria-labelledby="conta-clt-titulo">
+            <h2 class="conta-titulo" id="conta-clt-titulo">CLT</h2>
+            <dl class="conta-linhas" id="conta-clt"></dl>
+          </section>
+          <section class="conta-lado" aria-labelledby="conta-pj-titulo">
+            <h2 class="conta-titulo" id="conta-pj-titulo">PJ</h2>
+            <dl class="conta-linhas" id="conta-pj"></dl>
           </section>
         </div>
+        <ul class="conta-notas" id="conta-notas"></ul>
+        <p class="conta-explica" id="conta-explica"></p>
+        <p class="conta-fora">Fica de fora a cobrança de 2026 sobre lucros muito altos.</p>
+      </div>
+    </details>
 
-        <details class="resultado-passos">
-          <summary>Como chegamos nesse número</summary>
-          <ol></ol>
-        </details>
-      </section>
-    </aside>
-
-    <section class="area-detalhes">
-      <details class="ajustes" id="ajustes">
-        <summary>
-          <span class="ajustes-titulo">Ajustar detalhes</span>
-          <span class="ajustes-resumo" id="ajustes-resumo">benefícios, dependentes, tipo de empresa, férias do PJ</span>
-        </summary>
-
-        <div class="ajustes-corpo">
-          <fieldset class="grupo">
-            <legend>Do lado da CLT</legend>
-
-            <div class="campo">
-              <label for="vr">VR e VA, por mês</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="vr" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="vr-ajuda"></div>
-              <p class="campo-ajuda" id="vr-ajuda">Vale-refeição mais vale-alimentação. Entra em 11 meses: no mês de férias não vem. Padrão: R$ 0.</p>
-            </div>
-
-            <div class="campo">
-              <label for="saude">Plano de saúde, por mês</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="saude" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="saude-ajuda"></div>
-              <p class="campo-ajuda" id="saude-ajuda">A mensalidade de um plano individual parecido, que você pagaria como PJ. Não sabe o preço? Um plano individual para quem tem 30 anos costuma custar de R$ 400 a R$ 900 por mês; com mais idade, bem mais. Padrão: R$ 0.</p>
-            </div>
-
-            <div class="campo">
-              <label for="plr">PLR ou bônus, por ano</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="plr" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="plr-ajuda"></div>
-              <p class="campo-ajuda" id="plr-ajuda">Valor bruto da participação nos lucros; o IR dela tem tabela própria. Padrão: R$ 0.</p>
-            </div>
-          </fieldset>
-
-          <fieldset class="grupo">
-            <legend>Dos dois lados</legend>
-            <div class="campo">
-              <label for="dep">Dependentes no imposto de renda</label>
-              <div class="passador">
-                <button type="button" class="passador-botao" data-passo="-1" aria-controls="dep" aria-label="Um dependente a menos">−</button>
-                <input id="dep" type="number" inputmode="numeric" min="0" max="10" step="1" value="0" aria-describedby="dep-ajuda">
-                <button type="button" class="passador-botao" data-passo="1" aria-controls="dep" aria-label="Um dependente a mais">+</button>
-              </div>
-              <p class="campo-ajuda" id="dep-ajuda">Filhos ou outras pessoas que você declara. Diminuem o IR do salário e do pró-labore. Padrão: 0.</p>
-            </div>
-          </fieldset>
-
-          <fieldset class="grupo">
-            <legend>Do lado do PJ</legend>
-
-            <fieldset class="campo regimes">
-              <legend>Tipo de empresa</legend>
-              <details class="oque oque-regime">
-                <summary>O que é Simples, anexo, fator R e MEI?</summary>
-                <p><strong>Simples Nacional</strong> é o jeito mais simples de pequena empresa pagar imposto: uma guia por mês, com uma porcentagem do que faturou. Quem presta serviço paga pela tabela do <strong>anexo III</strong> (mais barata) ou do <strong>anexo V</strong> (mais cara). O <strong>fator R</strong> decide qual: se o pró-labore for pelo menos 28% do faturamento, vai para o III. <strong>Pró-labore</strong> é o "salário" que a sua empresa paga a você, com INSS. <strong>MEI</strong> é o microempreendedor: um boleto fixo por mês, mas só para algumas profissões e até um faturamento máximo no ano.</p>
-              </details>
-              <div class="opcoes" id="regimes">
-                <label class="opcao"><input type="radio" name="regime" value="iii" checked>
-                  <span class="opcao-nome">Simples, anexo III (fator R)</span>
-                  <span class="opcao-ajuda" data-ajuda="iii">O mais comum para quem presta serviço. É o padrão.</span></label>
-                <label class="opcao"><input type="radio" name="regime" value="v">
-                  <span class="opcao-nome">Simples, anexo V</span>
-                  <span class="opcao-ajuda" data-ajuda="v">Pró-labore de um salário mínimo e imposto maior.</span></label>
-                <label class="opcao"><input type="radio" name="regime" value="mei">
-                  <span class="opcao-nome">MEI</span>
-                  <span class="opcao-ajuda" data-ajuda="mei">Só se a sua profissão é permitida no MEI e o faturamento cabe no limite do ano.</span></label>
-              </div>
-            </fieldset>
-
-            <div class="campo" id="campo-pl">
-              <label for="pl">Pró-labore, por mês</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="pl" type="text" inputmode="decimal" autocomplete="off" placeholder="automático" aria-describedby="pl-ajuda"></div>
-              <p class="campo-ajuda" id="pl-ajuda">O "salário" que a empresa paga a você, com INSS. Vazio: automático.</p>
-            </div>
-
-            <div class="campo">
-              <label for="contador">Contador, por mês</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="contador" type="text" inputmode="decimal" autocomplete="off" placeholder="300" aria-describedby="contador-ajuda"></div>
-              <p class="campo-ajuda" id="contador-ajuda">Padrão: R$ 300 no Simples (contabilidade online) e R$ 0 no MEI.</p>
-            </div>
-
-            <div class="campo">
-              <label for="custos">Custos do trabalho, por mês</label>
-              <div class="campo-caixa"><span class="campo-prefixo" aria-hidden="true">R$</span>
-                <input id="custos" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="custos-ajuda"></div>
-              <p class="campo-ajuda" id="custos-ajuda">Equipamento, internet e programas que a empresa pagava e agora saem do seu bolso. Padrão: R$ 0.</p>
-            </div>
-
-            <div class="campo">
-              <label for="ferias">Dias por ano parado sem receber</label>
-              <div class="passador">
-                <button type="button" class="passador-botao" data-passo="-5" aria-controls="ferias" aria-label="Cinco dias a menos">−</button>
-                <input id="ferias" type="number" inputmode="numeric" min="0" max="180" step="1" value="30" aria-describedby="ferias-ajuda">
-                <button type="button" class="passador-botao" data-passo="5" aria-controls="ferias" aria-label="Cinco dias a mais">+</button>
-                <span class="passador-sufixo">dias</span>
-              </div>
-              <p class="campo-ajuda" id="ferias-ajuda">PJ não tem férias pagas: dia parado é dia sem nota. Padrão: 30 dias, como na CLT.</p>
-            </div>
-          </fieldset>
-        </div>
+    <section class="faq area-faq" aria-labelledby="faq-titulo">
+      <h2 class="faq-titulo" id="faq-titulo">Perguntas comuns</h2>
+      <details class="faq-item">
+        <summary>PJ tem 13º e férias?</summary>
+        <p>Não por lei. Quem é PJ só recebe 13º ou férias pagas se isso estiver escrito no contrato. Por isso a conta pergunta quantos dias por ano você quer parar sem faturar: o padrão é 30, como nas férias da CLT.</p>
+      </details>
+      <details class="faq-item">
+        <summary>O que é fator R?</summary>
+        <p>É a conta que decide em qual tabela do Simples Nacional fica uma empresa de serviço: folha de pagamento dos últimos 12 meses, incluindo o pró-labore, dividida pelo faturamento do mesmo período. Se der 28% ou mais, a empresa vai para o anexo III, que cobra menos imposto. Se der menos, fica no anexo V, mais caro. Por isso muita gente PJ tira um pró-labore de 28% do faturamento.</p>
+      </details>
+      <details class="faq-item">
+        <summary>MEI pode ser PJ de empresa?</summary>
+        <p>Pode prestar serviço para empresa, desde que a sua profissão esteja na lista de atividades permitidas no MEI e o faturamento do ano caiba no limite (R$ 81 mil em 2026). Muitas profissões intelectuais, como as regulamentadas, não podem ser MEI. E se a empresa manda como num emprego, com horário, chefe e sem poder mandar outra pessoa no seu lugar, isso pode ser vínculo de emprego, seja MEI ou não.</p>
+      </details>
+      <details class="faq-item">
+        <summary>O FGTS conta como salário?</summary>
+        <p>O FGTS é dinheiro seu, depositado pela empresa todo mês (8% do salário, das férias e do 13º), por isso a conta soma ele do lado da CLT. A diferença é que você só saca em alguns casos, como demissão sem justa causa, compra da casa própria ou aposentadoria.</p>
+      </details>
+      <details class="faq-item">
+        <summary>PJ paga INSS e se aposenta?</summary>
+        <p>Sim. O INSS do PJ sai do pró-labore, com 11% descontados todo mês, e é isso que conta para a aposentadoria e para auxílios. Como o pró-labore costuma ser menor que um salário CLT, a aposentadoria tende a ser menor. No MEI, o INSS já vem dentro do boleto mensal (DAS).</p>
+      </details>
+      <details class="faq-item">
+        <summary>PJ precisa de contador?</summary>
+        <p>No Simples Nacional, na prática sim: tem folha do pró-labore, guias e declarações todo mês. A conta usa R$ 300 por mês, um preço comum de contabilidade online, e você pode trocar. O MEI pode cuidar de tudo sozinho, então lá o padrão é zero.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Quanto a mais o PJ precisa ganhar para valer a pena?</summary>
+        <p>Depende do seu salário, dos benefícios e de quantos dias você vai parar. Esta página mostra o valor PJ que deixa você igual à CLT. Vale pedir um pouco acima dele, para cobrir o que a CLT dá e não aparece no salário, como seguro-desemprego, aviso prévio e estabilidade.</p>
       </details>
     </section>
-
-    <div class="area-extra">
-      <section class="invisivel" aria-labelledby="invisivel-titulo">
-        <h2 class="secao-titulo" id="invisivel-titulo">O que a CLT dá e não aparece no salário</h2>
-        <p class="secao-sub">Não entra na conta, mas vale pesar antes de trocar.</p>
-        <ul class="invisivel-lista">
-          <li><strong>Seguro-desemprego.</strong> Se for demitido sem justa causa, recebe algumas parcelas enquanto procura outro trabalho. PJ não tem.</li>
-          <li><strong>FGTS com multa na demissão.</strong> Na demissão sem justa causa, você saca o FGTS e a empresa paga uma multa em cima dele.</li>
-          <li><strong>Aviso prévio.</strong> A empresa avisa com antecedência ou paga esse tempo. O contrato PJ pode acabar de um mês para o outro.</li>
-          <li><strong>Licenças pagas.</strong> Licença-maternidade e paternidade e os primeiros dias de doença são pagos pela empresa, sem você perder o mês.</li>
-          <li><strong>Horas extras e jornada.</strong> Na CLT, hora a mais é paga a mais. No PJ, vale o que estiver no contrato.</li>
-          <li><strong>Menos papelada.</strong> Sem nota fiscal, guia de imposto, contador e declaração da empresa todo mês.</li>
-        </ul>
-      </section>
-
-      <section class="faq" aria-labelledby="faq-titulo">
-        <h2 class="secao-titulo" id="faq-titulo">Perguntas comuns</h2>
-        <details class="faq-item">
-          <summary>PJ tem 13º e férias?</summary>
-          <p>Não por lei. Quem é PJ só recebe 13º ou férias pagas se isso estiver escrito no contrato. Por isso a conta pergunta quantos dias por ano você quer parar sem faturar: o padrão é 30, como nas férias da CLT.</p>
-        </details>
-        <details class="faq-item">
-          <summary>O que é fator R?</summary>
-          <p>É a conta que decide em qual tabela do Simples Nacional fica uma empresa de serviço: folha de pagamento dos últimos 12 meses, incluindo o pró-labore, dividida pelo faturamento do mesmo período. Se der 28% ou mais, a empresa vai para o anexo III, que cobra menos imposto. Se der menos, fica no anexo V, mais caro. Por isso muita gente PJ tira um pró-labore de 28% do faturamento.</p>
-        </details>
-        <details class="faq-item">
-          <summary>MEI pode ser PJ de empresa?</summary>
-          <p>Pode prestar serviço para empresa, desde que a sua profissão esteja na lista de atividades permitidas no MEI e o faturamento do ano caiba no limite (R$ 81 mil em 2026). Muitas profissões intelectuais, como as regulamentadas, não podem ser MEI. E se a empresa manda como num emprego, com horário, chefe e sem poder mandar outra pessoa no seu lugar, isso pode ser vínculo de emprego, seja MEI ou não.</p>
-        </details>
-        <details class="faq-item">
-          <summary>O FGTS conta como salário?</summary>
-          <p>O FGTS é dinheiro seu, depositado pela empresa todo mês (8% do salário, das férias e do 13º), por isso a conta soma ele do lado da CLT. A diferença é que você só saca em alguns casos, como demissão sem justa causa, compra da casa própria ou aposentadoria.</p>
-        </details>
-        <details class="faq-item">
-          <summary>PJ paga INSS e se aposenta?</summary>
-          <p>Sim. O INSS do PJ sai do pró-labore, com 11% descontados todo mês, e é isso que conta para a aposentadoria e para auxílios. Como o pró-labore costuma ser menor que um salário CLT, a aposentadoria tende a ser menor. No MEI, o INSS já vem dentro do boleto mensal (DAS).</p>
-        </details>
-        <details class="faq-item">
-          <summary>PJ precisa de contador?</summary>
-          <p>No Simples Nacional, na prática sim: tem folha do pró-labore, guias e declarações todo mês. A conta usa R$ 300 por mês, um preço comum de contabilidade online, e você pode trocar. O MEI pode cuidar de tudo sozinho, então lá o padrão é zero.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Quanto a mais o PJ precisa ganhar para valer a pena?</summary>
-          <p>Depende do seu salário, dos benefícios e de quantos dias você vai parar. Esta página calcula o ponto de equilíbrio, o valor PJ que deixa você igual à CLT, e no botão Quanto pedir soma uma margem para cobrir o que a CLT dá e não aparece no salário, como seguro-desemprego e estabilidade.</p>
-        </details>
-        <p class="faq-nota">A conta não inclui a cobrança nova de 2026 sobre lucros e rendas muito altos, que só pesa para quem tira valores bem acima dos salários comuns.</p>
-      </section>
-    </div>
-
-    <div class="barra-acao acoes-barra" id="barra-acao" hidden>
-      <p class="barra-resumo" id="barra-resumo" aria-hidden="true"></p>
-      <button type="button" class="botao" data-acao="negociar" aria-controls="negociar" aria-expanded="false">Quanto pedir</button>
-      <button type="button" class="botao botao-secundario" data-acao="compartilhar">Compartilhar</button>
-    </div>
   </main>
 
   <!-- veja-tambem -->
