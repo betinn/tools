@@ -87,14 +87,31 @@ sitemap.xml, robots.txt, favicon.ico
    `.moldura`, `.topo`, `.rodape`, `.botao`, `.selo`, `.campo`, `.resultado`, `.aviso`, `.barra-acao` e o
    layout `.layout-ferramenta` (entradas à esquerda, resultado fixo à direita no computador; no celular,
    uma coluna com a ação presa embaixo). Nada de coluna estreita centralizada.
+   - **Moldura:** topo, `main` e rodapé com `class="moldura"` ocupam a tela toda até 1680px, com a mesma
+     margem dos dois lados (56px em 1440px); acima disso, sobra o mesmo espaço dos dois lados. Não mude
+     `--largura-max` na ferramenta: assim todas as páginas ficam iguais.
+   - **Texto:** `--texto-p` (16px) é o menor texto de leitura (ajuda dos campos, notas, rodapé), e
+     `--texto-3`, o cinza dessas ajudas, passa de 7:1 sobre os três fundos. Não use tamanho menor que
+     `--texto-p` nem cinza mais escuro que `--texto-3` para texto que a pessoa precisa ler.
+   - **Barra presa (`.barra-acao`):** para o campo focado não ficar atrás dela no celular, o `base.css`
+     já dá a folga em cada elemento (`scroll-margin-bottom: var(--folga-barra)`, 120px). Para outra
+     altura, troque só o token: `html { --folga-barra: 104px; }`. Nunca use `scroll-padding-bottom` no
+     `html`: com ele, focar um botão da própria barra (Tab, leitor de tela) faz a página pular.
 4. **Peças comuns em `js/`** (importe com caminho absoluto, `import … from '/js/….js'`):
    - `dinheiro.js`: `formatarReal`, `formatarPorcentagem`, `lerReal`, `arredondar`.
    - `campo-dinheiro.js`: `ligarCampoDinheiro(input, { aoMudar })`, máscara de real para o teclado do
-     celular (`inputmode="decimal"`), que aceita colar e não faz o cursor pular.
+     celular (`inputmode="decimal"`), que aceita colar e não faz o cursor pular. Se a pessoa digitou
+     antes de o JS chegar (internet lenta), o que ela digitou vale: os `definir()` da montagem da página
+     não apagam o texto, e o campo chama `aoMudar` logo depois. Para isso funcionar, ligue os campos e
+     monte o estado do link no mesmo passo síncrono do módulo (sem `await` no meio).
    - `estado-url.js`: `lerEstado`, `escreverEstado`. O estado vai no fragmento (`#salario=5000`), com
      `history.replaceState`. Nunca na query string.
-   - `compartilhar.js`: `ligarCompartilhar(botao, { titulo, texto })`. Web Share API, com cópia do link e
-     aviso "Link copiado" como plano B.
+   - `compartilhar.js`: `ligarCompartilhar(botao, { titulo, texto, url })`. `texto` é uma frase curta com
+     o resultado, texto ou função (`() => 'O PJ rende R$ 7.738 a mais por ano nesta conta. Veja:'`), sem
+     o link. Vai para a conversa a frase e, na linha de baixo, o link: na folha do Web Share (celular) e
+     na cópia com o aviso "Texto e link copiados" (computador). Sem `texto`, vai só o link. Também
+     exporta `copiarTexto(texto)` (copia sem rolar a página; use nos botões "Copiar texto"),
+     `avisar(mensagem)` e `montarMensagem(texto, url)`.
    - `resultado.js`: `criarResultado(el).mostrar({ valor, frase, passos })`. Número grande que rola até o
      valor novo e a conta explicada passo a passo.
    - `animacao.js`: `animar`, `encaixar`, `crescer` (barras), `contar`, `semMovimento`. Só `transform` e

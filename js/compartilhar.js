@@ -1,24 +1,40 @@
 /**
- * compartilhar.js: botão de compartilhar o link da conta.
+ * compartilhar.js: botão de compartilhar a conta. Vai para a conversa uma frase curta com o resultado e,
+ * na linha de baixo, o link (que leva os números no #).
  *
  * HTML:
  *   <button type="button" class="botao" id="compartilhar">Compartilhar resultado</button>
  *
  * JS:
- *   import { ligarCompartilhar, avisar } from '/js/compartilhar.js';
+ *   import { ligarCompartilhar, avisar, copiarTexto, montarMensagem } from '/js/compartilhar.js';
  *   ligarCompartilhar(document.querySelector('#compartilhar'), {
  *     titulo: 'Vale mais CLT ou PJ?',
- *     texto: () => `No PJ sobram R$ 1.200 a mais por mês. Veja a conta:`,  // texto ou função
+ *     texto: () => `No PJ sobram R$ 1.200 a mais por mês. Veja a conta:`,  // frase do resultado: texto ou função
  *     // url: () => location.href  (padrão: o endereço atual, com o # do estado)
  *   });
  *   avisar('Pronto');  // o mesmo aviso curto, para outros usos
+ *   await copiarTexto('texto')  // true se copiou; sem rolar a página (para botões "Copiar texto")
+ *   montarMensagem('No PJ sobram R$ 1.200. Veja a conta:', 'https://…')
+ *     // "No PJ sobram R$ 1.200. Veja a conta:\nhttps://…" (o que vai para a conversa; puro, testado)
+ *
+ * texto (opcional): uma frase curta com o resultado, que vai junto do link. Escreva para quem recebe
+ * ("O PJ rende R$ 7.738 a mais por ano nesta conta. Veja:"), sem o link (ele entra sozinho na linha de
+ * baixo). Use uma função para a frase acompanhar a conta da hora. Sem texto (ou texto vazio), vai só o
+ * link. As chamadas antigas continuam valendo: quem já passava texto agora tem a frase também na cópia.
  *
  * Como funciona:
- *   1. Com Web Share API (quase todo celular): abre a folha de compartilhar do sistema
- *      (WhatsApp, Telegram…). Se a pessoa cancelar, nada acontece.
- *   2. Sem ela (a maioria dos computadores): copia o link e mostra "Link copiado" por 2,5 s,
- *      num aviso que leitor de tela também anuncia (role="status").
- *   3. Se nem copiar der (navegador antigo, permissão negada): mostra o link num aviso para copiar à mão.
+ *   1. Com Web Share API (quase todo celular): abre a folha de compartilhar do sistema (WhatsApp,
+ *      Telegram…) com a frase e o link no mesmo texto. O link vai dentro do texto, e não no campo url,
+ *      porque alguns apps (o WhatsApp no iPhone, por exemplo) descartam o texto quando recebem os dois
+ *      separados. Se a pessoa cancelar, nada acontece.
+ *   2. Sem ela (a maioria dos computadores): copia a mesma mensagem e mostra "Texto e link copiados" por
+ *      2,5 s, num aviso que leitor de tela também anuncia (role="status").
+ *   3. Se nem copiar der (navegador antigo, permissão negada): mostra a mensagem num aviso que dá para
+ *      selecionar e copiar à mão.
+ * Nada aqui rola a página: o aviso é fixo (fora do fluxo) e a cópia de reserva usa um campo fixo e
+ * invisível, focado sem rolar, e devolve o foco ao botão também sem rolar.
+ * Se a página pular ao focar o botão, o culpado costuma ser scroll-padding-bottom no html com o botão
+ * numa barra presa (sticky): ver o bloco .barra-acao em css/base.css.
  */
 
 let caixaAviso;
@@ -35,10 +51,14 @@ function pegarAviso() {
   return caixaAviso;
 }
 
-/** Mostra um aviso curto embaixo da tela. */
-export function avisar(mensagem, { duracao = 2500 } = {}) {
+/**
+ * Mostra um aviso curto embaixo da tela.
+ * selecionavel: o aviso aceita toque e seleção (para copiar à mão o que não deu para copiar sozinho).
+ */
+export function avisar(mensagem, { duracao = 2500, selecionavel = false } = {}) {
   const aviso = pegarAviso();
   aviso.textContent = mensagem;
+  aviso.toggleAttribute('data-selecionavel', selecionavel);
   // Força o navegador a ver o estado "escondido" antes, para a transição rodar de novo.
   aviso.removeAttribute('data-visivel');
   void aviso.offsetWidth;
@@ -47,7 +67,20 @@ export function avisar(mensagem, { duracao = 2500 } = {}) {
   temporizador = setTimeout(() => aviso.removeAttribute('data-visivel'), duracao);
 }
 
-async function copiar(texto) {
+/** A frase e, na linha de baixo, o link. Sem frase, só o link. Puro: usado nos testes. */
+export function montarMensagem(texto, url) {
+  const frase = String(texto ?? '').trim();
+  const link = String(url ?? '').trim();
+  if (!frase) return link;
+  if (!link) return frase;
+  return `${frase}\n${link}`;
+}
+
+/**
+ * Copia um texto para a área de transferência, sem rolar a página. Devolve true se deu certo.
+ * Para os botões "Copiar texto" das ferramentas: await copiarTexto(texto) e, depois, avisar(…).
+ */
+export async function copiarTexto(texto) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(texto);
@@ -56,18 +89,23 @@ async function copiar(texto) {
   } catch {
     /* cai no plano C */
   }
+  // Plano C: um campo invisível e fixo no topo da tela (não entra no fluxo), focado sem rolar.
+  const antes = document.activeElement;
+  const area = document.createElement('textarea');
   try {
-    const area = document.createElement('textarea');
     area.value = texto;
     area.setAttribute('readonly', '');
-    area.className = 'so-leitor';
+    area.tabIndex = -1;
+    area.className = 'copia-invisivel';
     document.body.append(area);
+    area.focus({ preventScroll: true });
     area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
+    return document.execCommand('copy');
   } catch {
     return false;
+  } finally {
+    area.remove();
+    if (antes instanceof HTMLElement) antes.focus({ preventScroll: true });
   }
 }
 
@@ -75,7 +113,10 @@ const valor = (x) => (typeof x === 'function' ? x() : x);
 
 export function ligarCompartilhar(botao, { titulo = document.title, texto = '', url = () => location.href } = {}) {
   botao.addEventListener('click', async () => {
-    const dados = { title: valor(titulo), text: valor(texto), url: valor(url) };
+    const link = valor(url);
+    const frase = valor(texto);
+    const mensagem = montarMensagem(frase, link);
+    const dados = mensagem === link ? { title: valor(titulo), url: link } : { title: valor(titulo), text: mensagem };
     if (navigator.share && (!navigator.canShare || navigator.canShare(dados))) {
       try {
         await navigator.share(dados);
@@ -84,10 +125,10 @@ export function ligarCompartilhar(botao, { titulo = document.title, texto = '', 
         if (erro?.name === 'AbortError') return; // a pessoa fechou a folha de compartilhar
       }
     }
-    if (await copiar(dados.url)) {
-      avisar('Link copiado. É só colar na conversa.');
+    if (await copiarTexto(mensagem)) {
+      avisar(mensagem === link ? 'Link copiado. É só colar na conversa.' : 'Texto e link copiados. É só colar na conversa.');
     } else {
-      avisar(`Copie o link: ${dados.url}`, { duracao: 8000 });
+      avisar(`Copie e cole na conversa: ${mensagem}`, { duracao: 10000, selecionavel: true });
     }
   });
 }

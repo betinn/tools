@@ -15,7 +15,7 @@
  *     aoMudar: (valor) => calcular(),  // valor: number ou null (campo vazio)
  *   });
  *   campo.valor;          // number ou null
- *   campo.definir(5000);  // escreve "5.000" no campo (sem disparar aoMudar)
+ *   campo.definir(5000);  // escreve "5.000" no campo (sem disparar aoMudar; ver "Digitou antes" abaixo)
  *
  * Como se comporta:
  *   - Põe os pontos de milhar enquanto a pessoa digita: "5000" vira "5.000".
@@ -23,6 +23,12 @@
  *   - Um ponto digitado vira vírgula (alguns teclados de celular só têm ponto).
  *   - Colar "R$ 5.000,00", "5000.5" ou "5,000.50" funciona (usa lerReal de dinheiro.js).
  *   - Não força ",00": a pessoa vê o que digitou.
+ *   - Digitou antes de o JS chegar (internet lenta, ou dedo rápido logo que a página aparece)? O que a
+ *     pessoa digitou vale mais: os definir() da montagem da página (ler o link, pôr os padrões), feitos
+ *     logo depois de ligar o campo, não apagam o texto, e, assim que a montagem termina, o campo chama
+ *     aoMudar com o valor, como se ela tivesse acabado de digitar. Antes, "4500" virava "500".
+ *     A página não precisa fazer nada: basta ligar o campo e montar o estado no mesmo passo síncrono
+ *     do módulo, como as ferramentas já fazem.
  */
 
 import { lerReal, formatarReal } from './dinheiro.js';
@@ -61,12 +67,49 @@ function posicaoDoSignificativo(texto, n) {
   return texto.length;
 }
 
+/**
+ * Arruma o texto que a pessoa digitou antes de a máscara existir (sem o JS, o ponto não virou vírgula
+ * nem ganhou os pontos de milhar). Com ponto, lê como lerReal ("3.200" é três mil e duzentos, "10.50" é
+ * dez e cinquenta); sem ponto, só põe a máscara, e assim "10," continua esperando os centavos.
+ * Puro: usado nos testes.
+ *   normalizarDigitado('4500')   // '4.500'
+ *   normalizarDigitado('10.50')  // '10,50'
+ *   normalizarDigitado('abc')    // ''
+ */
+export function normalizarDigitado(texto, { centavos = true } = {}) {
+  const t = String(texto ?? '');
+  if (!t.includes('.')) return mascararTexto(t, { centavos });
+  const valor = lerReal(t);
+  if (valor == null) return '';
+  const numero = centavos ? Math.abs(valor) : Math.trunc(Math.abs(valor));
+  return formatarReal(numero, { centavos, simbolo: false }).replace(/,00$/, '');
+}
+
 export function ligarCampoDinheiro(input, { centavos = true, aoMudar = () => {} } = {}) {
   if (!input.hasAttribute('inputmode')) input.setAttribute('inputmode', 'decimal');
   input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
   input.spellcheck = false;
 
+  // A pessoa já digitou antes de o JS chegar? (O valor difere do que veio no HTML e tem número.)
+  // Enquanto a página se monta, no mesmo passo síncrono em que ligou o campo, definir() não apaga esse
+  // texto; numa microtarefa, logo depois da montagem e antes de qualquer outro toque ou tecla, o campo
+  // passa o valor para a página pelo aoMudar.
+  let digitadoAntes = input.value !== input.defaultValue && lerReal(input.value) != null;
+  if (digitadoAntes) {
+    input.value = normalizarDigitado(input.value, { centavos });
+    if (document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
+  }
+
   let ultimo = input.value;
+
+  if (digitadoAntes) {
+    queueMicrotask(() => {
+      if (!digitadoAntes) return;
+      digitadoAntes = false;
+      ultimo = input.value;
+      aoMudar(lerReal(input.value));
+    });
+  }
 
   function aplicar(novoTexto, cursorSignificativo) {
     const formatado = mascararTexto(novoTexto, { centavos });
@@ -126,6 +169,7 @@ export function ligarCampoDinheiro(input, { centavos = true, aoMudar = () => {} 
       return lerReal(input.value);
     },
     definir(valor) {
+      if (digitadoAntes) return; // montagem da página: não apaga o que a pessoa digitou antes do JS
       if (valor == null || !Number.isFinite(valor)) {
         input.value = '';
       } else {

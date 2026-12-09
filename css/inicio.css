@@ -41,20 +41,31 @@
   color: var(--texto-2);
   max-width: 34ch;
 }
+/* O que a pessoa ganha: informação, não botão. Texto corrido com um visto antes, sem caixa nem
+   fundo, para ninguém tentar tocar. */
 .inicio-promessas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--e-2);
+  gap: var(--e-2) var(--e-5);
   margin: var(--e-2) 0 0;
   padding: 0;
   list-style: none;
 }
 .inicio-promessas li {
-  padding: var(--e-1) var(--e-3);
-  border-radius: var(--raio-total);
-  background: var(--fundo-2);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e-2);
   color: var(--texto-2);
   font-size: var(--texto-p);
+}
+.inicio-promessas li::before {
+  content: "";
+  flex: none;
+  width: 0.7em;
+  height: 0.38em;
+  border-left: 2px solid var(--texto-3);
+  border-bottom: 2px solid var(--texto-3);
+  transform: translateY(-0.28em) rotate(-45deg);
 }
 
 /* ---- Lista de ferramentas ------------------------------------------------------------------ */

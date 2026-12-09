@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatarReal, formatarPorcentagem, lerReal, arredondar } from '../js/dinheiro.js';
-import { mascararTexto } from '../js/campo-dinheiro.js';
+import { mascararTexto, normalizarDigitado, ligarCampoDinheiro } from '../js/campo-dinheiro.js';
 import { montarFragmento, lerFragmento } from '../js/estado-url.js';
+import { montarMensagem } from '../js/compartilhar.js';
 
 test('formatarReal', () => {
   assert.equal(formatarReal(1234.5), 'R$ 1.234,50');
@@ -63,4 +64,108 @@ test('fragmento da URL', () => {
   });
   assert.deepEqual(lerFragmento('vr=sim', { vr: 'booleano' }), { vr: true });
   assert.deepEqual(lerFragmento('', { a: 'numero' }), { a: null });
+});
+
+test('normalizarDigitado: texto digitado antes de a máscara existir', () => {
+  assert.equal(normalizarDigitado('4500'), '4.500');
+  assert.equal(normalizarDigitado('45'), '45');
+  assert.equal(normalizarDigitado('3.200'), '3.200'); // ponto de milhar
+  assert.equal(normalizarDigitado('10.50'), '10,50'); // ponto decimal (sem o JS, não virou vírgula)
+  assert.equal(normalizarDigitado('10,'), '10,'); // ainda vai digitar os centavos
+  assert.equal(normalizarDigitado('52000,50', { centavos: false }), '52.000');
+  assert.equal(normalizarDigitado('52.000,90', { centavos: false }), '52.000');
+  assert.equal(normalizarDigitado('abc'), '');
+});
+
+test('montarMensagem: a frase do resultado e o link na linha de baixo', () => {
+  const url = 'https://tools.rascunhos.app/clt-x-pj/#clt=7200&pj=11000';
+  assert.equal(montarMensagem('O PJ rende R$ 7.738 a mais por ano. Veja:', url), `O PJ rende R$ 7.738 a mais por ano. Veja:
+${url}`);
+  assert.equal(montarMensagem('  Frase com espaço.  ', url), `Frase com espaço.
+${url}`);
+  assert.equal(montarMensagem('', url), url);
+  assert.equal(montarMensagem(undefined, url), url);
+  assert.equal(montarMensagem('Só a frase.', ''), 'Só a frase.');
+});
+
+// Um <input> de mentira, só com o que ligarCampoDinheiro usa (os testes rodam no Node, sem navegador).
+class InputFalso {
+  constructor(valorDoHtml = '') {
+    this.defaultValue = valorDoHtml;
+    this.value = valorDoHtml;
+    this.atributos = new Map();
+    this.ouvintes = {};
+    this.selectionStart = null;
+  }
+  hasAttribute(n) { return this.atributos.has(n); }
+  getAttribute(n) { return this.atributos.get(n) ?? null; }
+  setAttribute(n, v) { this.atributos.set(n, String(v)); }
+  addEventListener(tipo, f) { (this.ouvintes[tipo] ||= []).push(f); }
+  setSelectionRange(a) { this.selectionStart = a; }
+  digitar(texto) {
+    // Como o navegador: o texto entra no fim e o evento input dispara depois.
+    for (const c of texto) {
+      this.value += c;
+      this.selectionStart = this.value.length;
+      for (const f of this.ouvintes.input || []) f({ data: c });
+    }
+  }
+}
+globalThis.document ??= { activeElement: null };
+const microtarefa = () => new Promise((r) => queueMicrotask(r));
+
+test('campo de dinheiro: o que foi digitado antes do JS não é apagado pela montagem da página', async () => {
+  // A pessoa digitou "4500" antes de o JS chegar; a página liga o campo e, no mesmo passo, põe o valor
+  // do link (vazio) com definir(null). Antes desta correção, o campo ficava vazio e a próxima tecla
+  // começava de novo ("4500" virava "500").
+  const input = new InputFalso('');
+  input.value = '4500';
+  const mudancas = [];
+  const campo = ligarCampoDinheiro(input, { aoMudar: (v) => mudancas.push(v) });
+  assert.equal(input.value, '4.500'); // ganhou a máscara
+  campo.definir(null); // montagem da página: ignorado
+  campo.definir(3000); // idem (valor vindo do link)
+  assert.equal(input.value, '4.500');
+  assert.deepEqual(mudancas, []); // a página ainda está se montando
+  await microtarefa();
+  assert.deepEqual(mudancas, [4500]); // logo depois, a página recebe o valor
+  assert.equal(campo.valor, 4500);
+  // Dali em diante, definir() volta a valer (por exemplo, um botão "R$ 3 mil").
+  campo.definir(3000);
+  assert.equal(input.value, '3.000');
+  // E a pessoa continua digitando normalmente.
+  input.digitar('5');
+  assert.equal(input.value, '30.005');
+  assert.deepEqual(mudancas, [4500, 30005]);
+});
+
+test('campo de dinheiro: sem nada digitado antes, definir() da montagem vale e aoMudar não dispara', async () => {
+  const input = new InputFalso('');
+  const mudancas = [];
+  const campo = ligarCampoDinheiro(input, { aoMudar: (v) => mudancas.push(v) });
+  campo.definir(7200);
+  assert.equal(input.value, '7.200');
+  await microtarefa();
+  assert.deepEqual(mudancas, []);
+  input.digitar('0');
+  assert.equal(input.value, '72.000');
+  assert.deepEqual(mudancas, [72000]);
+});
+
+test('campo de dinheiro: valor que veio no HTML não conta como digitado', async () => {
+  const input = new InputFalso('300');
+  const mudancas = [];
+  const campo = ligarCampoDinheiro(input, { centavos: false, aoMudar: (v) => mudancas.push(v) });
+  campo.definir(500);
+  assert.equal(input.value, '500');
+  await microtarefa();
+  assert.deepEqual(mudancas, []);
+});
+
+test('campo de dinheiro: texto sem número digitado antes não trava o definir()', async () => {
+  const input = new InputFalso('');
+  input.value = 'R$';
+  const campo = ligarCampoDinheiro(input, { aoMudar: () => {} });
+  campo.definir(1000);
+  assert.equal(input.value, '1.000');
 });

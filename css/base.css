@@ -20,9 +20,11 @@
   --fundo: #0c0e11;
   --fundo-2: #13161b; /* superfícies: cartões, campos */
   --fundo-3: #1b1f26; /* superfície acima de superfície, hover */
-  --texto-1: #f3f1ec; /* contraste 16:1 sobre --fundo */
-  --texto-2: #c3c0b8; /* 10:1 */
-  --texto-3: #9a978f; /* 6,6:1, ainda AA para texto pequeno */
+  /* Contraste conferido sobre --fundo / --fundo-2 / --fundo-3 (os três fundos de texto do site). Até o
+     cinza das ajudas e notas passa de 7:1 em todos (AAA), para quem lê sem óculos ou no sol. */
+  --texto-1: #f3f1ec; /* 17,1 / 16,1 / 14,6 */
+  --texto-2: #d6d3cb; /* 12,9 / 12,1 / 11,1 */
+  --texto-3: #b1aea6; /* 8,7 / 8,2 / 7,5: ajuda dos campos, notas, rodapé */
   --fio: rgb(255 255 255 / 0.12);
   --fio-forte: rgb(255 255 255 / 0.24);
   --foco: #ffffff;
@@ -45,7 +47,7 @@
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fonte-numero: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  --texto-p: 0.9375rem; /* 15px: notas e rodapé */
+  --texto-p: 1rem; /* 16px: ajuda dos campos, notas e rodapé; o menor texto de leitura do site */
   --texto-m: 1.0625rem; /* 17px: corpo */
   --texto-g: 1.25rem; /* 20px: corpo de destaque */
   --titulo-p: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
@@ -62,8 +64,8 @@
   --e-6: 32px;
   --e-7: 48px;
   --e-8: 72px;
-  --margem: clamp(16px, 4vw, 56px); /* margem lateral da página */
-  --largura-max: 1320px; /* além disso, a página para de crescer, mas continua alinhada à esquerda */
+  --margem: clamp(16px, 4vw, 56px); /* margem lateral da página, igual dos dois lados */
+  --largura-max: 1680px; /* além disso, a moldura para de crescer e sobra o mesmo dos dois lados */
   --toque: 48px; /* altura mínima de algo tocável */
 
   /* ---- Raios e sombras -------------------------------------------------------------------- */
@@ -199,18 +201,28 @@ textarea {
   top: var(--e-3);
 }
 
-/* ---- Moldura: topo, conteúdo e rodapé, alinhados à esquerda ------------------------------- */
+/* ---- Moldura: topo, conteúdo e rodapé, com a mesma margem dos dois lados ------------------- */
+/*
+ * Até --largura-max (1680px), a moldura ocupa a tela toda, com --margem dos dois lados: em 1440px,
+ * 56px à esquerda e 56px à direita, e as linhas do topo e do rodapé vão de uma borda à outra. Acima
+ * disso, a moldura para de crescer e sobra o mesmo espaço dos dois lados. O conteúdo continua
+ * alinhado à esquerda dentro dela (nada de coluna estreita no meio).
+ */
 .moldura {
   width: 100%;
   max-width: var(--largura-max);
+  margin-inline: auto;
   padding-inline: var(--margem);
 }
 
+/* Com letra grande no celular (acessibilidade do sistema), o link desce para a linha de baixo em vez de
+   sair da tela. */
 .topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--e-4);
+  gap: 0 var(--e-3);
   padding-block: var(--e-4);
   border-bottom: 1px solid var(--fio);
 }
@@ -270,7 +282,7 @@ textarea {
   border-radius: var(--raio-total);
   border: 1px solid var(--fio-forte);
   color: var(--texto-2);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -467,16 +479,22 @@ textarea {
 }
 
 /* ---- Aviso curto ("Link copiado"), ver js/compartilhar.js ------------------------------------- */
+/*
+ * Fixo embaixo, à esquerda, com a margem da página dos dois lados: no celular, um texto comprido
+ * quebra a linha antes da borda direita; no computador, o aviso não passa de 36rem.
+ */
 .aviso {
   position: fixed;
-  left: var(--margem);
+  left: calc(var(--margem) + env(safe-area-inset-left));
   bottom: calc(var(--e-5) + env(safe-area-inset-bottom));
   z-index: 20;
+  max-width: min(36rem, calc(100% - 2 * var(--margem) - env(safe-area-inset-left) - env(safe-area-inset-right)));
   padding: var(--e-3) var(--e-5);
   border-radius: var(--raio-m);
   background: var(--texto-1);
   color: var(--fundo);
   font-weight: 600;
+  overflow-wrap: anywhere;
   box-shadow: var(--sombra-2);
   opacity: 0;
   transform: translateY(12px);
@@ -486,6 +504,24 @@ textarea {
 .aviso[data-visivel] {
   opacity: 1;
   transform: none;
+}
+/* Não deu para copiar: o aviso mostra a mensagem para a pessoa selecionar e copiar à mão. */
+.aviso[data-visivel][data-selecionavel] {
+  pointer-events: auto;
+  user-select: text;
+  white-space: pre-line;
+}
+/* Campo da cópia de reserva (js/compartilhar.js): fixo e invisível, não entra no fluxo nem rola a tela. */
+.copia-invisivel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---- Layout sugerido de ferramenta ----------------------------------------------------------- */
@@ -531,6 +567,25 @@ textarea {
 }
 .barra-acao .botao {
   flex: 1;
+}
+/*
+ * Folga da barra presa: no celular, o que recebe foco (um campo, um link) para acima da barra, e não
+ * atrás dela. A folga vai em cada elemento (scroll-margin-bottom), nunca no html
+ * (scroll-padding-bottom): com ela no html, focar um botão da própria barra (Tab, leitor de tela, o
+ * "rolar até o botão" das ferramentas de teste) faz a página pular centenas de pixels, porque o
+ * navegador rola para tirar o botão de baixo da folga e a barra presa vai junto.
+ * Barra mais alta ou mais baixa? Troque só o número: html { --folga-barra: 104px; }.
+ */
+:root {
+  --folga-barra: 120px;
+}
+@media (max-width: 899px) {
+  :where(body:has(.barra-acao)) :where(input, select, textarea, button, a[href], summary, [tabindex]) {
+    scroll-margin-bottom: var(--folga-barra);
+  }
+  .barra-acao :where(*) {
+    scroll-margin-bottom: 0;
+  }
 }
 
 /* ---- Entrada suave de blocos (opcional): <div class="entra"> ---------------------------------- */
