@@ -5,6 +5,7 @@
  *   aviso (indenizado|trabalhado|nao-cumprido|dispensado) · venc · prim (1ª parcela do 13º paga)
  *   var · fgts (vazio = estimar) · aniv (saque-aniversário) · dep · vez (vezes no seguro)
  *   s13, v13, a13, d13: salário, variáveis, admissão e dependentes do modo 13º
+ *   ver: o tipo de saída simulado pelo "Ver esta conta" (tipo continua sendo o caso da pessoa)
  */
 
 import { ligarCampoDinheiro } from '/js/campo-dinheiro.js';
@@ -45,8 +46,11 @@ const HOJE = lerData(hojeTexto());
 const TIPOS_ESTADO = {
   modo: 'texto', tipo: 'texto', sal: 'numero', adm: 'texto', saida: 'texto', fim: 'texto', aviso: 'texto',
   venc: 'numero', prim: 'numero', var: 'numero', fgts: 'numero', aniv: 'numero', dep: 'numero', vez: 'numero',
-  s13: 'numero', v13: 'numero', a13: 'texto', d13: 'numero',
+  s13: 'numero', v13: 'numero', a13: 'texto', d13: 'numero', ver: 'texto',
 };
+const minusculo = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const avisoPadrao = (tipo) => (tipo === 'pedido' ? 'trabalhado' : 'indenizado');
+const pedeFim = (tipo) => Boolean(TIPOS[tipo]?.art479 || TIPOS[tipo]?.art480);
 
 // ---- Campos
 const dinheiro = {};
@@ -103,7 +107,17 @@ $('#campos').addEventListener('change', (e) => {
   } else if (['aviso', 'vencidas', 'desde'].includes(nome)) atualizar();
 });
 for (const r of $$('input[name="vez"]')) r.addEventListener('change', () => atualizar());
-for (const r of $$('input[name="modo"]')) r.addEventListener('change', () => trocarModo({ animar: true }));
+for (const r of $$('input[name="modo"]')) {
+  r.addEventListener('change', () => {
+    levarSalario(modoAtual());
+    trocarModo({ animar: true });
+  });
+}
+$('#abrir-variaveis').addEventListener('click', () => {
+  $('#ajustes').open = true;
+  $('#variaveis').scrollIntoView({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'center' });
+  $('#variaveis').focus({ preventScroll: true });
+});
 $('#usar-90').addEventListener('click', () => {
   const adm = lerData(campo.admissao.value);
   if (adm == null) return;
@@ -173,6 +187,16 @@ function textoAjudaAviso() {
 }
 
 // ---- Modo
+const TITULOS = { rescisao: 'Quanto vou receber se sair do emprego?', decimo: 'Quanto vou receber de 13º?' };
+const SUB_RESCISAO = $('#sub').textContent;
+const SUB_DECIMO = 'Calculadora do 13º salário de 2026: as duas parcelas, o INSS e o imposto de renda, e quanto ainda falta cair.';
+/** Ao trocar de modo, o salário (e a média de variáveis) já digitado vai junto se o outro estiver vazio. */
+function levarSalario(modo) {
+  const pares = modo === 'decimo' ? [['salario', 'salario13'], ['variaveis', 'variaveis13']] : [['salario13', 'salario'], ['variaveis13', 'variaveis']];
+  for (const [de, para] of pares) if (!(dinheiro[para].valor > 0) && dinheiro[de].valor > 0) dinheiro[para].definir(dinheiro[de].valor);
+  const [dDe, dPara] = modo === 'decimo' ? [campo.dep, campo.dep13] : [campo.dep13, campo.dep];
+  if (!inteiro(dPara, 0, 10, 0) && inteiro(dDe, 0, 10, 0)) dPara.value = inteiro(dDe, 0, 10, 0);
+}
 function modoAtual() {
   return escolhido('modo') === 'decimo' ? 'decimo' : 'rescisao';
 }
@@ -183,6 +207,8 @@ function trocarModo({ animar: comAnimacao = false } = {}) {
     el.hidden = el.dataset.modo !== modo || (el.id === 'comparar' && !temResultadoRescisao);
   }
   $('#resultado-rotulo').textContent = modo === 'decimo' ? 'Seu 13º, já com os descontos' : 'Cai na sua conta';
+  $('#titulo').textContent = TITULOS[modo];
+  $('#sub').textContent = modo === 'decimo' ? SUB_DECIMO : SUB_RESCISAO;
   resultado.limpar();
   ultimoValor = null;
   atualizar();
@@ -348,7 +374,7 @@ function desenharRescisao(r, { mudouTipo }) {
   let notaFgts;
   if (f.presoAniversario) notaFgts = `Só a multa: com o saque-aniversário, o saldo de ${real(f.baseMulta)}${est} fica preso na conta do FGTS.`;
   else if (f.taxaSaque === 0) notaFgts = `Neste tipo de saída não dá para sacar: o saldo de ${real(f.baseMulta)}${est} continua seu, na conta do FGTS.`;
-  else if (f.taxaSaque < 1) notaFgts = `80% do saldo de ${real(f.baseMulta)}${est} mais a multa de 20% (${real(f.multa)}). O resto fica na conta do FGTS.`;
+  else if (f.taxaSaque < 1) notaFgts = `Saldo${est}: ${real(f.baseMulta)}. Você saca 80% dele (${real(f.saque - f.multa)}) + a multa de 20% (${real(f.multa)}) = ${real(f.saque)}. Dá o valor do saldo porque a multa cobre os 20% que ficam na conta do FGTS (${real(f.fica)}).`;
   else if (f.multa > 0) notaFgts = `Saldo de ${real(f.baseMulta)}${est} mais a multa de 40% (${real(f.multa)}), que a empresa deposita.`;
   else notaFgts = `O saldo de ${real(f.baseMulta)}${est}, sem multa neste tipo de saída.`;
   if (f.estimado && f.taxaSaque > 0) notaFgts += ' Sem os juros: o app FGTS mostra o valor certo.';
@@ -449,9 +475,10 @@ function desenharComparacao(r, { entrar }) {
   if (!itens.length) return;
   const lista = $('#comparar-lista');
   const maior = Math.max(...itens.map((x) => x.novo), 1);
-  $('#comparar-nota').textContent = EXPERIENCIA.includes(r.tipo)
+  const fgtsIgual = `O FGTS de antes da saída é o mesmo em todos: ${real(r.fgts.saldoAntes)}${r.fgts.estimado ? ' (estimado)' : ''}. O que muda é o depósito de 8% sobre o que a rescisão paga (o aviso indenizado entra só em alguns) e quanto dá para sacar.`;
+  $('#comparar-nota').textContent = `${fgtsIgual} ${EXPERIENCIA.includes(r.tipo)
     ? 'Quem encerra antes, a empresa ou você, muda a conta. Se o contrato tem cláusula de aviso prévio, as regras mudam: confira o contrato.'
-    : 'Ser mandado embora e fazer acordo dependem da empresa. A conta não é conselho para pedir demissão ou não: pese também o emprego novo, a saúde e o tempo até achar outro trabalho.';
+    : 'Ser mandado embora e fazer acordo dependem da empresa. A conta não é conselho para pedir demissão ou não: pese também o emprego novo, a saúde e o tempo até achar outro trabalho.'}`;
 
   // FLIP: guarda onde cada cartão estava, reordena e anima do lugar antigo até o novo.
   const antes = new Map($$('.saida', lista).map((el) => [el.dataset.tipo, el.getBoundingClientRect()]));
@@ -467,11 +494,11 @@ function desenharComparacao(r, { entrar }) {
     $('.saida-valor', li).textContent = real(novo);
     $('[data-parte="conta"] dd', li).textContent = real(rr.liquido);
     $('[data-parte="multa"] dd', li).textContent = rr.fgts.multa > 0 ? real(rr.fgts.multa) : 'não tem';
-    $('[data-parte="seguro"] dd', li).textContent = rr.seguro.parcelas > 0 ? `${rr.seguro.parcelas} × ${real(rr.seguro.parcela)}` : 'não tem';
+    $('[data-parte="seguro"] dd', li).textContent = rr.seguro.parcelas > 0 ? `${rr.seguro.parcelas} × ${realC(rr.seguro.parcela)}` : 'não tem';
     const fgts = rr.fgts;
     $('.saida-fgts', li).textContent = fgts.taxaSaque === 0 || fgts.presoAniversario
-      ? `O saldo do FGTS (${real(fgts.baseMulta)}) continua seu, guardado na conta do FGTS.`
-      : `E libera o saque do FGTS que já é seu: ${real(fgts.saque - fgts.multa)}.`;
+      ? `Não saca o FGTS: ${real(fgts.baseMulta)} ficam guardados na conta do FGTS.`
+      : `E libera o saque do FGTS que já é seu: ${real(fgts.saque - fgts.multa)}${fgts.taxaSaque < 1 ? ' (80% do saldo)' : ''}.`;
     const dif = novo - novoAtual;
     const eh = tipo === atual;
     li.toggleAttribute('data-atual', eh);
@@ -534,15 +561,17 @@ function criarCartao(tipo) {
 raizResultado.tabIndex = -1;
 
 // "Ver esta conta": mostra a conta de outro tipo de saída, com uma faixa que diz que é simulação e
-// leva de volta ao caso da pessoa.
+// leva de volta ao caso da pessoa. Ver a simulação cria uma entrada no histórico (o voltar do
+// navegador desfaz) e o link leva tipo = o caso da pessoa e ver = o tipo simulado.
 let tipoDaPessoa = null;
 let avisoDaPessoa = null;
 function simular(tipo) {
   if (!tipoDaPessoa) {
     tipoDaPessoa = escolhido('tipo');
-    avisoDaPessoa = escolhido('aviso');
+    avisoDaPessoa = $('#campo-aviso').hidden ? null : escolhido('aviso');
+    history.pushState({ simulacao: true }, '', location.href);
   }
-  trocarTipo(tipo, tipo === 'pedido' ? 'trabalhado' : 'indenizado');
+  trocarTipo(tipo, avisoPadrao(tipo));
   irParaResultado();
 }
 function trocarTipo(tipo, aviso) {
@@ -567,10 +596,16 @@ function desenharSimulacao() {
     faixa.hidden = true;
     return;
   }
-  $('#simulacao-texto').textContent = `Simulação: ${TIPOS[tipo].nome.toLowerCase()}. O seu caso é ${TIPOS[tipoDaPessoa].nome.toLowerCase()}.`;
+  $('#simulacao-texto').textContent = `Simulação: ${minusculo(TIPOS[tipo].nome)}. O seu caso: ${minusculo(TIPOS[tipoDaPessoa].nome)}.`;
   faixa.hidden = false;
 }
+let voltandoAoCaso = false;
 $('#simulacao-voltar').addEventListener('click', () => {
+  if (history.state?.simulacao) {
+    voltandoAoCaso = true;
+    history.back(); // o hashchange põe o caso da pessoa de volta
+    return;
+  }
   const tipo = tipoDaPessoa;
   tipoDaPessoa = null;
   trocarTipo(tipo, avisoDaPessoa);
@@ -596,12 +631,22 @@ function atualizarDecimo() {
   const novo = ultimoValor == null;
   const domingo = diaDaSemana(r.datas.segunda) === 0;
   const passouPrimeira = HOJE > r.datas.primeira;
-  let frase = passouPrimeira
-    ? `A 1ª parcela (${real(r.primeira)}) já devia ter caído até ${formatarData(r.datas.primeira)}. Falta a 2ª: ${real(r.segunda)}, até ${formatarData(r.datas.segunda)}.`
-    : `Em duas parcelas: ${real(r.primeira)} até ${formatarData(r.datas.primeira)} e ${real(r.segunda)} até ${formatarData(r.datas.segunda)}.`;
+  let rotulo = 'Seu 13º, já com os descontos';
+  let valor = r.liquido;
+  let frase = `Em duas parcelas: ${real(r.primeira)} até ${formatarData(r.datas.primeira)} e ${real(r.segunda)} até ${formatarData(r.datas.segunda)}.`;
+  if (passouPrimeira && HOJE <= r.datas.segunda) {
+    rotulo = 'Falta cair: a 2ª parcela do 13º';
+    valor = r.segunda;
+    frase = `Até ${formatarData(r.datas.segunda)}, já sem INSS e imposto de renda. A 1ª parcela (${real(r.primeira)}) já devia ter caído até ${formatarData(r.datas.primeira)}. O 13º todo dá ${real(r.liquido)}.`;
+  } else if (!passouPrimeira) {
+    rotulo = 'A 1ª parcela do 13º';
+    valor = r.primeira;
+    frase = `Até ${formatarData(r.datas.primeira)}, sem desconto. A 2ª, ${real(r.segunda)}, sai até ${formatarData(r.datas.segunda)}. O 13º todo dá ${real(r.liquido)}.`;
+  }
   if (domingo) frase += ` Como ${dataCurta(r.datas.segunda)} cai num domingo, a empresa costuma pagar antes, na sexta, ${dataCurta(r.datas.segunda - 2)}.`;
-  resultado.mostrar({ valor: r.liquido, frase, passos: [] });
-  ultimoValor = r.liquido;
+  $('#resultado-rotulo').textContent = rotulo;
+  resultado.mostrar({ valor, frase, passos: [] });
+  ultimoValor = valor;
   $('#data-primeira').textContent = dataCurta(r.datas.primeira);
   $('#data-segunda').textContent = dataCurta(r.datas.segunda);
   $('#primeira-valor').textContent = realC(r.primeira);
@@ -621,25 +666,26 @@ function atualizarDecimo() {
   $('#barra-resumo').textContent = `2ª parcela: ${real(r.segunda)} · 13º todo: ${real(r.liquido)}`;
   barraAcao.hidden = false;
   if (novo) encaixar($('.so-com-resultado', raizResultado));
-  anunciar(`Seu 13º, já com os descontos: ${real(r.liquido)}. ${frase}`);
+  anunciar(`${rotulo}: ${real(valor)}. ${frase}`);
 }
 
 // ---- Estado no link
 function salvarEstado() {
   if (montando) return;
   const decimo = modoAtual() === 'decimo';
-  const tipo = escolhido('tipo');
-  const avisoPadrao = tipo === 'pedido' ? 'trabalhado' : 'indenizado';
-  const aviso = $('#campo-aviso').hidden ? null : escolhido('aviso');
+  const tipoNaTela = escolhido('tipo');
+  const tipo = tipoDaPessoa || tipoNaTela;
+  const aviso = tipoDaPessoa ? avisoDaPessoa : $('#campo-aviso').hidden ? null : escolhido('aviso');
   const primeiraVisivel = !$('#campo-primeira').hidden;
   escreverEstado({
     modo: decimo ? '13' : null,
     tipo,
+    ver: tipoDaPessoa ? tipoNaTela : null,
     sal: dinheiro.salario.valor,
     adm: campo.admissao.value || null,
     saida: campo.saida.value || null,
-    fim: $('#campo-fim-previsto').hidden ? null : campo.fim.value || null,
-    aviso: aviso && aviso !== avisoPadrao ? aviso : null,
+    fim: pedeFim(tipo) || pedeFim(tipoNaTela) ? campo.fim.value || null : null,
+    aviso: aviso && aviso !== avisoPadrao(tipo) ? aviso : null,
     venc: Number(escolhido('vencidas')) || null,
     prim: primeiraVisivel && primeiraTocada && !campo.primeira.checked ? 0 : null,
     var: dinheiro.variaveis.valor || null,
@@ -657,13 +703,17 @@ function salvarEstado() {
 let montando = true;
 function aplicarEstado(s) {
   marcar('modo', s.modo === '13' ? 'decimo' : 'rescisao');
-  if (s.tipo && TIPOS[s.tipo]) marcar('tipo', s.tipo);
+  const ver = s.ver && TIPOS[s.ver] && s.tipo && TIPOS[s.tipo] && s.ver !== s.tipo ? s.ver : null;
+  tipoDaPessoa = ver ? s.tipo : null;
+  avisoDaPessoa = ver ? s.aviso ?? avisoPadrao(s.tipo) : null;
+  if (s.tipo && TIPOS[s.tipo]) marcar('tipo', ver || s.tipo);
   if (s.sal != null) dinheiro.salario.definir(s.sal);
   if (s.adm && lerData(s.adm) != null) campo.admissao.value = s.adm;
   if (s.saida && lerData(s.saida) != null) campo.saida.value = s.saida;
   if (s.fim && lerData(s.fim) != null) campo.fim.value = s.fim;
   montarAviso();
-  if (s.aviso) marcar('aviso', s.aviso);
+  if (ver) marcar('aviso', avisoPadrao(ver));
+  else if (s.aviso) marcar('aviso', s.aviso);
   if (s.venc != null) marcar('vencidas', Math.min(2, Math.max(0, s.venc)));
   if (s.prim === 0) {
     primeiraTocada = true;
@@ -694,6 +744,8 @@ aoMudarEstado((s) => {
   aplicarEstado(s);
   montando = false;
   trocarModo();
+  if (voltandoAoCaso) irParaResultado();
+  voltandoAoCaso = false;
 }, TIPOS_ESTADO);
 
 // ---- Ações
@@ -705,7 +757,7 @@ for (const botao of $$('[data-acao="compartilhar"]')) {
       if (ultimoRescisao) {
         const r = ultimoRescisao;
         const fgts = r.fgts.saque > 0 ? `, mais ${real(r.fgts.saque)} de FGTS` : '';
-        return `Na conta da rescisão (${TIPOS[r.tipo].nome.toLowerCase()}), caem ${real(r.liquido)}${fgts}. Veja:`;
+        return `Minha rescisão, ${minusculo(TIPOS[r.tipo].nome)}: caem ${real(r.liquido)} na conta${fgts}. Veja a conta:`;
       }
       return '';
     },

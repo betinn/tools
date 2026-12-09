@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculadora de rescisão 2026 e 13º salário: quanto vou receber? | Ferramentas do rascunhos</title>
-  <meta name="description" content="Calcule sua rescisão em 2026: demissão sem justa causa, pedido de demissão, acordo trabalhista (484-A), justa causa e fim do contrato de experiência. Veja quanto cai na conta, o prazo para a empresa pagar, o FGTS com a multa e o seguro-desemprego. E calcule o 13º salário de 2026. Grátis e sem cadastro.">
+  <title>Rescisão e 13º 2026: calculadora de quanto vou receber</title>
+  <meta name="description" content="Rescisão, 13º, FGTS com multa e seguro-desemprego em 2026: veja quanto cai na conta ao sair do emprego e até quando a empresa tem que pagar. Grátis.">
   <link rel="canonical" href="https://tools.rascunhos.app/rescisao/">
   <meta name="theme-color" content="#0c0e11">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -106,11 +106,11 @@
   <main class="moldura grade" id="conteudo">
     <section class="area-campos" aria-labelledby="titulo">
       <h1 class="titulo" id="titulo">Quanto vou receber se sair do emprego?</h1>
-      <p class="sub">Calculadora de rescisão e 13º de 2026. Responda o que sabe: a conta mostra o que cai na conta, até quando a empresa tem que pagar, o FGTS e o seguro-desemprego.</p>
+      <p class="sub" id="sub">Calculadora de rescisão e 13º de 2026. Responda o que sabe: a conta mostra o que cai na conta, até quando a empresa tem que pagar, o FGTS e o seguro-desemprego.</p>
 
       <div class="modos" role="radiogroup" aria-label="O que você quer calcular">
-        <label class="modo"><input type="radio" name="modo" value="rescisao" checked><span>Vou sair ou saí do emprego</span></label>
-        <label class="modo"><input type="radio" name="modo" value="decimo"><span>Só o 13º</span></label>
+        <label class="modo"><input type="radio" name="modo" value="rescisao" checked><span>Saí ou vou sair do emprego</span></label>
+        <label class="modo"><input type="radio" name="modo" value="decimo"><span>Só quero o 13º</span></label>
       </div>
 
       <form class="campos" id="campos" novalidate>
@@ -152,7 +152,7 @@
               <span class="campo-prefixo" aria-hidden="true">R$</span>
               <input id="salario" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="salario-ajuda">
             </div>
-            <p class="campo-ajuda" id="salario-ajuda">O da carteira, antes dos descontos. Ganha comissão ou hora extra todo mês? Ponha a média em "Ajustar detalhes".</p>
+            <p class="campo-ajuda" id="salario-ajuda">O da carteira, antes dos descontos. Ganha comissão ou hora extra todo mês? <button type="button" class="link-botao" id="abrir-variaveis">Ponha a média aqui</button>.</p>
           </div>
 
           <fieldset class="campo datas">
@@ -354,7 +354,7 @@
     </section>
 
     <div class="area-extra">
-      <section class="agora" aria-labelledby="agora-titulo">
+      <section class="agora" aria-labelledby="agora-titulo" data-modo="rescisao">
         <h2 class="secao-titulo" id="agora-titulo">Acabou de sair? O que fazer agora</h2>
         <ol class="agora-lista">
           <li><strong>Confira o termo de rescisão (TRCT).</strong> A empresa entrega em até 10 dias, com cada valor separado. Compare com a lista desta página. Não precisa assinar na hora: leve para casa e confira.</li>
@@ -364,7 +364,7 @@
         </ol>
       </section>
 
-      <section class="tipos-texto" aria-labelledby="tipos-titulo">
+      <section class="tipos-texto" aria-labelledby="tipos-titulo" data-modo="rescisao">
         <h2 class="secao-titulo" id="tipos-titulo">O que você recebe em cada tipo de saída</h2>
         <div class="tabela-rolar" role="region" aria-labelledby="tipos-titulo" tabindex="0">
           <table class="tabela">

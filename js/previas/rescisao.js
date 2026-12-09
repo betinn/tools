@@ -1,7 +1,8 @@
 /**
  * Prévia do cartão "Quanto vou receber se sair do emprego? E o 13º?" na inicial (ver js/inicio.js).
  * O número digitado é o salário de carteira; a prévia mostra o 13º de 2026 do ano inteiro, já sem
- * INSS e imposto de renda. O link abre a calculadora no modo "só o 13º" com esse salário.
+ * INSS e imposto de renda. O link abre a rescisão (o cartão e o atalho "Vou sair do emprego" levam
+ * para lá) com o salário já posto também no modo "só o 13º", que fica a um toque.
  */
 import { calcularDecimo } from '../../rescisao/conta.js';
 
@@ -12,6 +13,6 @@ export default function previa(salario) {
     antes: 'Se for salário de carteira, o 13º do ano inteiro dá',
     valor: r.liquido,
     depois: 'já sem INSS e imposto de renda',
-    href: `/rescisao/#modo=13&s13=${salario}`,
+    href: `/rescisao/#sal=${salario}&s13=${salario}`,
   };
 }
