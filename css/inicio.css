@@ -143,7 +143,6 @@ a.cartao:hover .cartao-seta {
 /* Entrada dos cartões, um depois do outro. */
 @keyframes cartao-entra {
   from {
-    opacity: 0.5;
     transform: translateY(8px);
   }
 }
