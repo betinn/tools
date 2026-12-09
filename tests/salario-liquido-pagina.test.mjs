@@ -1,37 +1,26 @@
-// A página /salario-liquido/ tem texto estático (para quem busca no Google) com números fiscais e um
-// FAQPage no JSON-LD. Estes testes garantem que os dois acompanham js/fiscal-2026.js e o texto visível.
+// A página /salario-liquido/ tem um pouco de texto estático com números fiscais e um FAQPage no JSON-LD.
+// Estes testes garantem que os dois acompanham js/fiscal-2026.js e o texto visível.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { INSS_EMPREGADO, TETO_INSS, IRRF } from '../js/fiscal-2026.js';
+import { IRRF } from '../js/fiscal-2026.js';
 import { formatarReal } from '../js/dinheiro.js';
-import { contaLiquido } from '../salario-liquido/conta.js';
 
 const html = readFileSync(new URL('../salario-liquido/index.html', import.meta.url), 'utf8');
-const real = (v) => formatarReal(v);
-const pct = (f) => `${String(+(f * 100).toFixed(4)).replace('.', ',')}%`;
 
-test('o texto estático traz as tabelas de 2026 de fiscal-2026.js', () => {
-  for (const f of INSS_EMPREGADO) {
-    assert.ok(html.includes(real(f.ate)), `INSS: ${real(f.ate)}`);
-    assert.ok(html.includes(pct(f.aliquota)), `INSS: ${pct(f.aliquota)}`);
-  }
-  assert.ok(html.includes(real(TETO_INSS)));
-  for (const f of IRRF.faixas) {
-    if (f.deduzir) assert.ok(html.includes(real(f.deduzir)), `IR: ${real(f.deduzir)}`);
-    if (Number.isFinite(f.ate)) assert.ok(html.includes(real(f.ate)), `IR: ${real(f.ate)}`);
-  }
-  for (const v of [IRRF.dependente, IRRF.descontoSimplificado, IRRF.reducao.constante, IRRF.reducao.isencaoAte, IRRF.reducao.fimDaReducao]) {
-    assert.ok(html.includes(real(v)) || html.includes(formatarReal(v, { centavos: false })), `IR: ${real(v)}`);
-  }
-  assert.ok(html.includes(String(IRRF.reducao.fator * 100).replace('.', ',')));
+test('"Ver a conta" explica onde começa o IR e a isenção de 2026 com os números de fiscal-2026.js', () => {
+  const comeco = formatarReal(IRRF.faixas[0].ate + 0.01);
+  const isencao = formatarReal(IRRF.reducao.isencaoAte, { centavos: false });
+  assert.ok(html.includes(`Pela tabela, o IR começa em ${comeco}; com a redução de 2026, quem ganha até ${isencao} por mês fica sem imposto.`));
 });
 
-test('os exemplos do texto batem com a conta', () => {
-  const r = contaLiquido({ salario: 5000 });
-  assert.ok(html.includes(`= ${real(r.inss.valor)}`));
-  assert.ok(html.includes(real(contaLiquido({ salario: 20000 }).inss.valor)));
-  assert.ok(html.includes(real(contaLiquido({ salario: 6000 }).ir.imposto)));
+test('as tabelas ficam na página própria, com link', () => {
+  assert.ok(html.includes('<a href="/tabelas-2026/">Tabelas INSS e IR 2026</a>'));
+  assert.ok(!html.includes('<table'));
+});
+
+test('sem barra presa embaixo', () => {
+  assert.ok(!html.includes('barra-acao'));
 });
 
 test('cada pergunta do FAQPage aparece na página com a mesma resposta', () => {
