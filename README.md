@@ -19,7 +19,7 @@ São arquivos estáticos, sem build e sem dependências.
 <tbody>
 
 <!-- ferramenta: clt-x-pj -->
-<tr><td><code>/clt-x-pj</code></td><td>Vale mais CLT ou PJ?</td><td>em breve</td></tr>
+<tr><td><code>/clt-x-pj</code></td><td>Vale mais CLT ou PJ?</td><td>no ar</td></tr>
 <!-- /ferramenta: clt-x-pj -->
 
 <!-- ferramenta: mei -->
