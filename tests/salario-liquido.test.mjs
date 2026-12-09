@@ -66,22 +66,21 @@ test('R$ 5.000: imposto da tabela zerado pela redução de 2026', () => {
 test('R$ 7.000: redução parcial (entre R$ 5.000 e R$ 7.350)', () => {
   // INSS: 121,575 + 115,3656 + 174,1716 + (7.000 − 4.354,27) × 14% = 370,4022 → 781,5144 → R$ 781,51.
   // IR sem dependentes: legais 781,51 > 607,20, base 6.218,49; tabela 1.710,08 − 908,73 = 801,35.
-  //   Redução: 978,62 − 0,133145 × 7.000 = 46,605. É meio centavo exato; a conta comum
-  //   (js/impostos.js) dá R$ 46,60 por causa do ponto flutuante: 1 centavo a menos de redução.
-  //   Imposto: 801,35 − 46,60 = R$ 754,75. Líquido: 7.000 − 781,51 − 754,75 = R$ 5.463,74.
-  // Com 2: base 6.218,49 − 379,18 = 5.839,31; tabela 1.605,81 − 908,73 = 697,08; − 46,60 = R$ 650,48.
-  //   Líquido: 7.000 − 781,51 − 650,48 = R$ 5.568,01.
+  //   Redução: 978,62 − 0,133145 × 7.000 = 46,605, meio centavo exato: arredonda para R$ 46,61.
+  //   Imposto: 801,35 − 46,61 = R$ 754,74. Líquido: 7.000 − 781,51 − 754,74 = R$ 5.463,75.
+  // Com 2: base 6.218,49 − 379,18 = 5.839,31; tabela 1.605,81 − 908,73 = 697,08; − 46,61 = R$ 650,47.
+  //   Líquido: 7.000 − 781,51 − 650,47 = R$ 5.568,02.
   const r0 = contaLiquido({ salario: 7000 });
   assert.equal(r0.inss.valor, 781.51);
   assert.equal(r0.ir.base, 6218.49);
   assert.equal(r0.ir.impostoTabela, 801.35);
-  assert.ok(Math.abs(r0.ir.reducao - 46.605) <= 0.0051);
-  assert.equal(r0.ir.imposto, 754.75);
-  assert.equal(r0.liquido, 5463.74);
+  assert.equal(r0.ir.reducao, 46.61);
+  assert.equal(r0.ir.imposto, 754.74);
+  assert.equal(r0.liquido, 5463.75);
   const r2 = contaLiquido({ salario: 7000, dependentes: 2 });
   assert.equal(r2.ir.impostoTabela, 697.08);
-  assert.equal(r2.ir.imposto, 650.48);
-  assert.equal(r2.liquido, 5568.01);
+  assert.equal(r2.ir.imposto, 650.47);
+  assert.equal(r2.liquido, 5568.02);
 });
 
 test('R$ 15.000: INSS no teto e IR cheio, sem redução', () => {
@@ -121,12 +120,12 @@ test('exemplos oficiais da Receita (rendimentos de R$ 4.500 e R$ 6.000, desconto
 
 test('pensão alimentícia: deduz do IR e sai do líquido', () => {
   // R$ 7.000 com pensão de R$ 1.000: base 7.000 − 781,51 − 1.000 = 5.218,49;
-  //   tabela 5.218,49 × 27,5% − 908,73 = 1.435,08 − 908,73 = 526,35; − 46,60 = R$ 479,75.
-  //   Líquido: 7.000 − 781,51 − 479,75 − 1.000 = R$ 4.738,74.
+  //   tabela 5.218,49 × 27,5% − 908,73 = 1.435,08 − 908,73 = 526,35; − 46,61 = R$ 479,74.
+  //   Líquido: 7.000 − 781,51 − 479,74 − 1.000 = R$ 4.738,75.
   const r = contaLiquido({ salario: 7000, pensao: 1000 });
   assert.equal(r.ir.base, 5218.49);
-  assert.equal(r.ir.imposto, 479.75);
-  assert.equal(r.liquido, 4738.74);
+  assert.equal(r.ir.imposto, 479.74);
+  assert.equal(r.liquido, 4738.75);
 });
 
 test('vale-transporte: 6% do salário, ou o custo das passagens se for menor', () => {
