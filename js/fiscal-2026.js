@@ -1,0 +1,191 @@
+/**
+ * fiscal-2026.js: todos os números oficiais de 2026 que as ferramentas usam, num lugar só.
+ *
+ *   import { SALARIO_MINIMO, INSS_EMPREGADO, IRRF, SIMPLES, MEI, CONFERIDO_EM_TEXTO } from '/js/fiscal-2026.js';
+ *
+ * As contas com estes números (INSS, IRRF, Simples, MEI) ficam em js/impostos.js.
+ *
+ * Regra: nenhum número daqui vem de memória. Cada um tem ao lado a fonte oficial e a data em que
+ * foi conferido. Ao atualizar para outro ano, crie fiscal-2027.js com as fontes novas e troque o
+ * import em impostos.js; não edite estes valores no lugar.
+ *
+ * Todas as consultas abaixo foram feitas em 08/12/2026.
+ */
+
+/** Data da conferência, para o rodapé: "Valores de 2026, conferidos em 08/12/2026." */
+export const CONFERIDO_EM = '2026-12-08';
+export const CONFERIDO_EM_TEXTO = '08/12/2026';
+export const ANO = 2026;
+
+/*
+ * Salário mínimo nacional.
+ * Fonte: Decreto nº 12.797, de 23/12/2025, art. 1º: "A partir de 1º de janeiro de 2026, o valor do
+ * salário mínimo será de R$ 1.621,00".
+ * https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm (consultado em 08/12/2026)
+ */
+export const SALARIO_MINIMO = 1621.0;
+
+/*
+ * INSS do segurado empregado, empregado doméstico e trabalhador avulso: alíquotas progressivas,
+ * cada uma só sobre a parte do salário dentro da faixa.
+ * Fonte: tabela do INSS para 2026, com base na Portaria Interministerial MPS/MF nº 13, de 09/01/2026,
+ * a partir da competência janeiro de 2026.
+ * https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal
+ * (consultado em 08/12/2026). O texto da portaria no Diário Oficial não abriu na consulta; os números
+ * vêm da página do INSS que a cita.
+ */
+export const INSS_EMPREGADO = Object.freeze([
+  { ate: 1621.0, aliquota: 0.075 }, // até R$ 1.621,00: 7,5%
+  { ate: 2902.84, aliquota: 0.09 }, // de R$ 1.621,01 a R$ 2.902,84: 9%
+  { ate: 4354.27, aliquota: 0.12 }, // de R$ 2.902,85 a R$ 4.354,27: 12%
+  { ate: 8475.55, aliquota: 0.14 }, // de R$ 4.354,28 a R$ 8.475,55: 14%
+]);
+
+/*
+ * Teto do INSS (limite máximo do salário de contribuição) em 2026: R$ 8.475,55.
+ * Fonte: a mesma página do INSS (fim da última faixa e teto do contribuinte individual), consultada
+ * em 08/12/2026.
+ */
+export const TETO_INSS = 8475.55;
+
+/*
+ * Contribuinte individual (sócio que recebe pró-labore).
+ * - 20% é a alíquota do contribuinte individual: Lei 8.212/1991, art. 21, caput.
+ *   https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm (consultado em 08/12/2026)
+ * - Quando presta serviço a empresa, desconta 45% da contribuição da empresa, limitado a 9% do
+ *   salário de contribuição (Lei 8.212/1991, art. 30, §4º): 20% − 9% = 11%, retidos pela empresa
+ *   (Lei 10.666/2003, art. 4º, https://www.planalto.gov.br/ccivil_03/leis/2003/l10.666.htm).
+ *   Nenhuma página oficial consultada escreve "11%" com todas as letras: o número sai da conta
+ *   desses dois artigos, que é a prática usada para pró-labore.
+ * - Base limitada ao teto (TETO_INSS).
+ */
+export const INSS_CONTRIBUINTE_INDIVIDUAL = 0.2;
+export const INSS_PRO_LABORE = 0.11;
+
+/*
+ * FGTS: 8% da remuneração, depositado pelo empregador.
+ * Fonte: Lei 8.036/1990, art. 15, caput (redação da Lei 14.438/2022).
+ * https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm (consultado em 08/12/2026)
+ */
+export const FGTS = 0.08;
+
+/*
+ * IRRF mensal (pessoa física) em 2026.
+ * Tabela progressiva: Receita Federal, "Tributação de 2026" (base: Lei 15.191/2025, a mesma tabela de
+ * maio de 2025). https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026
+ * (consultado em 08/12/2026).
+ */
+export const IRRF = Object.freeze({
+  faixas: Object.freeze([
+    { ate: 2428.8, aliquota: 0, deduzir: 0 }, // até R$ 2.428,80: isento
+    { ate: 2826.65, aliquota: 0.075, deduzir: 182.16 }, // até R$ 2.826,65: 7,5%, deduz R$ 182,16
+    { ate: 3751.05, aliquota: 0.15, deduzir: 394.16 }, // até R$ 3.751,05: 15%, deduz R$ 394,16
+    { ate: 4664.68, aliquota: 0.225, deduzir: 675.49 }, // até R$ 4.664,68: 22,5%, deduz R$ 675,49
+    { ate: Infinity, aliquota: 0.275, deduzir: 908.73 }, // acima: 27,5%, deduz R$ 908,73
+  ]),
+  // Dedução mensal por dependente: R$ 189,59 (mesma página da Receita, consultada em 08/12/2026).
+  dependente: 189.59,
+  // Desconto simplificado mensal: R$ 607,20, no lugar das deduções legais (mesma página).
+  descontoSimplificado: 607.2,
+
+  /*
+   * Redução do imposto mensal a partir de janeiro de 2026: Lei 15.270, de 26/11/2025, que acrescenta
+   * o art. 3º-A à Lei 9.250/1995.
+   * https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm (consultado em 08/12/2026)
+   * - rendimentos tributáveis até R$ 5.000,00: redução de até R$ 312,89, "de modo que o imposto
+   *   devido seja zero";
+   * - de R$ 5.000,01 a R$ 7.350,00: redução = R$ 978,62 − (0,133145 × rendimentos tributáveis);
+   * - acima de R$ 7.350,00: sem redução;
+   * - a redução não passa do imposto calculado pela tabela (§1º): o imposto nunca fica negativo.
+   * O limite e a fórmula usam os rendimentos tributáveis do mês (o bruto), não a base depois das
+   * deduções. É o que faz o exemplo oficial da Receita (rendimento de R$ 6.000: tabela sobre a base
+   * de R$ 5.392,80, redução sobre R$ 6.000):
+   * https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/dezembro/receita-federal-orienta-fontes-pagadoras-e-contribuintes-a-calcular-a-reducao-do-imposto-de-renda-a-partir-de-1o-de-janeiro-de-2026
+   */
+  reducao: Object.freeze({
+    isencaoAte: 5000.0,
+    maximaAteIsencao: 312.89,
+    fimDaReducao: 7350.0,
+    constante: 978.62,
+    fator: 0.133145,
+  }),
+});
+
+/*
+ * Simples Nacional: anexos III e V da LC 123/2006 (redação da LC 155/2016).
+ * Fonte: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp155.htm (anexos), consultado em 08/12/2026.
+ * Alíquota efetiva (LC 123, art. 18, §1º-A): (RBT12 × alíquota nominal − parcela a deduzir) / RBT12,
+ * em que RBT12 é a receita bruta dos 12 meses anteriores.
+ * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm (consultado em 08/12/2026)
+ */
+export const SIMPLES = Object.freeze({
+  anexos: Object.freeze({
+    III: Object.freeze([
+      { ate: 180000.0, aliquota: 0.06, deduzir: 0 },
+      { ate: 360000.0, aliquota: 0.112, deduzir: 9360.0 },
+      { ate: 720000.0, aliquota: 0.135, deduzir: 17640.0 },
+      { ate: 1800000.0, aliquota: 0.16, deduzir: 35640.0 },
+      { ate: 3600000.0, aliquota: 0.21, deduzir: 125640.0 },
+      { ate: 4800000.0, aliquota: 0.33, deduzir: 648000.0 },
+    ]),
+    V: Object.freeze([
+      { ate: 180000.0, aliquota: 0.155, deduzir: 0 },
+      { ate: 360000.0, aliquota: 0.18, deduzir: 4500.0 },
+      { ate: 720000.0, aliquota: 0.195, deduzir: 9900.0 },
+      { ate: 1800000.0, aliquota: 0.205, deduzir: 17100.0 },
+      { ate: 3600000.0, aliquota: 0.23, deduzir: 62100.0 },
+      { ate: 4800000.0, aliquota: 0.305, deduzir: 540000.0 },
+    ]),
+  }),
+  /*
+   * Fator R (LC 123, art. 18, §5º-J e §5º-M): atividades do Anexo V vão para o Anexo III quando
+   * folha de salários dos 12 meses ÷ RBT12 ≥ 28%. A folha (§24) inclui salários, pró-labore,
+   * a contribuição patronal previdenciária (CPP) e o FGTS efetivamente recolhidos nos 12 meses.
+   * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm (consultado em 08/12/2026)
+   */
+  fatorRMinimo: 0.28,
+  // Teto de receita bruta anual do Simples (fim da 6ª faixa dos anexos).
+  limiteAnual: 4800000.0,
+});
+
+/*
+ * MEI em 2026.
+ * DAS mensal: Receita Federal, Portal do Simples Nacional, "MEI - atualização de valores devidos em
+ * 2026" (02/01/2026): "R$ 81,05 de INSS (5% do valor do salário-mínimo, de R$ 1.621,00)", "R$ 1,00 de
+ * ICMS" e "R$ 5,00 de ISS", cada um "caso seja contribuinte deste imposto".
+ * https://www8.receita.fazenda.gov.br/simplesnacional/Noticias/NoticiaCompleta.aspx?id=c3b2044c-ff97-432a-b33c-ecf2a3df6dc3
+ * (consultado em 08/12/2026). A página oficial dá as parcelas, não os totais: os totais abaixo são a
+ * soma delas.
+ */
+export const MEI = Object.freeze({
+  das: Object.freeze({
+    inss: 81.05, // 5% de R$ 1.621,00
+    icms: 1.0,
+    iss: 5.0,
+    // Totais por atividade (soma das parcelas oficiais):
+    comercioIndustria: 82.05, // INSS + ICMS
+    servicos: 86.05, // INSS + ISS
+    comercioServicos: 87.05, // INSS + ICMS + ISS
+  }),
+  /*
+   * Limite de receita bruta: R$ 81.000,00 por ano-calendário (LC 123, art. 18-A, §1º, redação da
+   * LC 188/2021). Continua valendo em 2026: a LC 238/2026 sobe o limite só a partir de 2027
+   * (R$ 110.000,00) e 2028 (R$ 140.000,00), condicionado à lei orçamentária.
+   * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm e
+   * https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm (consultados em 08/12/2026)
+   * Página do governo que confirma o teto de 2026: https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/quero-crescer-desenquadramento/quer-deixar-de-ser-mei-ou-descumpriu-alguma-das-condicoes-como-mei
+   */
+  limiteAnual: 81000.0,
+  /*
+   * No ano em que abriu, o limite é R$ 6.750,00 vezes o número de meses entre o início da atividade e
+   * o fim do ano, contando o mês da abertura inteiro (LC 123, art. 18-A, §2º).
+   */
+  limiteMensalProporcional: 6750.0,
+  /*
+   * Tolerância de 20% (LC 123, art. 18-A, §7º, III, e §10): passou do limite em até 20%, sai do MEI
+   * a partir de 1º de janeiro do ano seguinte e paga a diferença sobre o excesso numa guia só, sem
+   * multa; passou mais de 20%, o desenquadramento volta a 1º de janeiro do próprio ano (no ano da
+   * abertura, à data de abertura).
+   */
+  tolerancia: 0.2,
+});

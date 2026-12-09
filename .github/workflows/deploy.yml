@@ -34,10 +34,10 @@ jobs:
       - name: Build package
         run: |
           set -euo pipefail
-          # Everything the site serves: the repository minus Git, CI and documentation files.
+          # Everything the site serves: the repository minus Git, CI, documentation and test files.
           # The root folder of the package is dropped on extraction.
           mkdir ../tools-site
-          rsync -a --exclude='.git*' --exclude='.github' --exclude='.claude' --exclude='README.md' --exclude='docs' ./ ../tools-site/
+          rsync -a --exclude='.git*' --exclude='.github' --exclude='.claude' --exclude='README.md' --exclude='docs' --exclude='tests' ./ ../tools-site/
           test -f ../tools-site/index.html
           echo "${GITHUB_SHA::7} (PR #${{ github.event.pull_request.number }})" > ../tools-site/VERSAO
           tar -czf tools.tar.gz -C .. tools-site
