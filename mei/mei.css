@@ -29,6 +29,7 @@
 /* ---- Blocos de entrada ------------------------------------------------------------------------- */
 .bloco {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-4);
   margin: 0;
   padding: 0;
@@ -176,27 +177,42 @@
   }
 }
 
-/* Meses: 4 por linha no celular, 6 no computador. */
+/* Com letra grande, a largura natural do campo de dinheiro alargava a coluna e cortava a página. */
+.campo-caixa input {
+  width: 0;
+}
+
+/* Meses: 4 por linha no celular, 6 no computador. A conta é pela largura em em do grupo, então,
+   com letra grande, a grade passa para 3 por linha em vez de cortar o texto. */
+.grupo:has(> .opcoes-meses) {
+  container: meses / inline-size;
+}
 .opcoes-meses {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-@media (min-width: 560px) {
+.opcoes-meses .opcao-largo {
+  grid-column: span 2;
+}
+@container meses (max-width: 18em) {
+  .opcoes-meses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .opcoes-meses .opcao-largo {
+    grid-column: span 3;
+  }
+}
+@container meses (min-width: 26em) {
   .opcoes-meses {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .opcoes-meses .opcao-largo {
+    grid-column: span 3;
   }
 }
 .opcoes-meses .opcao-caixa {
   place-items: center;
   padding: var(--e-2);
   font-weight: 600;
-}
-.opcoes-meses .opcao-largo {
-  grid-column: span 2;
-}
-@media (min-width: 560px) {
-  .opcoes-meses .opcao-largo {
-    grid-column: span 3;
-  }
 }
 .opcoes-meses .opcao-largo .opcao-caixa {
   justify-items: start;
@@ -347,7 +363,7 @@
 .termo-escala {
   position: relative;
   height: 2.6em;
-  font-size: 0.8125rem;
+  font-size: 0.875rem; /* 14px, rótulo de gráfico; --texto-3 tem contraste AA */
   color: var(--texto-3);
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
@@ -462,13 +478,11 @@
     display: none;
   }
 }
-/* Enquanto a pessoa digita, a barra some (o teclado já ocupa metade da tela) e a rolagem deixa
-   espaço para ela não cobrir o campo. */
+/* A barra fica sempre no lugar: se sumisse com o teclado, voltaria debaixo do dedo no toque
+   seguinte (num mês da grade, por exemplo) e engoliria o toque. A folga da base faz a rolagem
+   parar com o campo acima dela. */
 html {
-  --folga-barra: 104px;
-}
-body:has(.layout-entradas input:focus, .mei-mais input:focus) .barra-mei {
-  display: none;
+  --folga-barra: 6.5rem; /* 104px com a letra padrão; cresce junto com a barra */
 }
 
 /* ---- Seções de baixo: MEI ou ME, calendário, perguntas ----------------------------------------- */
@@ -576,8 +590,9 @@ body:has(.layout-entradas input:focus, .mei-mais input:focus) .barra-mei {
   display: grid;
   place-items: center;
   align-content: center;
-  width: 72px;
-  height: 72px;
+  min-width: 84px;
+  min-height: 84px;
+  padding: var(--e-2);
   border-radius: var(--raio-m);
   background: var(--cor);
   color: var(--cor-tinta);
@@ -589,10 +604,9 @@ body:has(.layout-entradas input:focus, .mei-mais input:focus) .barra-mei {
   font-size: 1.75rem;
 }
 .prazo-dia small {
-  font-size: 0.6875rem;
+  font-size: 0.9375rem;
   line-height: 1.1;
   font-weight: 700;
-  text-transform: uppercase;
 }
 .prazo-nome {
   font-weight: 700;

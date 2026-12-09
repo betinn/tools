@@ -70,10 +70,18 @@ function lerTela() {
   };
 }
 
-function aplicarEstado(e) {
-  document.querySelectorAll('input[name="atividade"]').forEach((r) => (r.checked = r.value === e.a));
-  marcar('abertura', Number.isInteger(e.ab) && e.ab >= -1 && e.ab <= 12 ? e.ab : 0);
-  marcar('ate', Number.isInteger(e.ate) && e.ate >= 1 && e.ate <= 12 ? e.ate : ATE_PADRAO);
+/**
+ * Põe na tela o estado do link. Na montagem (completo = false), o que não vem no link fica como
+ * está: a pessoa pode ter marcado algo antes de o script carregar. Quando o link muda depois
+ * (completo = true), ele manda em tudo.
+ */
+function aplicarEstado(e, completo = false) {
+  if (ATIVIDADES[e.a]) marcar('atividade', e.a);
+  else if (completo && radio('atividade')) radio('atividade').checked = false;
+  if (Number.isInteger(e.ab) && e.ab >= -1 && e.ab <= 12) marcar('abertura', e.ab);
+  else if (completo || !radio('abertura')) marcar('abertura', 0);
+  if (Number.isInteger(e.ate) && e.ate >= 1 && e.ate <= 12) marcar('ate', e.ate);
+  else if (completo || !radio('ate')) marcar('ate', ATE_PADRAO);
   campos.faturado.definir(e.f ?? null);
   campos.extra.definir(e.x ?? null);
   campos.mensal.definir(e.m ?? null);
@@ -140,7 +148,7 @@ function passosJa(t, e) {
     e.mesAbertura
       ? { texto: `Limite de ${ANO}: R$ 6.750 por mês, de ${MESES[e.mesAbertura - 1]} a dezembro (${meses(t.meses)}, o mês da abertura conta inteiro)`, valor: real(t.limite) }
       : { texto: `Limite de ${ANO} para quem já era MEI em janeiro`, valor: real(t.limite) },
-    { texto: `Menos o que entrou até o fim de ${MESES[e.mesAte - 1]}`, valor: `− ${real(t.faturado)}` },
+    { texto: e.mesAte === MES_HOJE && NO_ANO ? 'Menos o que entrou até hoje' : `Menos o que entrou até o fim de ${MESES[e.mesAte - 1]}`, valor: `− ${real(t.faturado)}` },
   ];
   if (t.extra > 0) p.push({ texto: 'Menos o trabalho ou venda em vista', valor: `− ${real(t.extra)}` });
   p.push({ texto: t.restante >= 0 ? 'Sobra para faturar até dezembro' : 'Passou do limite em', valor: real(Math.abs(t.restante)) });
@@ -151,6 +159,23 @@ function passosJa(t, e) {
   return p;
 }
 
+const LIMITE_SEGUINTE = MEI_LIMITE_FUTURO[ANO + 1];
+
+/** Frase do modo "Ainda vou abrir": diz qual limite vale em cada ano para quem abre agora. */
+function fraseNovo(t) {
+  const cabe = (total, limite) =>
+    total <= limite ? 'você cabe'
+    : total <= limite * 1.2 ? 'você passa um pouco, mas fica dentro da tolerância de 20%'
+    : 'você passa do limite, mesmo com a tolerância de 20%';
+  const resto = MES_HOJE === 12 ? `só para dezembro de ${ANO}` : `de ${MESES[MES_HOJE - 1]} a dezembro de ${ANO}`;
+  return (
+    `Faturando ${real(t.mensal)} por mês (${inteiro(t.total)} em 12 meses): ` +
+    `pelo limite de ${ANO}, de ${inteiro(6750)} por mês, ${cabe(t.total, t.limite)}. ` +
+    `Abrindo agora, esse limite vale ${resto}. ` +
+    `De janeiro de ${ANO + 1} em diante, vale o de ${ANO + 1}: ${inteiro(LIMITE_SEGUINTE)} por ano, e nele ${cabe(t.total, LIMITE_SEGUINTE)}.`
+  );
+}
+
 function desenharResultado(t, e) {
   const rotulo = $('#resultado-rotulo');
   let frase;
@@ -159,13 +184,14 @@ function desenharResultado(t, e) {
   if (e.novo) {
     valor = Math.abs(t.folgaMensal);
     rotulo.textContent = t.folgaMensal >= 0 ? 'Ainda cabe por mês, de folga' : 'Passaria do limite, por mês, em';
-    frase = `Faturando ${real(t.mensal)} por mês (${inteiro(t.total)} no ano), ${t.restante >= 0 ? 'você cabe' : t.situacao === 'ate-20' ? 'você passa um pouco (ainda dentro da tolerância de 20%) do' : 'você não cabe'} no limite de ${inteiro(t.limite)} por ano, que dá ${real(6750)} por mês. Abrindo em ${ANO + 1}, o limite sobe para ${inteiro(MEI_LIMITE_FUTURO[ANO + 1])} no ano.`;
+    frase = fraseNovo(t);
     passos = [
       { texto: 'O que você espera faturar por mês', valor: real(t.mensal) },
       { texto: 'Vezes 12 meses', valor: real(t.total) },
       { texto: `Limite do MEI em ${ANO}`, valor: real(t.limite) },
       { texto: t.restante >= 0 ? 'Sobra no ano' : 'Passa no ano', valor: real(Math.abs(t.restante)) },
-      { texto: 'Se abrir no meio do ano, o limite é R$ 6.750 por mês de MEI, contando o mês da abertura', valor: null },
+      { texto: `Limite de ${ANO + 1}, para quem já estiver aberto em janeiro`, valor: real(LIMITE_SEGUINTE) },
+      { texto: `Abrindo em ${ANO}, o limite deste ano é R$ 6.750 por mês, do mês da abertura até dezembro`, valor: null },
     ];
   } else {
     valor = Math.abs(t.restante);
@@ -176,6 +202,7 @@ function desenharResultado(t, e) {
         : t.restante === 0 ? 'Você está exatamente no limite.'
         : t.extra > 0
           ? `Depois do trabalho em vista, sobram ${inteiro(t.restante)} para faturar até o fim do ano.`
+          : t.mesesRestantes === 1 ? 'É o total que sobra para faturar em dezembro.'
           : `Dá ${real(t.porMes)} por mês até dezembro (${meses(t.mesesRestantes)}).`;
     } else {
       rotulo.textContent = t.faturado > t.limite ? 'Você passou do limite em' : 'Com o trabalho, você passaria do limite em';
@@ -384,6 +411,6 @@ $('#compartilhar-2').addEventListener('click', () => $('#compartilhar').click())
 aplicarEstado(lerEstado(TIPOS));
 calcular();
 aoMudarEstado((e) => {
-  aplicarEstado(e);
+  aplicarEstado(e, true);
   calcular();
 }, TIPOS);
