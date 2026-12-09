@@ -285,7 +285,17 @@ function atualizar() {
   $('#clt-valor').textContent = real(clt);
   $('#clt-valor-2').textContent = real(clt);
   $('#clt-ano').textContent = `${real(r.liquido * 12)} no ano`;
-  $('#clt-link').href = `/clt-x-pj/#${montarFragmento({ clt, pj: arredondar(r.faturamentoMes) })}`;
+  // Para o /clt-x-pj chegar à mesma conta: o preço daqui já cobra os 12 meses (as férias estão na
+  // hora), então lá vão 0 dias sem faturar; o mesmo regime; e os custos do trabalho somados ao
+  // contador, que é o único custo mensal que aquela página recebe.
+  const regimeClt = r.regime.tipo === 'mei' ? 'mei' : r.regime.anexo.toLowerCase();
+  $('#clt-link').href = `/clt-x-pj/#${montarFragmento({
+    clt,
+    pj: arredondar(r.faturamentoMes),
+    regime: regimeClt,
+    ferias: 0,
+    contador: arredondar(r.custos + r.contador),
+  })}`;
 
   // Barra do celular
   $('#barra').hidden = false;
