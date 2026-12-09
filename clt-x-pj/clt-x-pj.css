@@ -420,7 +420,11 @@
 
 .barra-resumo {
   flex-basis: 100%;
-  margin: 0 0 calc(-1 * var(--e-1));
+  margin: 0;
+  min-height: 1.5em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--cor);
@@ -439,4 +443,13 @@
   .aviso { bottom: calc(120px + env(safe-area-inset-bottom)); }
 }
 .barra-resumo[hidden] { display: none; }
+.barra-acao .botao { position: relative; z-index: 1; }
 .campo[hidden] { display: none; }
+
+/* Sem tela de toque (computador), "Toque para mudar" some. */
+@media (hover: hover) and (pointer: fine) {
+  .so-toque { display: none; }
+}
+/* No computador largo, a página usa a largura toda, sem sobra à direita do cabeçalho e do conteúdo. */
+.ferramenta-clt-x-pj { --largura-max: 1680px; }
+.topo-link { white-space: nowrap; }
