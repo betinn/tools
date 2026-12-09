@@ -503,3 +503,4 @@
   .opcao { grid-template-rows: auto 1fr; align-content: start; }
   .opcao-nome { min-height: 2.6em; }
 }
+.dica a { display: inline-block; padding-block: 10px; margin-block: -10px; }
