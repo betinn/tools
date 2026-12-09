@@ -179,3 +179,13 @@ test('salário líquido e rescisão: H1 diz o que a ferramenta é, e o title com
     assert.match(html, new RegExp(`<meta property="og:title" content="${h1}">`));
   }
 });
+
+test('aviso de ferramenta que saiu: só com #saiu= de uma ferramenta conhecida', async () => {
+  const { avisoDoFragmento } = await import('../js/aviso-saiu.js');
+  assert.match(avisoDoFragmento('#saiu=preco-de-freela'), /preço de freela saiu do site/);
+  assert.equal(avisoDoFragmento(''), null);
+  assert.equal(avisoDoFragmento('#saiu=outra'), null);
+  assert.equal(avisoDoFragmento('#saiu=constructor'), null);
+  assert.match(inicio, /<div class="aviso-saiu" hidden>/);
+  assert.match(inicio, /<script type="module" src="\/js\/aviso-saiu\.js"><\/script>/);
+});
