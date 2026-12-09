@@ -31,7 +31,6 @@
 }
 .inicio-titulo {
   font-size: var(--titulo-g);
-  hyphens: auto;
   letter-spacing: -0.03em;
 }
 .inicio-titulo em {
@@ -268,6 +267,11 @@ a.cartao:hover .cartao-seta {
 }
 .inicio-promessas li {
   min-width: 0;
+}
+/* Retorno visível do campo: quantas calculadoras responderam. */
+.central-status {
+  color: var(--ok);
+  font-weight: 600;
 }
 /* No celular, o atalho até as respostas, logo abaixo do campo; no computador elas já estão ao lado. */
 .central-ver {

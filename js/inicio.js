@@ -168,6 +168,7 @@ async function atualizarPrevias(valor) {
   if (!temValor) {
     comPrevia.forEach(esconderPrevia);
     status.textContent = '';
+    status.hidden = true;
     ver.hidden = true;
     return;
   }
@@ -192,7 +193,8 @@ async function atualizarPrevias(valor) {
   });
   // As situações levam o número junto, como o cartão.
   for (const { a, li } of situacoes) a.href = linkDe(li).getAttribute('href');
-  status.textContent = n ? `${n} calculadoras mostram a resposta para ${formatarReal(valor, { centavos: false })}.` : '';
+  status.textContent = n ? `Pronto: ${n} respostas para ${formatarReal(valor, { centavos: false })} nos cartões.` : '';
+  status.hidden = n === 0;
   ver.hidden = n === 0;
 }
 
@@ -205,6 +207,17 @@ const campo = ligarCampoDinheiro($('#valor'), {
   },
 });
 campoBloco.hidden = false;
+
+// Enter ("ok" no teclado do celular): no celular, leva até as respostas; no computador elas já estão
+// ao lado do campo.
+$('#valor').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  clearTimeout(espera);
+  atualizarPrevias(campo.valor).then(() => {
+    if (!ver.hidden && getComputedStyle(ver).display !== 'none') ver.click();
+  });
+});
 
 const inicial = lerEstado({ salario: 'numero' }).salario;
 if (inicial > 0) {

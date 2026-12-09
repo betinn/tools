@@ -90,7 +90,7 @@ test('sitemap e robots', () => {
 test('prévias: número, frase e link preenchido', () => {
   // CLT de R$ 5.000: peça como PJ o que empata o ano da CLT mais 10%, arredondado para cima de 50 em 50.
   const clt = previaClt(5000);
-  assert.equal(clt.href, '/clt-x-pj/#clt=5000');
+  assert.equal(clt.href, `/clt-x-pj/#clt=5000&pj=${clt.valor}`);
   assert.ok(clt.valor > 5000 && clt.valor % 50 === 0);
   // Freela: R$ 5.000 por mês líquido dá uma hora entre R$ 40 e R$ 80 com os padrões.
   const freela = previaFreela(5000);
